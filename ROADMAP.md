@@ -16,6 +16,18 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 - A language picker in the start menu: the browser's language by default, the choice remembered.
 - Never translated: commands and flags, file and folder names, `FLAG{…}`, passwords and Linux-style output.
 
+### Our own right-click menu
+
+Right-clicking in DotOS should open DotOS's own menu instead of the browser's, so the app feels like a real
+desktop. On a phone, a long press opens the same menu.
+
+- **Desktop**: open an app, show the desktop, arrange windows side by side, about DotOS / version.
+- **Windows and apps**: e.g. copy, paste and clear in the Terminal, save to dotNote, open or copy the path of a
+  file in Files, report or save a mail in Mail.
+- **Dock**: open, minimize, close, put side by side.
+- Text fields (the terminal input, dotNote, the flag box) keep the browser's own menu, so copy and paste work as
+  usual.
+
 ## Ideas – not decided yet
 
 ### Rewards
