@@ -88,6 +88,39 @@
         box-shadow: var(--shadow-window);
         animation-name: window-in-desktop;
     }
+
+    /* Two windows side by side; --split (0.3–0.7) is set by dragging the divider. */
+    .window.pane {
+        inset: 1rem auto 1rem 1rem;
+        width: calc((100% - 2rem) * var(--split, 0.5) - 0.3rem);
+        transform: none;
+        animation-name: window-in;
+    }
+
+    .window.pane-right {
+        inset: 1rem 1rem 1rem auto;
+        width: calc((100% - 2rem) * (1 - var(--split, 0.5)) - 0.3rem);
+    }
+
+    /* The focused half has a coloured frame; the other one is slightly dimmed. */
+    .window.pane.focused {
+        border-color: color-mix(in srgb, var(--app-accent) 55%, var(--border));
+    }
+
+    .window.pane.background .titlebar {
+        opacity: 0.7;
+    }
+}
+
+/* On a phone only the focused half of a split shows. */
+@media (max-width: 767.98px) {
+    .window.background {
+        display: none;
+    }
+
+    .control.split {
+        display: none;
+    }
 }
 
 @keyframes window-in {

@@ -13,7 +13,7 @@
         @foreach (var id in Shell.OpenApps)
         {
             var app = Shell.Get(id);
-            <button type="button" class="task @(Shell.ActiveApp == id ? "active" : null)"
+            <button type="button" class="task @(Shell.ActiveApp == id ? "active" : Shell.PaneOf(id) != WindowPane.None ? "shown" : null)"
                     style="--app-accent: @app.Accent" title="@L[app.TitleKey]" aria-pressed="@Aria(Shell.ActiveApp == id)"
                     @onclick="() => Shell.ToggleFromDock(id)">
                 <AppIcon App="id" Size="20" />

@@ -1,0 +1,67 @@
+@using Hackdot.Core.Services.Missions
+@implements IDisposable
+@inject GameService Game
+@inject ShellService Shell
+
+@* The mission at the top of the terminal, so the player never has to switch apps to remember the goal.
+   Hidden on larger screens when the Mission app is already showing next to the terminal. *@
+<div class="mission-strip @(_open ? "open" : null) @(Shell.PaneOf(AppId.Mission) != WindowPane.None ? "beside-mission" : null)">
+    <button type="button" class="strip-header" aria-expanded="@Aria(_open)" @onclick="() => _open = !_open">
+        <span class="strip-icon" aria-hidden="true">
+            @if (Progress.Completed)
+            {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                     stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+            }
+            else
+            {
+                <AppIcon App="AppId.Mission" Size="14" />
+            }
+        </span>
+        <span class="strip-title">@Mission.Title.Get()</span>
+        <Chevron />
+    </button>
+
+    @if (_open)
+    {
+        <div class="strip-body">
+            <h4>@L["Mission.Objective"]</h4>
+            <RichText Text="@Mission.Objective.Get()" />
+
+            @if (Progress.HintsUnlocked > 0)
+            {
+                <h4>@L["Strip.Hints"]</h4>
+                <ol>
+                    @foreach (var hint in Mission.Hints.Take(Progress.HintsUnlocked))
+                    {
+                        <li><RichText Text="@hint.Get()" /></li>
+                    }
+                </ol>
+            }
+
+            <button type="button" class="strip-open" @onclick="() => Shell.Open(AppId.Mission)">@L["Strip.OpenMission"]</button>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _open;
+
+    private Hackdot.Core.Models.Missions.MissionDefinition Mission => Game.ActiveMission;
+
+    private MissionProgress Progress => Game.State.ActiveProgress;
+
+    protected override void OnInitialized()
+    {
+        Game.Changed += OnChanged;
+        Shell.Changed += OnChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Game.Changed -= OnChanged;
+        Shell.Changed -= OnChanged;
+    }
+}

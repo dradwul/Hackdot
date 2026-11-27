@@ -60,6 +60,13 @@
   <data name="Window.MinimizeApp" xml:space="preserve"><value>Minimize {0}</value></data>
   <data name="Window.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Window.CloseApp" xml:space="preserve"><value>Close {0}</value></data>
+  <data name="Strip.Hints" xml:space="preserve"><value>Your hints</value></data>
+  <data name="Strip.OpenMission" xml:space="preserve"><value>Open the mission</value></data>
+  <data name="Window.Split" xml:space="preserve"><value>Side by side</value></data>
+  <data name="Window.SplitApp" xml:space="preserve"><value>Show {0} side by side with another app</value></data>
+  <data name="Window.Unsplit" xml:space="preserve"><value>One window</value></data>
+  <data name="Window.UnsplitApp" xml:space="preserve"><value>Show only {0}</value></data>
+  <data name="Window.Resize" xml:space="preserve"><value>Drag to resize – double-click for half and half</value></data>
 
   <!-- Install as an app -->
   <data name="Install.Title" xml:space="preserve"><value>Install as app</value></data>

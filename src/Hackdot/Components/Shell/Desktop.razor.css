@@ -181,3 +181,41 @@
         padding: 1.5rem;
     }
 }
+
+/* ---------- Split view ---------- */
+
+/* The handle between two windows side by side (dragged by wwwroot/js/split.js). */
+.split-divider {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .split-divider {
+        position: absolute;
+        top: 1rem;
+        bottom: 1rem;
+        left: calc(1rem + (100% - 2rem) * var(--split, 0.5) - 6px);
+        z-index: 12;
+        display: block;
+        width: 12px;
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    .split-divider::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 4px;
+        width: 4px;
+        height: 48px;
+        border-radius: 2px;
+        background: var(--border);
+        transform: translateY(-50%);
+    }
+
+    .split-divider:hover::after,
+    .split-divider:active::after {
+        background: var(--accent);
+    }
+}

@@ -4,6 +4,8 @@
 @inject NotesService Notes
 
 <div class="terminal">
+    <MissionStrip />
+
     @* column-reverse keeps the view pinned to the newest output without any JavaScript. *@
     <div class="scrollback" role="log" aria-live="polite" aria-label="@L["Terminal.Output"]">
         <div class="lines">

@@ -5,6 +5,15 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.11.0 – 2026-11-27
+
+- **Side by side**: on a computer or tablet, the new button in a window's title bar puts two apps next to each
+  other – for example the Mission on the left and the Terminal on the right. Drag the line between them to
+  resize (double-click it for half and half), and tap a window to focus it. "Open Terminal" from a mission now
+  opens it next to the mission.
+- **Mission strip**: on a phone, the top of the Terminal shows the current mission. Tap it to see the goal and the
+  hints you have unlocked – no need to switch apps.
+
 ## 1.10.0 – 2026-11-27
 
 - **dotNote**: your notes have their own app on the desktop now, instead of a tab in the Guide. Notes you

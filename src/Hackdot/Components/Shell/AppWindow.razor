@@ -1,12 +1,31 @@
 @inject ShellService Shell
 
-<section class="window" hidden="@(!Active)" aria-label="@Title" style="--app-accent: @App.Accent">
+@* In a split, both halves show on larger screens; on a phone only the focused one does (see the CSS). *@
+<section class="window @PaneClass @(Active ? "focused" : null) @(Pane != WindowPane.None && !Active ? "background" : null)"
+         hidden="@(!Active && Pane == WindowPane.None)" aria-label="@Title" style="--app-accent: @App.Accent"
+         @onpointerdown="FocusPane">
     <header class="titlebar">
         <span class="title">
             <span class="title-icon"><AppIcon App="App.Id" Size="18" /></span>
             <span>@Title</span>
         </span>
         <div class="controls">
+            @if (Pane == WindowPane.None)
+            {
+                <button type="button" class="control split" title="@L["Window.Split"]" aria-label="@L["Window.SplitApp", Title]"
+                        @onclick="() => Shell.SplitWith(App.Id)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M12 4v16" /></svg>
+                </button>
+            }
+            else
+            {
+                <button type="button" class="control split" title="@L["Window.Unsplit"]" aria-label="@L["Window.UnsplitApp", Title]"
+                        @onclick="() => Shell.Unsplit(App.Id)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5" /></svg>
+                </button>
+            }
             <button type="button" class="control" title="@L["Window.Minimize"]" aria-label="@L["Window.MinimizeApp", Title]"
                     @onclick="() => Shell.Minimize(App.Id)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -29,7 +48,25 @@
 
     [Parameter] public bool Active { get; set; }
 
+    [Parameter] public WindowPane Pane { get; set; }
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string Title => L[App.TitleKey];
+
+    private string? PaneClass => Pane switch
+    {
+        WindowPane.Left => "pane pane-left",
+        WindowPane.Right => "pane pane-right",
+        _ => null,
+    };
+
+    /// <summary>Tapping anywhere in the other half of a split focuses it.</summary>
+    private void FocusPane()
+    {
+        if (!Active && Pane != WindowPane.None)
+        {
+            Shell.Focus(App.Id);
+        }
+    }
 }

@@ -49,7 +49,7 @@
            apps keep their state (e.g. terminal history). *@
         @foreach (var id in Shell.OpenApps)
         {
-            <AppWindow @key="id" App="Shell.Get(id)" Active="Shell.ActiveApp == id">
+            <AppWindow @key="id" App="Shell.Get(id)" Active="Shell.ActiveApp == id" Pane="Shell.PaneOf(id)">
                 @switch (id)
                 {
                     case AppId.Mail: <MailApp /> break;
@@ -60,6 +60,12 @@
                     case AppId.Notes: <NotesApp /> break;
                 }
             </AppWindow>
+        }
+
+        @* Drag to resize the two halves (wwwroot/js/split.js). Only shown on larger screens. *@
+        @if (Shell.Split is not null)
+        {
+            <div class="split-divider" role="separator" aria-orientation="vertical" title="@L["Window.Resize"]"></div>
         }
     </main>
 

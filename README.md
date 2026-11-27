@@ -62,4 +62,5 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
 - [x] Version number and a link to the changelog at the bottom of the desktop
 - [x] Guide app: concepts, command reference built from the terminal, and technique cards
 - [x] dotNote: a notebook app – the Terminal and Mail can save things to it
+- [x] Two windows side by side on larger screens, and a mission strip in the terminal on phones
 - [x] Login screen, log out, su/exit with hidden password prompts

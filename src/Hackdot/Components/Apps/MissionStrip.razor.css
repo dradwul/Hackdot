@@ -1,0 +1,92 @@
+.mission-strip {
+    flex: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    font-family: var(--font-sans);
+}
+
+.strip-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 max(0.75rem, var(--safe-left));
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.strip-icon {
+    flex: none;
+    display: grid;
+    color: var(--app-mission);
+}
+
+.strip-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.strip-header ::deep .chevron {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform 150ms ease;
+}
+
+.mission-strip.open ::deep .chevron {
+    transform: rotate(180deg);
+}
+
+/* Unfolded: the goal and any hints, scrollable so the terminal keeps room. */
+.strip-body {
+    max-height: 40vh;
+    overflow-y: auto;
+    padding: 0 max(0.75rem, var(--safe-left)) 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.strip-body h4 {
+    margin: 0.4rem 0 0.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--app-mission);
+}
+
+.strip-body ::deep p {
+    margin: 0.2rem 0;
+}
+
+.strip-body ol {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.strip-open {
+    min-height: 36px;
+    margin-top: 0.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+/* The Mission app is right next to the terminal: no need to repeat it. */
+@media (min-width: 768px) {
+    .mission-strip.beside-mission {
+        display: none;
+    }
+}

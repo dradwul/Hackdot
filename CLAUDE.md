@@ -114,7 +114,8 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 
 - **Mobile-first:** designa för ~360–430 px bredd först, förbättra sedan för ≥768 px.
   Tryckytor minst 44×44 px, respektera `env(safe-area-inset-*)`, använd `100dvh`.
-  På mobil visas max ett fönster åt gången; på desktop ett centrerat, flytande fönster.
+  På mobil visas max ett fönster åt gången (terminalen har en uppdragsremsa i stället); på desktop ett centrerat
+  fönster, eller två sida vid sida (`ShellService.Split`, avdelaren i `wwwroot/js/split.js`).
 - **Färger och mått** finns som CSS-variabler i `wwwroot/css/app.css` – använd dem i stället för hårdkodade värden.
   Komponentstilar läggs i `*.razor.css` (scoped CSS).
 - **Spellogik hör hemma i `Hackdot.Core`** och ska ha tester. Blazor-komponenterna ska vara tunna.

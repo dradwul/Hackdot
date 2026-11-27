@@ -81,6 +81,18 @@
     background: var(--app-accent);
 }
 
+/* The other half of a split: visible, but not focused (on larger screens – a phone shows one window). */
+@media (min-width: 768px) {
+    .task.shown {
+        color: var(--app-accent);
+    }
+
+    .task.shown::after {
+        width: 10px;
+        background: var(--app-accent);
+    }
+}
+
 /* Narrow screens: icons only in the dock. */
 .task-label {
     display: none;
