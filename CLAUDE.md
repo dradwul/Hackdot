@@ -31,7 +31,7 @@ Hackdot.slnx
 src/
   Hackdot/              Blazor WASM PWA (UI)
     Components/Shell/   Skrivbord, fönster, docka, logga, ikoner
-    Components/Apps/    Apparna: Mission, Terminal, Files, Guide
+    Components/Apps/    Apparna: Mail, Mission, Terminal, Files, Guide, dotNote
     Services/           UI-tjänster (t.ex. ShellService = fönsterhantering)
     wwwroot/            index.html, app.css (globala tokens), manifest, service worker, ikoner
   Hackdot.Core/         Ren C#-logik utan Blazor-beroenden – ska vara enhetstestbar
@@ -103,7 +103,8 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   ska fungera på basfilsystemet utan fel – det testas.
 - **Commands:** byggs från terminalens egna kommandon och hjälptexter (`TerminalResources.resx`) – lägg aldrig in
   kommandodokumentation på två ställen.
-- **Notes:** spelarens anteckningar sparas i `localStorage`.
+- **dotNote** (egen app, `NotesService`): spelarens anteckningar sparas i `localStorage` (`hackdot.notes.v1`).
+  Terminalen och Mail kan lägga till text med "Save to dotNote".
 - `MissionCatalog.Validate` + testerna i `MissionTests` kontrollerar att flaggan finns i en fil som spelaren kan läsa.
   Lägg till banans lösning i `EmbeddedMissions_CanBeSolvedInTheTerminal`.
 - Allt som spelet gör är fiktivt (DotTech, dokumentations-IP:n enligt RFC 5737). Framställ alltid hackning som

@@ -55,6 +55,9 @@ public sealed class TerminalService
         return completion;
     }
 
+    /// <summary>The last command and its output as text, for "Save to dotNote" (<c>null</c> before the first one).</summary>
+    public string? LastCommandText { get; private set; }
+
     public event Action? Changed;
 
     public void Submit(string input)
@@ -70,8 +73,13 @@ public sealed class TerminalService
         }
 
         // Capture the prompt before running: 'cd' changes it. The interpreter remembers the command in History.
-        _lines.Add(Interpreter.Prompt(input));
-        AddLines(Interpreter.Execute(input));
+        var prompt = Interpreter.Prompt(input);
+        _lines.Add(prompt);
+        var result = Interpreter.Execute(input);
+        AddLines(result);
+
+        // What "Save to dotNote" saves: the command line and everything it printed.
+        LastCommandText = result.ClearScreen ? null : string.Join('\n', result.Lines.Select(line => line.Text).Prepend(prompt.Text));
         Changed?.Invoke();
     }
 

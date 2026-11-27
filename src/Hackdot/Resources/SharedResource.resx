@@ -14,6 +14,8 @@
   </resheader>
 
   <!-- Apps -->
+  <data name="App.Notes.Title" xml:space="preserve"><value>dotNote</value></data>
+  <data name="App.Notes.Description" xml:space="preserve"><value>Your notes, saved on this device</value></data>
   <data name="App.Mail.Title" xml:space="preserve"><value>Mail</value></data>
   <data name="App.Mail.Description" xml:space="preserve"><value>Jobs and news from DotTech</value></data>
   <data name="Mail.Inbox" xml:space="preserve"><value>Inbox</value></data>
@@ -203,7 +205,6 @@
   <data name="Guide.Tab.Learn" xml:space="preserve"><value>Learn</value></data>
   <data name="Guide.Tab.Commands" xml:space="preserve"><value>Commands</value></data>
   <data name="Guide.Tab.Cards" xml:space="preserve"><value>Cards</value></data>
-  <data name="Guide.Tab.Notes" xml:space="preserve"><value>Notes</value></data>
   <data name="Guide.CardsIntro" xml:space="preserve"><value>Every mission teaches a technique that real attackers and defenders use. Solve it to collect its card. You have {0} of {1}.</value></data>
   <data name="Guide.CardLocked" xml:space="preserve"><value>Not collected yet</value></data>
   <data name="Guide.CardUnlockHint" xml:space="preserve"><value>Solve “{0}” to collect this card</value></data>
@@ -213,9 +214,17 @@
   <data name="Guide.TryIt" xml:space="preserve"><value>Try it</value></data>
   <data name="Guide.CommandsIntro" xml:space="preserve"><value>Every command the terminal understands. Tap one to see how it works, then try the examples.</value></data>
   <data name="Guide.RunExample" xml:space="preserve"><value>Run {0} in the terminal</value></data>
-  <data name="Guide.Notes.Label" xml:space="preserve"><value>Your notes</value></data>
-  <data name="Guide.Notes.Placeholder" xml:space="preserve"><value>Write down anything useful: passwords, file paths, ideas…</value></data>
-  <data name="Guide.Notes.Privacy" xml:space="preserve"><value>Notes are saved automatically, only on this device.</value></data>
+  <data name="Notes.Placeholder" xml:space="preserve"><value>Write down anything useful: passwords, file paths, IP addresses, ideas…</value></data>
+  <data name="Notes.Title" xml:space="preserve"><value>dotNote</value></data>
+  <data name="Notes.Label" xml:space="preserve"><value>Your notes</value></data>
+  <data name="Notes.Lines" xml:space="preserve"><value>{0} lines</value></data>
+  <data name="Notes.Hint" xml:space="preserve"><value>Saved automatically, only on this device. In the Terminal and in Mail, “Save to dotNote” adds things here for you.</value></data>
+  <data name="Notes.Save" xml:space="preserve"><value>Save to dotNote</value></data>
+  <data name="Notes.Saved" xml:space="preserve"><value>Saved to dotNote</value></data>
+  <data name="Notes.SaveCommand" xml:space="preserve"><value>Save the last command and its output to dotNote</value></data>
+  <data name="Notes.MailEntry" xml:space="preserve"><value>Mail from {0} &lt;{1}&gt;
+Subject: {2}</value></data>
+  <data name="Notes.MailLink" xml:space="preserve"><value>Link really goes to: {0}</value></data>
   <!-- Login screen -->
   <data name="Login.Choose" xml:space="preserve"><value>Who is using this computer?</value></data>
   <data name="Login.PasswordFor" xml:space="preserve"><value>Password for {0}</value></data>

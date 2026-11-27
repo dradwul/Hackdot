@@ -7,6 +7,7 @@ public enum AppId
     Terminal,
     Files,
     Guide,
+    Notes,
 }
 
 /// <param name="Accent">CSS color (or variable) used for the app's icon.</param>
@@ -35,6 +36,7 @@ public sealed class ShellService
         new(AppId.Terminal, "var(--app-terminal)"),
         new(AppId.Files, "var(--app-files)"),
         new(AppId.Guide, "var(--app-guide)"),
+        new(AppId.Notes, "var(--app-notes)"),
     ];
 
     public IReadOnlyList<AppId> OpenApps => _openApps;

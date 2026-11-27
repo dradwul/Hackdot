@@ -36,7 +36,7 @@
 .desktop-icons {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.75rem 0.25rem;
     margin: 0;
     padding: 1.5rem max(1rem, var(--safe-left)) 1rem max(1rem, var(--safe-right));

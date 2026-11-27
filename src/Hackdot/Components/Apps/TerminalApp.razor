@@ -1,6 +1,7 @@
 @using Hackdot.Core.Services.Terminal
 @implements IDisposable
 @inject TerminalService Terminal
+@inject NotesService Notes
 
 <div class="terminal">
     @* column-reverse keeps the view pinned to the newest output without any JavaScript. *@
@@ -43,6 +44,20 @@
                 @onclick="RecallNext">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
+        </button>
+        <button type="button" class="chip chip-icon chip-note @(_savedToNotes ? "saved" : null)"
+                title="@(_savedToNotes ? L["Notes.Saved"] : L["Notes.SaveCommand"])"
+                aria-label="@(_savedToNotes ? L["Notes.Saved"] : L["Notes.SaveCommand"])"
+                disabled="@(Terminal.LastCommandText is null)" @onclick="SaveToNotes">
+            @if (_savedToNotes)
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
+            }
+            else
+            {
+                <AppIcon App="AppId.Notes" Size="16" />
+            }
         </button>
         @foreach (var shortcut in Shortcuts)
         {
@@ -100,6 +115,8 @@
     private string _command = "";
     private int _historyIndex = -1;
     private IReadOnlyList<CompletionOption> _options = [];
+    private bool _savedToNotes;
+    private Timer? _savedTimer;
 
     protected override void OnInitialized() => Terminal.Changed += OnTerminalChanged;
 
@@ -208,7 +225,30 @@
 
     private void ClearOptions() => _options = [];
 
+    private void SaveToNotes()
+    {
+        if (Terminal.LastCommandText is not { } text)
+        {
+            return;
+        }
+
+        Notes.Append(text);
+
+        // A short check mark instead of the icon, so the player sees it worked.
+        _savedToNotes = true;
+        _savedTimer?.Dispose();
+        _savedTimer = new Timer(_ => InvokeAsync(() =>
+        {
+            _savedToNotes = false;
+            StateHasChanged();
+        }), null, TimeSpan.FromSeconds(1.5), Timeout.InfiniteTimeSpan);
+    }
+
     private void OnTerminalChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Terminal.Changed -= OnTerminalChanged;
+    public void Dispose()
+    {
+        Terminal.Changed -= OnTerminalChanged;
+        _savedTimer?.Dispose();
+    }
 }

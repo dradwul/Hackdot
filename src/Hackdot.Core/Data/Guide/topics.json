@@ -163,13 +163,13 @@
     {
       "id": "flags",
       "title": "What is a flag?",
-      "body": "In Capture The Flag (CTF) games, a flag is a piece of text that proves you solved a challenge. In Hackdot every flag looks like `FLAG{some_secret_text}`.\n\nFlags often swap letters for numbers, like `p4ssw0rd`, so copy them carefully. Upper and lower case don't matter in Hackdot, but the `FLAG{` and `}` parts do.\n\nTip: keep track of anything interesting – passwords, file paths, ideas – in the **Notes** tab. Real hackers take notes all the time.",
+      "body": "In Capture The Flag (CTF) games, a flag is a piece of text that proves you solved a challenge. In Hackdot every flag looks like `FLAG{some_secret_text}`.\n\nFlags often swap letters for numbers, like `p4ssw0rd`, so copy them carefully. Upper and lower case don't matter in Hackdot, but the `FLAG{` and `}` parts do.\n\nTip: keep track of anything interesting – passwords, file paths, ideas – in **dotNote**, the notebook on the desktop. Real hackers take notes all the time.",
       "examples": []
     },
     {
       "id": "terminal-tips",
       "title": "Terminal tips",
-      "body": "You don't have to type everything: tap the shortcut buttons above the keyboard. Buttons ending in `…` type the start of a command so you can finish it.\n\nType the start of a command, file or folder name and tap **Tab** (or press the Tab key): the terminal finishes it for you. If several names match, they appear as buttons – tap the one you want.\n\nThe ↑ and ↓ buttons (or the arrow keys) bring back your previous commands, and `history` lists them all. The `|` button adds a pipe – handy on phone keyboards where the symbol is hard to find.\n\nIf a name contains spaces, put it in quotes: `cat \"my notes.txt\"`.\n\nForgot how a command works? Type `help` followed by its name.",
+      "body": "You don't have to type everything: tap the shortcut buttons above the keyboard. Buttons ending in `…` type the start of a command so you can finish it.\n\nType the start of a command, file or folder name and tap **Tab** (or press the Tab key): the terminal finishes it for you. If several names match, they appear as buttons – tap the one you want.\n\nThe ↑ and ↓ buttons (or the arrow keys) bring back your previous commands, and `history` lists them all. The `|` button adds a pipe – handy on phone keyboards where the symbol is hard to find. The notepad button saves the last command and its output to **dotNote**.\n\nIf a name contains spaces, put it in quotes: `cat \"my notes.txt\"`.\n\nForgot how a command works? Type `help` followed by its name.",
       "examples": [
         { "command": "help grep", "description": "Learn everything about grep" },
         { "command": "clear", "description": "Clean up the screen" }

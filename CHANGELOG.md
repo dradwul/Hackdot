@@ -5,6 +5,13 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.10.0 – 2026-11-27
+
+- **dotNote**: your notes have their own app on the desktop now, instead of a tab in the Guide. Notes you
+  already wrote come along.
+- **Save to dotNote**: a button in the Terminal saves the last command and its output, and one in Mail saves the
+  sender, address and subject – plus where the link really goes, if you checked it.
+
 ## 1.9.0 – 2026-11-27
 
 **Chapter 4** – an attack from the first mail to the back door:

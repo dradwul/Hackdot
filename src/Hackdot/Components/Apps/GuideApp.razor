@@ -136,14 +136,6 @@
                 </ul>
                 break;
 
-            case GuideTab.Notes:
-                <div class="notes">
-                    <label for="guide-notes">@L["Guide.Notes.Label"]</label>
-                    <textarea id="guide-notes" value="@Guide.Notes" @oninput="e => Guide.SaveNotes(e.Value?.ToString() ?? string.Empty)"
-                              placeholder="@L["Guide.Notes.Placeholder"]" spellcheck="false" autocapitalize="off"></textarea>
-                    <p class="hint">@L["Guide.Notes.Privacy"]</p>
-                </div>
-                break;
         }
     </div>
 </div>

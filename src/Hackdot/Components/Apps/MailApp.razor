@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject GameService Game
 @inject ShellService Shell
+@inject NotesService Notes
 
 @* The inbox: jobs from DotTech, replies when a mission is solved – and now and then a phishing attempt. *@
 <div class="mail-app">
@@ -14,6 +15,10 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
                     @L["Mail.Inbox"]
+                </button>
+                <button type="button" class="save-note @(_savedToNotes ? "saved" : null)" @onclick="() => SaveToNotes(message)">
+                    <AppIcon App="AppId.Notes" Size="16" />
+                    @(_savedToNotes ? L["Notes.Saved"] : L["Notes.Save"])
                 </button>
             </div>
             <div class="message-body">
@@ -160,6 +165,7 @@
     private string? _openId;
     private bool _linkChecked;
     private bool _genuineChecked;
+    private bool _savedToNotes;
 
     private MailMessage? Open => _openId is null ? null : Game.State.Inbox.FirstOrDefault(message => message.Id == _openId);
 
@@ -170,10 +176,25 @@
         _openId = message.Id;
         _linkChecked = false;
         _genuineChecked = false;
+        _savedToNotes = false;
         Game.MarkRead(message);
     }
 
     private void Close() => _openId = null;
+
+    /// <summary>Adds the sender, address and subject – and where a link really goes, once checked – to dotNote.</summary>
+    private void SaveToNotes(MailMessage message)
+    {
+        var entry = L["Notes.MailEntry", message.From, message.Address, message.Subject.Get()].Value;
+
+        if (_linkChecked && message.LinkTarget is { } target)
+        {
+            entry += "\n" + L["Notes.MailLink", target].Value;
+        }
+
+        Notes.Append(entry);
+        _savedToNotes = true;
+    }
 
     private void OpenMission(MissionDefinition mission)
     {

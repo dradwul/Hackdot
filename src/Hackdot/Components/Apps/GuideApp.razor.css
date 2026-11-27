@@ -173,45 +173,6 @@ h4 {
     color: var(--text);
 }
 
-/* ---------- Notes ---------- */
-
-.notes {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    height: 100%;
-    max-width: 42rem;
-    margin: 0 auto;
-    padding: 1rem max(1rem, var(--safe-left));
-}
-
-.notes label {
-    font-weight: 600;
-}
-
-textarea {
-    flex: 1;
-    min-height: 12rem;
-    padding: 0.85rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    outline: none;
-    resize: none;
-    background: var(--terminal-bg);
-    color: var(--text);
-    font-family: var(--font-mono);
-    line-height: 1.55;
-}
-
-textarea:focus {
-    border-color: var(--guide-accent);
-}
-
-.hint {
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-}
 
 /* ---------- Technique cards ---------- */
 

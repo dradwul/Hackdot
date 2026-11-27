@@ -1,0 +1,35 @@
+@implements IDisposable
+@inject NotesService Notes
+
+@* dotNote: one notebook for everything worth remembering – passwords, paths, ideas. *@
+<div class="notes-app">
+    <div class="notes-bar">
+        <span class="notes-title">@L["Notes.Title"]</span>
+        <span class="notes-count">@L["Notes.Lines", LineCount]</span>
+    </div>
+    <div class="notes-body">
+        <label class="visually-hidden" for="dotnote">@L["Notes.Label"]</label>
+        @* @key renews the textarea when another app adds to the notes, so it shows the new text. *@
+        <textarea id="dotnote" @key="_version" value="@Notes.Text" @oninput="OnInput"
+                  placeholder="@L["Notes.Placeholder"]" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+        <p class="hint">@L["Notes.Hint"]</p>
+    </div>
+</div>
+
+@code {
+    private int _version;
+
+    private int LineCount => Notes.Text.Length == 0 ? 0 : Notes.Text.TrimEnd().Split('\n').Length;
+
+    protected override void OnInitialized() => Notes.Changed += OnNotesChanged;
+
+    private void OnInput(ChangeEventArgs e) => Notes.Save(e.Value?.ToString() ?? "");
+
+    private void OnNotesChanged() => InvokeAsync(() =>
+    {
+        _version++;
+        StateHasChanged();
+    });
+
+    public void Dispose() => Notes.Changed -= OnNotesChanged;
+}

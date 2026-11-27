@@ -223,3 +223,9 @@ input::placeholder {
         max-width: 50%;
     }
 }
+
+/* Save to dotNote: turns into a check mark for a moment after saving. */
+.chip-note.saved {
+    border-color: var(--app-notes);
+    color: var(--app-notes);
+}

@@ -1,6 +1,5 @@
 using Hackdot.Core.Models.Guide;
 using Hackdot.Core.Services;
-using Microsoft.JSInterop;
 
 namespace Hackdot.Services;
 
@@ -9,34 +8,26 @@ public enum GuideTab
     Learn,
     Commands,
     Cards,
-    Notes,
 }
 
 /// <summary>
-/// State of the Guide app: the open tab, which entries are expanded and the player's notes
-/// (saved in the browser, like a real hacker's notebook).
+/// State of the Guide app: the open tab and which entries are expanded. (The notes have their own app now,
+/// dotNote – see <see cref="NotesService"/>.)
 /// </summary>
 public sealed class GuideService
 {
-    private const string NotesStorageKey = "hackdot.notes.v1";
-
-    private readonly IJSInProcessRuntime? _js;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private readonly HashSet<string> _commandNames;
 
-    public GuideService(IJSRuntime js, TerminalService terminal)
+    public GuideService(TerminalService terminal)
     {
-        _js = js as IJSInProcessRuntime;
         Guide = GuideCatalog.LoadEmbedded();
         _commandNames = terminal.Interpreter.Commands.Select(command => command.Name).ToHashSet(StringComparer.Ordinal);
-        Notes = ReadNotes();
     }
 
     public GuideDefinition Guide { get; }
 
     public GuideTab Tab { get; private set; } = GuideTab.Learn;
-
-    public string Notes { get; private set; }
 
     public event Action? Changed;
 
@@ -86,20 +77,6 @@ public sealed class GuideService
     public string SkillLabel(string skill) =>
         Guide.Topics.FirstOrDefault(topic => topic.Id == skill)?.Title.Get() ?? skill;
 
-    public void SaveNotes(string notes)
-    {
-        Notes = notes;
-
-        try
-        {
-            _js?.InvokeVoid("localStorage.setItem", NotesStorageKey, notes);
-        }
-        catch (JSException)
-        {
-            // Storage blocked: the notes still work for this session.
-        }
-    }
-
     public static string CommandKey(string name) => "cmd:" + name;
 
     public static string TopicKey(string id) => "topic:" + id;
@@ -114,15 +91,4 @@ public sealed class GuideService
         Changed?.Invoke();
     }
 
-    private string ReadNotes()
-    {
-        try
-        {
-            return _js?.Invoke<string?>("localStorage.getItem", NotesStorageKey) ?? "";
-        }
-        catch (JSException)
-        {
-            return "";
-        }
-    }
 }

@@ -345,3 +345,21 @@ h2 {
 .tag.bad {
     color: var(--danger);
 }
+
+.save-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.save-note.saved {
+    color: var(--app-notes);
+}
