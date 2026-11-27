@@ -28,6 +28,7 @@
     --app-guide: #c084fc;
     --app-mail: #fb923c;
     --app-notes: #facc15;
+    --app-settings: #94a3b8;
 
     --radius: 6px;
     --radius-sm: 4px;
@@ -247,4 +248,13 @@ select {
 
 .blazor-error-boundary::after {
     content: "Something went wrong.";
+}
+
+/* Settings → "Reduce animations": the same as the device's reduced-motion setting, for this game only. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
 }

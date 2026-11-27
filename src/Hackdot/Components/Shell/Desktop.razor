@@ -4,8 +4,9 @@
 @inject InstallService Install
 @inject ContextMenuService Menu
 @inject DesktopIconService Icons
+@inject SettingsService Settings
 
-<div class="os">
+<div class="os @(Settings.TourStep == 1 ? "touring" : null)">
     <main class="workspace" data-menu="desktop">
         <div class="wallpaper" aria-hidden="true">
             <Logo Class="wallpaper-logo" />
@@ -27,8 +28,16 @@
                             {
                                 <span class="badge" aria-label="@L["Mail.Unread", unread]">@unread</span>
                             }
+                            @if (Settings.ShowDot(app.Id))
+                            {
+                                <span class="new-dot" title="@L["Shell.NotTried"]"></span>
+                            }
                         </span>
                         <span class="icon-label">@L[app.TitleKey]</span>
+                        @if (Settings.TourStep == 1)
+                        {
+                            <span class="tour-bubble">@L[$"Tour.Icon.{app.Id}"]</span>
+                        }
                     </button>
                 </li>
             }
@@ -37,6 +46,10 @@
         <button type="button" class="help-button" title="@L["Shell.HelpTitle"]" aria-label="@L["Shell.HelpTitle"]" @onclick="OpenHelp">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+        @if (Settings.TourStep == 1)
+        {
+            <span class="tour-bubble">@L["Tour.Icon.Help"]</span>
+        }
         </button>
 
         @* About the game itself rather than DotOS, so kept apart from the app icons at the bottom of the desktop. *@
@@ -69,6 +82,7 @@
                     case AppId.Files: <FilesApp /> break;
                     case AppId.Guide: <GuideApp /> break;
                     case AppId.Notes: <NotesApp /> break;
+                    case AppId.Settings: <SettingsApp /> break;
                 }
             </AppWindow>
         }
@@ -93,6 +107,11 @@
     <InstallHelp />
 }
 
+@if (Settings.TourStep > 0)
+{
+    <DesktopTour />
+}
+
 <UpdateBanner />
 <RewardToast />
 <ContextMenu />
@@ -104,15 +123,13 @@
         Game.Changed += OnShellChanged;
         Install.Changed += OnShellChanged;
         Icons.Changed += OnShellChanged;
+        Settings.Changed += OnShellChanged;
         Menu.Register("desktop", DesktopMenu);
         Menu.Register("app", AppMenu);
         Menu.Register("window", WindowMenu);
 
-        // New players land straight in their first mission briefing.
-        if (Game.IsFirstLaunch && Shell.OpenApps.Count == 0)
-        {
-            Shell.Open(AppId.Mission);
-        }
+        // New players get the desktop tour once they have a name; it ends in their first mission.
+        StartTour();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -138,7 +155,19 @@
         }
     }
 
-    private void OnShellChanged() => InvokeAsync(StateHasChanged);
+    private void OnShellChanged()
+    {
+        StartTour();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void StartTour()
+    {
+        if (!Game.IsLocked)
+        {
+            Settings.StartTourIfNew();
+        }
+    }
 
     private IReadOnlyList<MenuItem> DesktopMenu(MenuRequest request) =>
     [
@@ -196,6 +225,7 @@
         Game.Changed -= OnShellChanged;
         Install.Changed -= OnShellChanged;
         Icons.Changed -= OnShellChanged;
+        Settings.Changed -= OnShellChanged;
         Menu.Unregister("desktop", DesktopMenu);
         Menu.Unregister("app", AppMenu);
         Menu.Unregister("window", WindowMenu);

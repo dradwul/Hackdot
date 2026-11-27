@@ -4,6 +4,7 @@
 @inject GameService Game
 @inject ShellService Shell
 @inject GuideService Guide
+@inject SettingsService Settings
 
 <div class="mission-app">
     <div class="toolbar">
@@ -56,7 +57,8 @@
                 </section>
 
                 <div class="actions">
-                    <button type="button" class="button primary" @onclick="() => Shell.Open(AppId.Terminal)">
+                    @* The very first step for a new player: it pulses until the terminal has been opened once. *@
+                    <button type="button" class="button primary @(Settings.Settings.ShowTips && !Settings.HasOpened(AppId.Terminal) ? "pulse" : null)" @onclick="() => Shell.Open(AppId.Terminal)">
                         <AppIcon App="AppId.Terminal" Size="18" /> @L["Mission.OpenTerminal"]
                     </button>
                     <button type="button" class="button" @onclick="() => Shell.Open(AppId.Files)">
@@ -246,7 +248,11 @@
         _ => null,
     };
 
-    protected override void OnInitialized() => Game.Changed += OnGameChanged;
+    protected override void OnInitialized()
+    {
+        Game.Changed += OnGameChanged;
+        Settings.Changed += OnGameChanged;
+    }
 
     private async Task SubmitFlag()
     {
@@ -299,5 +305,9 @@
 
     private void OnGameChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Game.Changed -= OnGameChanged;
+    public void Dispose()
+    {
+        Game.Changed -= OnGameChanged;
+        Settings.Changed -= OnGameChanged;
+    }
 }

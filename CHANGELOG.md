@@ -5,6 +5,15 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.15.0 – 2026-11-27
+
+- **A quick tour**: new players get a two-step tour after signing in – what each app on the desktop is for, and
+  what's in the start menu – ending in the first mission. "Open Terminal" glows until you have tried it.
+- **Tips the first time**: every app shows a short "How to use" card the first time you open it, and apps you
+  haven't tried yet have a small dot. The **ⓘ** in a window's title bar shows the card again any time.
+- **Settings**: a new gear in the start menu. Turn tips on or off, see the tour again, hide the terminal's
+  command buttons or the mission strip, reduce animations, change your name – or start over.
+
 ## 1.14.0 – 2026-11-27
 
 - **Your own name**: DotOS now asks what to call you when you start. Your colleagues at DotTech use it in their

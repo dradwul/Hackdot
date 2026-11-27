@@ -310,3 +310,75 @@
         background: var(--accent);
     }
 }
+
+/* ---------- Help for new players ---------- */
+
+/* An app not opened yet (with tips on): a small dot in the top-left corner – the Mail count has the other one. */
+.new-dot {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+/* The tour's first step: the icons and the help button above the dimmed desktop, each with a short bubble. */
+.touring .desktop-icons,
+.touring .help-button {
+    z-index: 26;
+}
+
+.touring .desktop-icons {
+    grid-auto-rows: 156px;
+}
+
+/* Bubbles of different heights must not push the icons out of line. */
+.touring .desktop-icon {
+    justify-content: flex-start;
+}
+
+.tour-bubble {
+    max-width: 100%;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--app-accent, var(--app-guide)) 50%, var(--border));
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: var(--text);
+    text-align: center;
+    pointer-events: none;
+}
+
+/* The help button's bubble sits to its left. */
+.help-button .tour-bubble {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    top: 50%;
+    max-width: none;
+    white-space: nowrap;
+    transform: translateY(-50%);
+}
+
+@media (min-width: 768px) {
+    .touring .desktop-icons {
+        grid-auto-rows: 100px;
+    }
+
+    /* Larger screens: the bubbles to the right of the icons. */
+    .desktop-icon {
+        position: relative;
+    }
+
+    .desktop-icon .tour-bubble {
+        position: absolute;
+        left: calc(100% + 0.25rem);
+        top: 30px;
+        max-width: 12rem;
+        width: max-content;
+        text-align: left;
+    }
+}

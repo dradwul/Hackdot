@@ -270,3 +270,10 @@
 @media (prefers-reduced-motion: reduce) {
     .start-menu { animation: none; }
 }
+
+/* The tour's second step points at the footer: Settings and Log out. */
+.start-menu.touring .menu-footer {
+    border-radius: var(--radius-sm);
+    outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    outline-offset: 2px;
+}

@@ -21,6 +21,7 @@ builder.Services.AddSingleton<FilesService>();
 builder.Services.AddSingleton<GuideService>();
 builder.Services.AddSingleton<NotesService>();
 builder.Services.AddSingleton<DesktopIconService>();
+builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddSingleton<ContextMenuService>();
 builder.Services.AddSingleton<InstallService>();
 

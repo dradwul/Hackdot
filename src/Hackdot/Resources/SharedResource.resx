@@ -16,6 +16,64 @@
   <!-- Apps -->
   <data name="App.Notes.Title" xml:space="preserve"><value>dotNote</value></data>
   <data name="App.Notes.Description" xml:space="preserve"><value>Your notes, saved on this device</value></data>
+  <data name="App.Settings.Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="App.Settings.Description" xml:space="preserve"><value>Tips, terminal and more</value></data>
+  <data name="Settings.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Settings.ShowTips" xml:space="preserve"><value>Show tips</value></data>
+  <data name="Settings.ShowTips.Description" xml:space="preserve"><value>A short guide the first time you open an app, and a dot on apps you haven't tried yet.</value></data>
+  <data name="Settings.RestartTour" xml:space="preserve"><value>Show the desktop tour again</value></data>
+  <data name="Settings.Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Settings.Done" xml:space="preserve"><value>Done.</value></data>
+  <data name="Settings.Shortcuts" xml:space="preserve"><value>Command buttons</value></data>
+  <data name="Settings.Shortcuts.Description" xml:space="preserve"><value>Buttons like ls -la and cat above the input. Tab and history stay.</value></data>
+  <data name="Settings.MissionStrip" xml:space="preserve"><value>Mission strip</value></data>
+  <data name="Settings.MissionStrip.Description" xml:space="preserve"><value>The current mission at the top of the terminal.</value></data>
+  <data name="Settings.Motion" xml:space="preserve"><value>Motion</value></data>
+  <data name="Settings.ReduceMotion" xml:space="preserve"><value>Reduce animations</value></data>
+  <data name="Settings.ReduceMotion.Description" xml:space="preserve"><value>Turns off sliding and fading. Your device's own setting is always followed.</value></data>
+  <data name="Settings.You" xml:space="preserve"><value>Your name</value></data>
+  <data name="Settings.SaveName" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings.Danger" xml:space="preserve"><value>Start over</value></data>
+  <data name="Settings.ResetProgress" xml:space="preserve"><value>Reset progress</value></data>
+  <data name="Settings.ResetProgress.Description" xml:space="preserve"><value>Forgets your missions, flags, mails, points and achievements. Your notes, name and settings stay.</value></data>
+  <data name="Settings.ResetProgress.Confirm" xml:space="preserve"><value>All your missions, flags, mails, points and achievements will be gone. This can't be undone.</value></data>
+  <data name="Settings.ResetProgress.Yes" xml:space="preserve"><value>Yes, reset everything</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Window.Info" xml:space="preserve"><value>How to use {0}</value></data>
+  <data name="Tip.Title" xml:space="preserve"><value>How to use {0}</value></data>
+  <data name="Tip.GotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="Tip.DontShow" xml:space="preserve"><value>Don't show tips</value></data>
+  <data name="Tip.Mission" xml:space="preserve"><value>Your jobs from DotTech. Each mission has a **briefing**, a goal and up to 3 hints – the fewer hints you use, the more points you get.
+
+Found a `FLAG{…}`? Paste it in the box at the bottom to solve the mission.</value></data>
+  <data name="Tip.Terminal" xml:space="preserve"><value>Type a command and press Enter. Start with `ls` (list files), `cd` (change folder) and `cat` (show a file).
+
+The buttons above the input type common commands for you, and **Tab** finishes names. `help` lists every command.</value></data>
+  <data name="Tip.Files" xml:space="preserve"><value>The same files as in the terminal – but you tap instead of type. Open folders, read files and see who may open what.
+
+Some files are hidden or locked. The terminal can do more.</value></data>
+  <data name="Tip.Mail" xml:space="preserve"><value>Your DotTech inbox: new jobs, replies – and now and then a phishing attempt.
+
+Check the sender's address and where a link really goes. Something fishy? Tap **Report**.</value></data>
+  <data name="Tip.Notes" xml:space="preserve"><value>Your notebook, saved on this device. Write down passwords, paths and ideas as you go.
+
+The terminal and Mail can add things here with **Save to dotNote**.</value></data>
+  <data name="Tip.Guide" xml:space="preserve"><value>Everything you need to know. **Learn** explains the ideas, **Commands** lists every terminal command with examples, and **Cards** shows the techniques you have collected.</value></data>
+  <data name="Shell.NotTried" xml:space="preserve"><value>Not opened yet</value></data>
+  <data name="Tour.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Tour.Desktop.Title" xml:space="preserve"><value>Your desktop</value></data>
+  <data name="Tour.Desktop.Body" xml:space="preserve"><value>These are your apps – tap one to open it. You can drag them anywhere, and the **?** in the corner opens the Guide.</value></data>
+  <data name="Tour.Menu.Title" xml:space="preserve"><value>The start menu</value></data>
+  <data name="Tour.Menu.Body" xml:space="preserve"><value>Tap **hack.** for the same apps, your rank and your points. At the bottom: **Settings** (turn tips off, change your name) and **Log out**.</value></data>
+  <data name="Tour.Icon.Files" xml:space="preserve"><value>Browse files by tapping</value></data>
+  <data name="Tour.Icon.Notes" xml:space="preserve"><value>Your notebook</value></data>
+  <data name="Tour.Icon.Mail" xml:space="preserve"><value>Jobs – and phishing</value></data>
+  <data name="Tour.Icon.Mission" xml:space="preserve"><value>Your jobs and flags</value></data>
+  <data name="Tour.Icon.Terminal" xml:space="preserve"><value>Type commands</value></data>
+  <data name="Tour.Icon.Help" xml:space="preserve"><value>Help and Guide</value></data>
+  <data name="Tour.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Tour.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Tour.Start" xml:space="preserve"><value>Start my first mission</value></data>
   <data name="App.Mail.Title" xml:space="preserve"><value>Mail</value></data>
   <data name="App.Mail.Description" xml:space="preserve"><value>Jobs and news from DotTech</value></data>
   <data name="Mail.Inbox" xml:space="preserve"><value>Inbox</value></data>
@@ -44,7 +102,7 @@
   <data name="App.Files.Title" xml:space="preserve"><value>Files</value></data>
   <data name="App.Files.Description" xml:space="preserve"><value>Explore the file system visually</value></data>
   <data name="App.Guide.Title" xml:space="preserve"><value>Guide</value></data>
-  <data name="App.Guide.Description" xml:space="preserve"><value>Notes and cheat sheet</value></data>
+  <data name="App.Guide.Description" xml:space="preserve"><value>Lessons, every command and your cards</value></data>
 
   <!-- Shell -->
   <data name="Shell.Apps" xml:space="preserve"><value>Apps</value></data>

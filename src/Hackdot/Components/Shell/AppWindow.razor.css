@@ -134,3 +134,8 @@
 @media (prefers-reduced-motion: reduce) {
     .window { animation: none; }
 }
+
+/* The ⓘ while its "how to use" card is open. */
+.control.info.on {
+    color: var(--app-accent);
+}

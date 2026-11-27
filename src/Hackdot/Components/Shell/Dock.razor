@@ -3,9 +3,10 @@
 @inject GameService Game
 @inject InstallService Install
 @inject ContextMenuService Menu
+@inject SettingsService Settings
 
 <nav class="dock" aria-label="@L["Shell.Taskbar"]">
-    <button type="button" class="start @(_menuOpen ? "open" : null)" aria-expanded="@Aria(_menuOpen)"
+    <button type="button" class="start @(MenuOpen ? "open" : null)" aria-expanded="@Aria(MenuOpen)"
             aria-haspopup="menu" title="@L["Shell.Start"]" @onclick="ToggleMenu">
         <Logo />
     </button>
@@ -26,10 +27,10 @@
     <time class="clock" datetime="@_now.ToString("HH:mm")">@_now.ToString("HH:mm")</time>
 </nav>
 
-@if (_menuOpen)
+@if (MenuOpen)
 {
     <div class="scrim" @onclick="CloseMenu"></div>
-    <div class="start-menu" role="menu">
+    <div class="start-menu @(Settings.TourStep == 2 ? "touring" : null)" role="menu">
         <div class="menu-header">
             <Logo Animated="true" Class="menu-logo" />
             @if (Game.PlayerName is { } playerName)
@@ -40,7 +41,7 @@
             <span class="menu-rank">@L["Shell.Rank", L[$"Rank.{Game.State.Rank.Id}"], Game.State.TotalScore]</span>
         </div>
         <ul>
-            @foreach (var app in Shell.Apps)
+            @foreach (var app in Shell.Apps.Where(app => app.InMenu))
             {
                 <li>
                     <button type="button" role="menuitem" class="menu-item" style="--app-accent: @app.Accent"
@@ -70,6 +71,10 @@
         </ul>
         <div class="menu-footer">
             <button type="button" role="menuitem" class="footer-button" @onclick="ShowDesktop">@L["Shell.ShowDesktop"]</button>
+            <button type="button" role="menuitem" class="footer-button" @onclick="OpenSettings">
+                <AppIcon App="AppId.Settings" Size="16" />
+                @L["App.Settings.Title"]
+            </button>
             <button type="button" role="menuitem" class="footer-button logout" @onclick="LogOut">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17-5-5 5-5" /><path d="M5 12h12" /></svg>
@@ -81,6 +86,9 @@
 
 @code {
     private bool _menuOpen;
+
+    /// <summary>Open – or held open by the tour's second step.</summary>
+    private bool MenuOpen => _menuOpen || Settings.TourStep == 2;
     private DateTime _now = DateTime.Now;
     private Timer? _clock;
 
@@ -105,6 +113,7 @@
     protected override void OnInitialized()
     {
         Shell.Changed += OnShellChanged;
+        Settings.Changed += OnShellChanged;
         Menu.Register("task", TaskMenu);
         _clock = new Timer(_ => InvokeAsync(() =>
         {
@@ -117,28 +126,44 @@
 
     private void CloseMenu() => _menuOpen = false;
 
-    private void OpenFromMenu(AppId id)
+    /// <summary>Something in the menu was chosen – during the tour, that ends it.</summary>
+    private void LeaveMenu()
     {
         _menuOpen = false;
+        if (Settings.TourStep == 2)
+        {
+            Settings.FinishTour();
+        }
+    }
+
+    private void OpenFromMenu(AppId id)
+    {
+        LeaveMenu();
         Shell.Open(id);
     }
 
     private async Task InstallFromMenu()
     {
-        _menuOpen = false;
+        LeaveMenu();
         await Install.InstallAsync();
+    }
+
+    private void OpenSettings()
+    {
+        LeaveMenu();
+        Shell.Open(AppId.Settings);
     }
 
     private void ShowDesktop()
     {
-        _menuOpen = false;
+        LeaveMenu();
         Shell.ShowDesktop();
     }
 
     private void LogOut()
     {
         // Like a real OS: logging out closes every app.
-        _menuOpen = false;
+        LeaveMenu();
         Shell.CloseAll();
         Game.LogOut();
     }
@@ -148,6 +173,7 @@
     public void Dispose()
     {
         Shell.Changed -= OnShellChanged;
+        Settings.Changed -= OnShellChanged;
         Menu.Unregister("task", TaskMenu);
         _clock?.Dispose();
     }

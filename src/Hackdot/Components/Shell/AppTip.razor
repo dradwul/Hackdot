@@ -1,0 +1,30 @@
+@inject SettingsService Settings
+
+@* "How to use …": shown the first time an app opens (with tips on), and again from the ⓘ in the title bar. *@
+<aside class="app-tip" role="note" aria-labelledby="tip-@App.Id">
+    <h3 id="tip-@App.Id">@L["Tip.Title", L[App.TitleKey]]</h3>
+    <RichText Text="@L[$"Tip.{App.Id}"]" />
+    <div class="tip-footer">
+        @if (Settings.Settings.ShowTips)
+        {
+            <label class="dont-show">
+                <input type="checkbox" @onchange="TurnOffTips" />
+                @L["Tip.DontShow"]
+            </label>
+        }
+        <button type="button" class="got-it" @onclick="() => Settings.CloseTip(App.Id)">@L["Tip.GotIt"]</button>
+    </div>
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public AppInfo App { get; set; } = default!;
+
+    /// <summary>Ticking the box turns tips (and the dots) off everywhere – Settings can turn them back on.</summary>
+    private void TurnOffTips(ChangeEventArgs e)
+    {
+        if (e.Value is true)
+        {
+            Settings.Update(settings => settings.ShowTips = false);
+        }
+    }
+}

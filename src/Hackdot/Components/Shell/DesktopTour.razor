@@ -1,0 +1,42 @@
+@inject SettingsService Settings
+@inject ShellService Shell
+
+@* The tour after the first login: 1) the desktop – every icon explained at once, 2) the start menu (the Dock
+   opens it). It ends in the first mission. The icons' bubbles are drawn by the Desktop. *@
+@if (Settings.TourStep == 1)
+{
+    <div class="tour-scrim" aria-hidden="true"></div>
+}
+
+<section class="tour-card step-@Settings.TourStep" role="dialog" aria-modal="false" aria-labelledby="tour-title">
+    <span class="tour-step">@L["Tour.Step", Settings.TourStep, 2]</span>
+    @if (Settings.TourStep == 1)
+    {
+        <h2 id="tour-title">@L["Tour.Desktop.Title"]</h2>
+        <RichText Text="@L["Tour.Desktop.Body"]" />
+    }
+    else
+    {
+        <h2 id="tour-title">@L["Tour.Menu.Title"]</h2>
+        <RichText Text="@L["Tour.Menu.Body"]" />
+    }
+    <div class="tour-buttons">
+        <button type="button" class="tour-skip" @onclick="Settings.FinishTour">@L["Tour.Skip"]</button>
+        @if (Settings.TourStep == 1)
+        {
+            <button type="button" class="tour-next" @onclick="Settings.NextTourStep">@L["Tour.Next"]</button>
+        }
+        else
+        {
+            <button type="button" class="tour-next" @onclick="StartFirstMission">@L["Tour.Start"]</button>
+        }
+    </div>
+</section>
+
+@code {
+    private void StartFirstMission()
+    {
+        Settings.FinishTour();
+        Shell.Open(AppId.Mission);
+    }
+}

@@ -8,10 +8,13 @@ public enum AppId
     Files,
     Guide,
     Notes,
+    Settings,
 }
 
 /// <param name="Accent">CSS color (or variable) used for the app's icon.</param>
-public sealed record AppInfo(AppId Id, string Accent, bool OnDesktop = true)
+/// <param name="OnDesktop">Has an icon on the desktop.</param>
+/// <param name="InMenu">Listed with the apps in the start menu (Settings has its own button there).</param>
+public sealed record AppInfo(AppId Id, string Accent, bool OnDesktop = true, bool InMenu = true)
 {
     /// <summary>Resource key for the app title, e.g. <c>App.Terminal.Title</c>.</summary>
     public string TitleKey => $"App.{Id}.Title";
@@ -38,6 +41,7 @@ public sealed class ShellService
         new(AppId.Terminal, "var(--app-terminal)"),
         // Opened from the round help button in the corner instead of an icon.
         new(AppId.Guide, "var(--app-guide)", OnDesktop: false),
+        new(AppId.Settings, "var(--app-settings)", OnDesktop: false, InMenu: false),
     ];
 
     public IReadOnlyList<AppId> OpenApps => _openApps;

@@ -1,0 +1,125 @@
+@using Hackdot.Core.Services
+@using Hackdot.Core.Services.Settings
+@implements IDisposable
+@inject SettingsService Settings
+@inject GameService Game
+@inject DesktopIconService Icons
+@inject IJSRuntime JS
+
+@* Opened from the gear in the start menu. *@
+<div class="settings-app">
+    <section>
+        <h2>@L["Settings.Help"]</h2>
+        <label class="setting">
+            <span class="setting-text">
+                <span class="setting-title">@L["Settings.ShowTips"]</span>
+                <span class="setting-description">@L["Settings.ShowTips.Description"]</span>
+            </span>
+            <input type="checkbox" role="switch" checked="@Settings.Settings.ShowTips"
+                   @onchange="e => Toggle((s, on) => s.ShowTips = on, e)" />
+        </label>
+        <button type="button" class="setting-button" @onclick="Settings.RestartTour">@L["Settings.RestartTour"]</button>
+    </section>
+
+    <section>
+        <h2>@L["Settings.Desktop"]</h2>
+        <button type="button" class="setting-button" @onclick="ResetIcons">@L["Menu.ResetIcons"]</button>
+        @if (_iconsReset)
+        {
+            <p class="done" role="status">@L["Settings.Done"]</p>
+        }
+    </section>
+
+    <section>
+        <h2>@L["App.Terminal.Title"]</h2>
+        <label class="setting">
+            <span class="setting-text">
+                <span class="setting-title">@L["Settings.Shortcuts"]</span>
+                <span class="setting-description">@L["Settings.Shortcuts.Description"]</span>
+            </span>
+            <input type="checkbox" role="switch" checked="@Settings.Settings.ShowTerminalShortcuts"
+                   @onchange="e => Toggle((s, on) => s.ShowTerminalShortcuts = on, e)" />
+        </label>
+        <label class="setting">
+            <span class="setting-text">
+                <span class="setting-title">@L["Settings.MissionStrip"]</span>
+                <span class="setting-description">@L["Settings.MissionStrip.Description"]</span>
+            </span>
+            <input type="checkbox" role="switch" checked="@Settings.Settings.ShowMissionStrip"
+                   @onchange="e => Toggle((s, on) => s.ShowMissionStrip = on, e)" />
+        </label>
+    </section>
+
+    <section>
+        <h2>@L["Settings.Motion"]</h2>
+        <label class="setting">
+            <span class="setting-text">
+                <span class="setting-title">@L["Settings.ReduceMotion"]</span>
+                <span class="setting-description">@L["Settings.ReduceMotion.Description"]</span>
+            </span>
+            <input type="checkbox" role="switch" checked="@Settings.Settings.ReduceMotion"
+                   @onchange="e => Toggle((s, on) => s.ReduceMotion = on, e)" />
+        </label>
+    </section>
+
+    <section>
+        <h2>@L["Settings.You"]</h2>
+        <form class="name-form" @onsubmit="SaveName">
+            <label class="visually-hidden" for="settings-name">@L["Login.NameLabel"]</label>
+            <input id="settings-name" type="text" @bind="_name" @bind:event="oninput" maxlength="@PlayerName.MaxLength"
+                   placeholder="@L["Login.NameLabel"]" autocomplete="nickname" spellcheck="false" />
+            <button type="submit" class="setting-button" disabled="@(PlayerName.Clean(_name) is not { } clean || clean == Game.PlayerName)">@L["Settings.SaveName"]</button>
+        </form>
+    </section>
+
+    <section class="danger-zone">
+        <h2>@L["Settings.Danger"]</h2>
+        @if (_confirmReset)
+        {
+            <p class="warning">@L["Settings.ResetProgress.Confirm"]</p>
+            <div class="buttons">
+                <button type="button" class="setting-button danger" @onclick="ResetProgressAsync">@L["Settings.ResetProgress.Yes"]</button>
+                <button type="button" class="setting-button" @onclick="() => _confirmReset = false">@L["Settings.Cancel"]</button>
+            </div>
+        }
+        else
+        {
+            <button type="button" class="setting-button danger" @onclick="() => _confirmReset = true">@L["Settings.ResetProgress"]</button>
+            <p class="setting-description">@L["Settings.ResetProgress.Description"]</p>
+        }
+    </section>
+</div>
+
+@code {
+    private string _name = "";
+    private bool _confirmReset;
+    private bool _iconsReset;
+
+    protected override void OnInitialized()
+    {
+        _name = Game.PlayerName ?? "";
+        Settings.Changed += OnChanged;
+    }
+
+    private void Toggle(Action<PlayerSettings, bool> set, ChangeEventArgs e) =>
+        Settings.Update(settings => set(settings, e.Value is true));
+
+    private void ResetIcons()
+    {
+        Icons.Reset(Icons.IsWide());
+        _iconsReset = true;
+    }
+
+    private void SaveName() => Game.SetPlayerName(_name);
+
+    /// <summary>Forgets the missions, flags, mails and points – not the notes, the name or these settings.</summary>
+    private async Task ResetProgressAsync()
+    {
+        await JS.InvokeVoidAsync("localStorage.removeItem", "hackdot.progress.v1");
+        await JS.InvokeVoidAsync("location.reload");
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Settings.Changed -= OnChanged;
+}

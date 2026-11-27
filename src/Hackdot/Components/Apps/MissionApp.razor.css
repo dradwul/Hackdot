@@ -567,3 +567,21 @@ code {
     font-weight: 600;
     color: var(--text);
 }
+
+/* The first step for a new player: a soft ring around "Open Terminal" until it has been tapped once. */
+.button.primary.pulse {
+    animation: first-step 1.8s ease-out infinite;
+}
+
+@keyframes first-step {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button.primary.pulse {
+        animation: none;
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+}

@@ -4,9 +4,13 @@
 @inject NotesService Notes
 @inject ContextMenuService Menu
 @inject ShellService Shell
+@inject SettingsService Settings
 
 <div class="terminal">
-    <MissionStrip />
+    @if (Settings.Settings.ShowMissionStrip)
+    {
+        <MissionStrip />
+    }
 
     @* column-reverse keeps the view pinned to the newest output without any JavaScript. *@
     <div class="scrollback" data-menu="terminal" role="log" aria-live="polite" aria-label="@L["Terminal.Output"]">
@@ -63,10 +67,14 @@
                 <AppIcon App="AppId.Notes" Size="16" />
             }
         </button>
-        @foreach (var shortcut in Shortcuts)
+        @* The ready-made commands can be turned off in Settings; Tab, history and dotNote always stay. *@
+        @if (Settings.Settings.ShowTerminalShortcuts)
         {
-            <button type="button" class="chip @(shortcut.RunsImmediately ? null : "chip-insert")"
-                    @onclick="() => UseShortcutAsync(shortcut)">@shortcut.Command.Trim()@(shortcut.RunsImmediately || shortcut.Appends ? null : "…")</button>
+            @foreach (var shortcut in Shortcuts)
+            {
+                <button type="button" class="chip @(shortcut.RunsImmediately ? null : "chip-insert")"
+                        @onclick="() => UseShortcutAsync(shortcut)">@shortcut.Command.Trim()@(shortcut.RunsImmediately || shortcut.Appends ? null : "…")</button>
+            }
         }
     </div>
 
@@ -125,6 +133,7 @@
     protected override void OnInitialized()
     {
         Terminal.Changed += OnTerminalChanged;
+        Settings.Changed += OnTerminalChanged;
         Menu.Register("terminal", TerminalMenu);
     }
 
@@ -267,6 +276,7 @@
     public void Dispose()
     {
         Terminal.Changed -= OnTerminalChanged;
+        Settings.Changed -= OnTerminalChanged;
         Menu.Unregister("terminal", TerminalMenu);
         _savedTimer?.Dispose();
     }

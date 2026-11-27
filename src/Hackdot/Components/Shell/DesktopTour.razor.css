@@ -1,0 +1,102 @@
+/* Dims the desktop; the icons and the help button are lifted above it (Desktop.razor.css, .touring). */
+.tour-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgb(5 9 14 / 0.72);
+    animation: tour-fade 200ms ease-out;
+}
+
+/* Above everything, the dock and the start menu included. */
+.tour-card {
+    position: fixed;
+    left: max(1rem, var(--safe-left));
+    right: max(1rem, var(--safe-right));
+    z-index: 60;
+    padding: 0.9rem 1rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-window);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    animation: tour-fade 200ms ease-out;
+}
+
+/* Step 1 sits above the dock and the help button; step 2 at the top, clear of the open start menu. */
+.tour-card.step-1 {
+    bottom: calc(var(--dock-h) + var(--safe-bottom) + 4.75rem);
+}
+
+.tour-card.step-2 {
+    top: calc(var(--safe-top) + 0.75rem);
+}
+
+.tour-step {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+}
+
+h2 {
+    margin: 0.15rem 0 0.35rem;
+    font-size: 1.05rem;
+}
+
+.tour-card ::deep p {
+    margin: 0 0 0.5rem;
+}
+
+.tour-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.tour-skip,
+.tour-next {
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tour-skip {
+    margin-right: auto;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.tour-next {
+    border: 1px solid transparent;
+    background: var(--accent);
+    color: var(--bg);
+}
+
+@media (min-width: 768px) {
+    .tour-card {
+        left: 50%;
+        right: auto;
+        width: 26rem;
+        transform: translateX(-50%);
+    }
+
+    /* Next to the start menu (340px wide at the bottom left). */
+    .tour-card.step-2 {
+        top: auto;
+        bottom: calc(var(--dock-h) + var(--safe-bottom) + 0.75rem);
+        left: calc(340px + 2rem);
+        transform: none;
+    }
+}
+
+@keyframes tour-fade {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-scrim,
+    .tour-card { animation: none; }
+}

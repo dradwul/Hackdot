@@ -104,6 +104,9 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   ska fungera på basfilsystemet utan fel – det testas.
 - **Commands:** byggs från terminalens egna kommandon och hjälptexter (`TerminalResources.resx`) – lägg aldrig in
   kommandodokumentation på två ställen.
+- **Hjälp för nya spelare** (`SettingsService`, `hackdot.settings.v1`): rundtur efter första inloggningen, ett
+  "How to use"-kort första gången en app öppnas (och via ⓘ) och prickar på oprövade appar. En ny app behöver en
+  `Tip.{AppId}`-text i `SharedResource.resx`. Inställningarna (Settings-appen) ligger i `PlayerSettings` i Core.
 - **dotNote** (egen app, `NotesService`): spelarens anteckningar sparas i `localStorage` (`hackdot.notes.v1`).
   Terminalen och Mail kan lägga till text med "Save to dotNote".
 - `MissionCatalog.Validate` + testerna i `MissionTests` kontrollerar att flaggan finns i en fil som spelaren kan läsa.

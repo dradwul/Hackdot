@@ -23,4 +23,5 @@ namespace Hackdot.Core.Services;
 [JsonSerializable(typeof(GuideDefinition))]
 [JsonSerializable(typeof(TechniqueCardsDefinition))]
 [JsonSerializable(typeof(Desktop.DesktopIconsSnapshot))]
+[JsonSerializable(typeof(Settings.PlayerSettingsSnapshot))]
 internal sealed partial class CoreJsonContext : JsonSerializerContext;
