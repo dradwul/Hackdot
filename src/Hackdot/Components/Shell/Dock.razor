@@ -2,6 +2,7 @@
 @inject ShellService Shell
 @inject GameService Game
 @inject InstallService Install
+@inject ContextMenuService Menu
 
 <nav class="dock" aria-label="@L["Shell.Taskbar"]">
     <button type="button" class="start @(_menuOpen ? "open" : null)" aria-expanded="@Aria(_menuOpen)"
@@ -13,7 +14,7 @@
         @foreach (var id in Shell.OpenApps)
         {
             var app = Shell.Get(id);
-            <button type="button" class="task @(Shell.ActiveApp == id ? "active" : Shell.PaneOf(id) != WindowPane.None ? "shown" : null)"
+            <button type="button" data-menu="task" data-menu-id="@id" class="task @(Shell.ActiveApp == id ? "active" : Shell.PaneOf(id) != WindowPane.None ? "shown" : null)"
                     style="--app-accent: @app.Accent" title="@L[app.TitleKey]" aria-pressed="@Aria(Shell.ActiveApp == id)"
                     @onclick="() => Shell.ToggleFromDock(id)">
                 <AppIcon App="id" Size="20" />
@@ -79,9 +80,28 @@
     private DateTime _now = DateTime.Now;
     private Timer? _clock;
 
+    /// <summary>Right-click (or long press) on an app in the dock.</summary>
+    private IReadOnlyList<MenuItem> TaskMenu(MenuRequest request)
+    {
+        if (!Enum.TryParse<AppId>(request.Id, out var id))
+        {
+            return [];
+        }
+
+        var visible = Shell.ActiveApp == id || Shell.PaneOf(id) != WindowPane.None;
+        return
+        [
+            visible
+                ? new MenuItem(L["Window.Minimize"], () => Shell.Minimize(id))
+                : new MenuItem(L["Menu.Open", L[Shell.Get(id).TitleKey]], () => Shell.Open(id)),
+            .. Desktop.WindowMenuItems(Shell, L, id, request.IsWide).Where(item => item.Label != L["Window.Minimize"]),
+        ];
+    }
+
     protected override void OnInitialized()
     {
         Shell.Changed += OnShellChanged;
+        Menu.Register("task", TaskMenu);
         _clock = new Timer(_ => InvokeAsync(() =>
         {
             _now = DateTime.Now;
@@ -124,6 +144,7 @@
     public void Dispose()
     {
         Shell.Changed -= OnShellChanged;
+        Menu.Unregister("task", TaskMenu);
         _clock?.Dispose();
     }
 }

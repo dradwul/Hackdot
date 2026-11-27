@@ -5,6 +5,13 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.12.0 – 2026-11-27
+
+- **Right-click menu**: DotOS has its own menu now. Right-click (or long press on a phone) the desktop, an app
+  icon, a window, the dock, the terminal, a file or a mail – to open apps, put windows side by side, copy text, a
+  path or an address, save to dotNote and more. Text fields keep the browser's menu, so copy and paste work as
+  usual.
+
 ## 1.11.0 – 2026-11-27
 
 - **Side by side**: on a computer or tablet, the new button in a window's title bar puts two apps next to each

@@ -2,9 +2,10 @@
 @inject ShellService Shell
 @inject GameService Game
 @inject InstallService Install
+@inject ContextMenuService Menu
 
 <div class="os">
-    <main class="workspace">
+    <main class="workspace" data-menu="desktop">
         <div class="wallpaper" aria-hidden="true">
             <Logo Class="wallpaper-logo" />
         </div>
@@ -13,7 +14,7 @@
             @foreach (var app in Shell.Apps)
             {
                 <li>
-                    <button type="button" class="desktop-icon" style="--app-accent: @app.Accent"
+                    <button type="button" class="desktop-icon" style="--app-accent: @app.Accent" data-menu="app" data-menu-id="@app.Id"
                             @onclick="() => Shell.Open(app.Id)">
                         <span class="icon-tile">
                             <AppIcon App="app.Id" Size="26" />
@@ -84,6 +85,7 @@
 
 <UpdateBanner />
 <RewardToast />
+<ContextMenu />
 
 @code {
     protected override void OnInitialized()
@@ -91,6 +93,9 @@
         Shell.Changed += OnShellChanged;
         Game.Changed += OnShellChanged;
         Install.Changed += OnShellChanged;
+        Menu.Register("desktop", DesktopMenu);
+        Menu.Register("app", AppMenu);
+        Menu.Register("window", WindowMenu);
 
         // New players land straight in their first mission briefing.
         if (Game.IsFirstLaunch && Shell.OpenApps.Count == 0)
@@ -104,15 +109,68 @@
         if (firstRender)
         {
             await Install.InitializeAsync();
+            await Menu.InitializeAsync();
         }
     }
 
     private void OnShellChanged() => InvokeAsync(StateHasChanged);
+
+    private IReadOnlyList<MenuItem> DesktopMenu(MenuRequest request) =>
+    [
+        .. new[] { AppId.Terminal, AppId.Mission, AppId.Mail, AppId.Notes }
+            .Select(id => new MenuItem(L["Menu.Open", L[Shell.Get(id).TitleKey]], () => Shell.Open(id))),
+        MenuItem.Separator,
+        .. request.IsWide ? [new MenuItem(L["Menu.MissionAndTerminal"], () => Shell.SplitPair(AppId.Mission, AppId.Terminal))] : Array.Empty<MenuItem>(),
+        new(L["Shell.ShowDesktop"], Shell.ShowDesktop, Disabled: Shell.ActiveApp is null),
+        MenuItem.Separator,
+        new(L["Menu.WhatsNew", AppVersion.Number], () => _ = Menu.OpenUrlAsync(AppVersion.ChangelogUrl)),
+    ];
+
+    private IReadOnlyList<MenuItem> AppMenu(MenuRequest request) => Enum.TryParse<AppId>(request.Id, out var id)
+        ?
+        [
+            new(L["Menu.Open", L[Shell.Get(id).TitleKey]], () => Shell.Open(id)),
+            .. request.IsWide ? [new MenuItem(L["Menu.OpenSideBySide"], () => OpenBeside(id))] : Array.Empty<MenuItem>(),
+        ]
+        : [];
+
+    /// <summary>Right-click in a window (where the app has no menu of its own) or on its title bar.</summary>
+    private IReadOnlyList<MenuItem> WindowMenu(MenuRequest request) => Enum.TryParse<AppId>(request.Id, out var id)
+        ? WindowMenuItems(Shell, L, id, request.IsWide)
+        : [];
+
+    /// <summary>The same window actions for the title bar and the dock. Side by side only on larger screens.</summary>
+    public static IReadOnlyList<MenuItem> WindowMenuItems(ShellService shell, IStringLocalizer<SharedResource> text, AppId id, bool isWide) =>
+    [
+        .. !isWide ? Array.Empty<MenuItem>()
+            : shell.PaneOf(id) == WindowPane.None
+                ? [new MenuItem(text["Window.Split"], () => shell.SplitWith(id))]
+                : [new MenuItem(text["Window.Unsplit"], () => shell.Unsplit(id))],
+        new(text["Window.Minimize"], () => shell.Minimize(id)),
+        MenuItem.Separator,
+        new(text["Window.Close"], () => shell.Close(id), Danger: true),
+    ];
+
+    /// <summary>Next to the window in front – or, with nothing open, next to its usual partner.</summary>
+    private void OpenBeside(AppId id)
+    {
+        if (Shell.ActiveApp is { } active && active != id)
+        {
+            Shell.SplitPair(active, id);
+        }
+        else
+        {
+            Shell.SplitWith(id);
+        }
+    }
 
     public void Dispose()
     {
         Shell.Changed -= OnShellChanged;
         Game.Changed -= OnShellChanged;
         Install.Changed -= OnShellChanged;
+        Menu.Unregister("desktop", DesktopMenu);
+        Menu.Unregister("app", AppMenu);
+        Menu.Unregister("window", WindowMenu);
     }
 }

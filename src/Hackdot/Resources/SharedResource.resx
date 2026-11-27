@@ -62,6 +62,18 @@
   <data name="Window.CloseApp" xml:space="preserve"><value>Close {0}</value></data>
   <data name="Strip.Hints" xml:space="preserve"><value>Your hints</value></data>
   <data name="Strip.OpenMission" xml:space="preserve"><value>Open the mission</value></data>
+  <data name="Menu.Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Menu.OpenItem" xml:space="preserve"><value>Open</value></data>
+  <data name="Menu.OpenSideBySide" xml:space="preserve"><value>Open side by side</value></data>
+  <data name="Menu.MissionAndTerminal" xml:space="preserve"><value>Mission + Terminal side by side</value></data>
+  <data name="Menu.SaveCommand" xml:space="preserve"><value>Save last command to dotNote</value></data>
+  <data name="Menu.WhatsNew" xml:space="preserve"><value>What's new in v{0}</value></data>
+  <data name="Menu.Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Menu.CopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="Menu.CopyAddress" xml:space="preserve"><value>Copy the sender's address</value></data>
+  <data name="Menu.TerminalHere" xml:space="preserve"><value>Open the terminal here</value></data>
+  <data name="Menu.ClearScreen" xml:space="preserve"><value>Clear the screen</value></data>
+  <data name="Menu.AllCommands" xml:space="preserve"><value>Show all commands</value></data>
   <data name="Window.Split" xml:space="preserve"><value>Side by side</value></data>
   <data name="Window.SplitApp" xml:space="preserve"><value>Show {0} side by side with another app</value></data>
   <data name="Window.Unsplit" xml:space="preserve"><value>One window</value></data>

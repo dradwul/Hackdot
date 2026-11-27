@@ -113,6 +113,21 @@ public sealed class ShellService
         Changed?.Invoke();
     }
 
+    /// <summary>Puts two given apps side by side, focusing the right one.</summary>
+    public void SplitPair(AppId left, AppId right)
+    {
+        foreach (var app in new[] { left, right }.Where(app => !_openApps.Contains(app)))
+        {
+            _openApps.Add(app);
+        }
+
+        Split = (left, right);
+        Remember(left);
+        Remember(right);
+        ActiveApp = right;
+        Changed?.Invoke();
+    }
+
     /// <summary>Back to one window: <paramref name="keep"/>.</summary>
     public void Unsplit(AppId keep)
     {

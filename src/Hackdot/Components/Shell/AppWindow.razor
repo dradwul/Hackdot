@@ -1,7 +1,7 @@
 @inject ShellService Shell
 
 @* In a split, both halves show on larger screens; on a phone only the focused one does (see the CSS). *@
-<section class="window @PaneClass @(Active ? "focused" : null) @(Pane != WindowPane.None && !Active ? "background" : null)"
+<section data-menu="window" data-menu-id="@App.Id" class="window @PaneClass @(Active ? "focused" : null) @(Pane != WindowPane.None && !Active ? "background" : null)"
          hidden="@(!Active && Pane == WindowPane.None)" aria-label="@Title" style="--app-accent: @App.Accent"
          @onpointerdown="FocusPane">
     <header class="titlebar">

@@ -5,6 +5,7 @@
 @inject FilesService Files
 @inject TerminalService Terminal
 @inject ShellService Shell
+@inject ContextMenuService Menu
 
 <div class="files-app">
     @if (Files.OpenedFile is { } file)
@@ -81,7 +82,7 @@
                     @foreach (var entry in Entries)
                     {
                         <li>
-                            <button type="button" class="entry @(entry.IsHidden ? "is-hidden" : null) @(entry.CanOpen ? null : "is-locked")"
+                            <button type="button" data-menu="file" data-menu-id="@entry.Path" class="entry @(entry.IsHidden ? "is-hidden" : null) @(entry.CanOpen ? null : "is-locked")"
                                     @onclick="() => Files.Open(entry)">
                                 <span class="entry-icon @(entry.IsDirectory ? "folder" : "file")" aria-hidden="true">
                                     @if (entry.IsDirectory)
@@ -132,7 +133,36 @@
 
     private IReadOnlyList<ExplorerEntry> Entries => Explorer.Entries;
 
-    protected override void OnInitialized() => Files.Changed += OnFilesChanged;
+    protected override void OnInitialized()
+    {
+        Files.Changed += OnFilesChanged;
+        Menu.Register("file", FileMenu);
+    }
+
+    /// <summary>Right-click (or long press) on a file or folder.</summary>
+    private IReadOnlyList<MenuItem> FileMenu(MenuRequest request)
+    {
+        if (Entries.FirstOrDefault(entry => entry.Path == request.Id) is not { } entry)
+        {
+            return [];
+        }
+
+        var folder = entry.IsDirectory ? entry.Path : Hackdot.Core.Services.VirtualPath.GetParent(entry.Path);
+        return
+        [
+            new(L["Menu.OpenItem"], () => Files.Open(entry), Disabled: !entry.CanOpen),
+            new(L["Menu.CopyPath"], () => _ = Menu.CopyAsync(entry.Path)),
+            MenuItem.Separator,
+            new(L["Menu.TerminalHere"], () => OpenTerminalIn(folder)),
+        ];
+    }
+
+    /// <summary>Opens the terminal and moves it to the folder – the player sees the `cd` it ran.</summary>
+    private void OpenTerminalIn(string folder)
+    {
+        Terminal.Submit(folder.Contains(' ') ? $"cd '{folder}'" : $"cd {folder}");
+        Shell.Open(AppId.Terminal);
+    }
 
     private void RunInTerminal(string command)
     {
@@ -167,5 +197,9 @@
 
     private void OnFilesChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Files.Changed -= OnFilesChanged;
+    public void Dispose()
+    {
+        Files.Changed -= OnFilesChanged;
+        Menu.Unregister("file", FileMenu);
+    }
 }

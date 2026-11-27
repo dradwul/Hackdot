@@ -4,6 +4,7 @@
 @inject GameService Game
 @inject ShellService Shell
 @inject NotesService Notes
+@inject ContextMenuService Menu
 
 @* The inbox: jobs from DotTech, replies when a mission is solved – and now and then a phishing attempt. *@
 <div class="mail-app">
@@ -21,7 +22,7 @@
                     @(_savedToNotes ? L["Notes.Saved"] : L["Notes.Save"])
                 </button>
             </div>
-            <div class="message-body">
+            <div class="message-body" data-menu="mail" data-menu-id="@message.Id">
                 <h2>@message.Subject.Get()</h2>
                 <div class="sender">
                     <span class="avatar" aria-hidden="true">@Initials(message.From)</span>
@@ -136,7 +137,7 @@
                 var unread = !Game.State.IsRead(item);
                 var verdict = item.Phishing is { } phish ? Game.State.Verdict(phish) : PhishingVerdict.None;
                 <li>
-                    <button type="button" class="row @(unread ? "unread" : null)" @onclick="() => Read(item)">
+                    <button type="button" data-menu="mail" data-menu-id="@item.Id" class="row @(unread ? "unread" : null)" @onclick="() => Read(item)">
                         <span class="avatar" aria-hidden="true">@Initials(item.From)</span>
                         <span class="row-text">
                             <span class="row-from">@item.From</span>
@@ -169,7 +170,28 @@
 
     private MailMessage? Open => _openId is null ? null : Game.State.Inbox.FirstOrDefault(message => message.Id == _openId);
 
-    protected override void OnInitialized() => Game.Changed += OnGameChanged;
+    protected override void OnInitialized()
+    {
+        Game.Changed += OnGameChanged;
+        Menu.Register("mail", MailMenu);
+    }
+
+    /// <summary>Right-click (or long press) on a mail in the inbox, or inside an open one.</summary>
+    private IReadOnlyList<MenuItem> MailMenu(MenuRequest request)
+    {
+        if (Game.State.Inbox.FirstOrDefault(message => message.Id == request.Id) is not { } message)
+        {
+            return [];
+        }
+
+        return
+        [
+            new(L["Menu.OpenItem"], () => Read(message), Disabled: _openId == message.Id),
+            new(L["Menu.Copy"], () => _ = Menu.CopyAsync(request.Selection), Disabled: string.IsNullOrWhiteSpace(request.Selection)),
+            new(L["Menu.CopyAddress"], () => _ = Menu.CopyAsync(message.Address)),
+            new(L["Notes.Save"], () => SaveToNotes(message)),
+        ];
+    }
 
     private void Read(MailMessage message)
     {
@@ -211,5 +233,9 @@
 
     private void OnGameChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Game.Changed -= OnGameChanged;
+    public void Dispose()
+    {
+        Game.Changed -= OnGameChanged;
+        Menu.Unregister("mail", MailMenu);
+    }
 }

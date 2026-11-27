@@ -1,0 +1,47 @@
+@implements IDisposable
+@inject ContextMenuService Menu
+
+@* DotOS's own right-click menu (see ContextMenuService and wwwroot/js/contextmenu.js). *@
+@if (Menu.Current is { } menu)
+{
+    <div class="menu-scrim" @onclick="Menu.Close" @oncontextmenu="Menu.Close" @oncontextmenu:preventDefault></div>
+    <ul class="context-menu" role="menu" style="@Position(menu)">
+        @foreach (var item in menu.Items)
+        {
+            @if (item.IsSeparator)
+            {
+                <li class="separator" role="separator"></li>
+            }
+            else
+            {
+                <li role="none">
+                    <button type="button" role="menuitem" class="item @(item.Danger ? "danger" : null)" disabled="@item.Disabled"
+                            @onclick="() => Menu.Run(item)">@item.Label</button>
+                </li>
+            }
+        }
+    </ul>
+}
+
+@code {
+    private const double Width = 232;
+    private const double ItemHeight = 40;
+    private const double SeparatorHeight = 9;
+    private const double Margin = 8;
+
+    protected override void OnInitialized() => Menu.Changed += OnChanged;
+
+    /// <summary>Opens where it was asked for, flipped left or up when it would run off the screen.</summary>
+    private static string Position(OpenMenu menu)
+    {
+        var height = menu.Items.Sum(item => item.IsSeparator ? SeparatorHeight : ItemHeight) + 8;
+        var left = menu.X + Width > menu.ViewportWidth - Margin ? Math.Max(Margin, menu.X - Width) : menu.X;
+        var top = menu.Y + height > menu.ViewportHeight - Margin ? Math.Max(Margin, menu.Y - height) : menu.Y;
+
+        return FormattableString.Invariant($"left: {left:0}px; top: {top:0}px; width: {Width:0}px;");
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Menu.Changed -= OnChanged;
+}

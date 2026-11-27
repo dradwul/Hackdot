@@ -2,12 +2,14 @@
 @implements IDisposable
 @inject TerminalService Terminal
 @inject NotesService Notes
+@inject ContextMenuService Menu
+@inject ShellService Shell
 
 <div class="terminal">
     <MissionStrip />
 
     @* column-reverse keeps the view pinned to the newest output without any JavaScript. *@
-    <div class="scrollback" role="log" aria-live="polite" aria-label="@L["Terminal.Output"]">
+    <div class="scrollback" data-menu="terminal" role="log" aria-live="polite" aria-label="@L["Terminal.Output"]">
         <div class="lines">
             @foreach (var line in Terminal.Lines)
             {
@@ -120,7 +122,21 @@
     private bool _savedToNotes;
     private Timer? _savedTimer;
 
-    protected override void OnInitialized() => Terminal.Changed += OnTerminalChanged;
+    protected override void OnInitialized()
+    {
+        Terminal.Changed += OnTerminalChanged;
+        Menu.Register("terminal", TerminalMenu);
+    }
+
+    /// <summary>Right-click (or long press) on the terminal's output.</summary>
+    private IReadOnlyList<MenuItem> TerminalMenu(MenuRequest request) =>
+    [
+        new(L["Menu.Copy"], () => _ = Menu.CopyAsync(request.Selection), Disabled: string.IsNullOrWhiteSpace(request.Selection)),
+        new(L["Menu.SaveCommand"], SaveToNotes, Disabled: Terminal.LastCommandText is null),
+        MenuItem.Separator,
+        new(L["Menu.ClearScreen"], () => Run("clear")),
+        new(L["Menu.AllCommands"], () => Run("help")),
+    ];
 
     private async Task SubmitAsync()
     {
@@ -251,6 +267,7 @@
     public void Dispose()
     {
         Terminal.Changed -= OnTerminalChanged;
+        Menu.Unregister("terminal", TerminalMenu);
         _savedTimer?.Dispose();
     }
 }
