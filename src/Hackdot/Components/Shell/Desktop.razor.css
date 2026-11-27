@@ -33,36 +33,62 @@
 
 /* ---------- Desktop icons ---------- */
 
+/* A grid over the whole desktop: each icon sits in its own cell (wwwroot/js/icons.js drags them). Phones get
+   three big icons per row; larger screens a column of smaller ones on the left. */
 .desktop-icons {
-    position: relative;
+    position: absolute;
+    top: var(--safe-top);
+    left: 0;
+    right: 0;
+    bottom: 5.5rem;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.75rem 0.25rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 116px;
+    align-content: start;
+    gap: 0.25rem 0.5rem;
     margin: 0;
-    padding: 1.5rem max(1rem, var(--safe-left)) 1rem max(1rem, var(--safe-right));
+    padding: 1.25rem max(1rem, var(--safe-right)) 0 max(1rem, var(--safe-left));
     list-style: none;
+}
+
+.desktop-icons li {
+    grid-column: var(--phone-col);
+    grid-row: var(--phone-row);
+    min-width: 0;
+}
+
+/* The icon being dragged follows the pointer above the others. */
+.desktop-icons li.dragging {
+    position: relative;
+    z-index: 2;
 }
 
 .desktop-icon {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    justify-content: center;
+    gap: 0.5rem;
     width: 100%;
+    height: 100%;
     padding: 0.5rem 0.25rem;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
     cursor: pointer;
-    touch-action: manipulation;
+    /* The desktop never scrolls, so a finger can drag an icon straight away. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
 
 .icon-tile {
     position: relative;
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
+    width: 64px;
+    height: 64px;
     border: 1px solid color-mix(in srgb, var(--app-accent) 30%, var(--border));
     border-radius: var(--radius);
     background: var(--surface);
@@ -70,6 +96,15 @@
     transition: transform 120ms ease, border-color 120ms ease;
 }
 
+.dragging .icon-tile {
+    border-color: var(--app-accent);
+    box-shadow: var(--shadow-window);
+    transform: scale(1.06);
+}
+
+.dragging .desktop-icon {
+    cursor: grabbing;
+}
 /* Unread mails: a small count in the corner of the Mail icon. */
 .badge {
     position: absolute;
@@ -89,7 +124,11 @@
 }
 
 .icon-label {
-    font-size: 0.8rem;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 500;
     color: var(--text);
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
@@ -172,13 +211,65 @@
     }
 }
 
-/* Larger screens: icons in a column on the left, like a classic desktop. */
+/* ---------- Help button ---------- */
+
+/* Round "?" in the bottom-right corner of the desktop: opens the Guide. */
+.help-button {
+    position: absolute;
+    right: max(1rem, var(--safe-right));
+    bottom: 1rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid color-mix(in srgb, var(--app-guide) 45%, var(--border));
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--app-guide);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.help-button:active {
+    transform: scale(0.94);
+}
+
+@media (hover: hover) {
+    .help-button:hover {
+        border-color: var(--app-guide);
+    }
+}
+
+/* Larger screens: smaller icons in a column on the left, like a classic desktop – movable to any cell. */
 @media (min-width: 768px) {
     .desktop-icons {
-        grid-template-columns: 96px;
-        grid-auto-rows: max-content;
-        gap: 0.5rem;
-        padding: 1.5rem;
+        bottom: 4.5rem;
+        grid-template-columns: none;
+        grid-auto-columns: 96px;
+        grid-auto-rows: 100px;
+        gap: 0.25rem;
+        padding: 1.25rem 1.5rem 0;
+    }
+
+    .desktop-icons li {
+        grid-column: var(--wide-col);
+        grid-row: var(--wide-row);
+    }
+
+    .desktop-icon {
+        gap: 0.45rem;
+    }
+
+    .icon-tile {
+        width: 52px;
+        height: 52px;
+    }
+
+    .help-button {
+        right: 1.5rem;
+        bottom: 1.25rem;
     }
 }
 

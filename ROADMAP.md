@@ -22,16 +22,6 @@ The login screen comes first: the player types a name, which is remembered (`loc
 the start menu and the employee badge. The Linux user in the terminal stays `player` (missions depend on it) –
 the name is a display name.
 
-### A tidier desktop
-
-- **Icon order**, top to bottom: Files, dotNote, Mail, Mission, Terminal.
-- **Help button**: a round `?` button floating in the bottom-right corner that opens the Guide (beside the
-  current window on larger screens). The Guide leaves the icon list.
-- **Movable icons** on a grid (drag, or long press on a phone). Positions are saved separately for phone and
-  desktop layouts, so one never messes up the other; "Reset icons" in the right-click menu.
-- **Phone**: bigger icons, at most 3 per row.
-- **Start button** (`hack.` in the dock): equal margins on every side – a few px less above and below.
-
 ### Your own wallpaper
 
 Right-click the desktop → "Change wallpaper…": pick an image from the device (a plain file picker, no

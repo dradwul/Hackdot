@@ -5,6 +5,16 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.13.0 – 2026-11-27
+
+- **Arrange your desktop**: drag the icons to any spot on the desktop – with the mouse or a finger. Your phone
+  and your computer each remember their own layout. Right-click the desktop and choose "Put icons back in order"
+  to start over.
+- **Help button**: the round `?` in the bottom-right corner opens the Guide – next to the window you are using on
+  a bigger screen.
+- **Bigger icons on phones**, three per row, in a new order: Files, dotNote, Mail, Mission, Terminal.
+- The `hack.` start button now sits evenly in the dock.
+
 ## 1.12.0 – 2026-11-27
 
 - **Right-click menu**: DotOS has its own menu now. Right-click (or long press on a phone) the desktop, an app

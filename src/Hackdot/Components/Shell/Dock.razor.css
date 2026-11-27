@@ -5,23 +5,31 @@
     align-items: center;
     gap: 0.5rem;
     height: calc(var(--dock-h) + var(--safe-bottom));
-    padding: 0 max(0.6rem, var(--safe-right)) var(--safe-bottom) max(0.6rem, var(--safe-left));
+    padding: 0 max(0.6rem, var(--safe-right)) var(--safe-bottom) max(0.5rem, var(--safe-left));
     border-top: 1px solid var(--border);
     background: rgb(18 26 35 / 0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
 }
 
+/* The same 8px gap above, below and to the left (the dock is 52px tall); the tap area is still 44px. */
 .start {
+    position: relative;
     flex: none;
-    height: 44px;
-    padding: 0 0.8rem;
+    height: calc(var(--dock-h) - 16px);
+    padding: 0 0.75rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
     font-size: 1.05rem;
     cursor: pointer;
     touch-action: manipulation;
+}
+
+.start::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
 }
 
 .start.open,

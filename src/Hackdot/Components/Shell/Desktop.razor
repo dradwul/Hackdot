@@ -3,6 +3,7 @@
 @inject GameService Game
 @inject InstallService Install
 @inject ContextMenuService Menu
+@inject DesktopIconService Icons
 
 <div class="os">
     <main class="workspace" data-menu="desktop">
@@ -10,14 +11,18 @@
             <Logo Class="wallpaper-logo" />
         </div>
 
+        @* Each icon has a cell on the phone grid and one on the larger-screen grid; the CSS picks one (icons.js drags). *@
         <ul class="desktop-icons" aria-label="@L["Shell.Apps"]">
-            @foreach (var app in Shell.Apps)
+            @foreach (var app in Icons.Apps)
             {
-                <li>
-                    <button type="button" class="desktop-icon" style="--app-accent: @app.Accent" data-menu="app" data-menu-id="@app.Id"
+                var id = app.Id.ToString();
+                var phone = Icons.Icons.Phone[id];
+                var wide = Icons.Icons.Wide[id];
+                <li @key="app.Id" style="--phone-col: @(phone.Column + 1); --phone-row: @(phone.Row + 1); --wide-col: @(wide.Column + 1); --wide-row: @(wide.Row + 1)">
+                    <button type="button" class="desktop-icon" style="--app-accent: @app.Accent" data-menu="app" data-menu-id="@app.Id" data-icon="@id"
                             @onclick="() => Shell.Open(app.Id)">
                         <span class="icon-tile">
-                            <AppIcon App="app.Id" Size="26" />
+                            <AppIcon App="app.Id" Size="28" />
                             @if (app.Id == AppId.Mail && Game.State.UnreadMailCount is > 0 and var unread)
                             {
                                 <span class="badge" aria-label="@L["Mail.Unread", unread]">@unread</span>
@@ -28,6 +33,11 @@
                 </li>
             }
         </ul>
+
+        <button type="button" class="help-button" title="@L["Shell.HelpTitle"]" aria-label="@L["Shell.HelpTitle"]" @onclick="OpenHelp">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+        </button>
 
         @* About the game itself rather than DotOS, so kept apart from the app icons at the bottom of the desktop. *@
         <div class="desktop-footer">
@@ -93,6 +103,7 @@
         Shell.Changed += OnShellChanged;
         Game.Changed += OnShellChanged;
         Install.Changed += OnShellChanged;
+        Icons.Changed += OnShellChanged;
         Menu.Register("desktop", DesktopMenu);
         Menu.Register("app", AppMenu);
         Menu.Register("window", WindowMenu);
@@ -110,6 +121,20 @@
         {
             await Install.InitializeAsync();
             await Menu.InitializeAsync();
+            await Icons.InitializeAsync();
+        }
+    }
+
+    /// <summary>The round help button: the Guide – next to the window in front on larger screens.</summary>
+    private void OpenHelp()
+    {
+        if (Shell.ActiveApp is { } active && active != AppId.Guide && Icons.IsWide())
+        {
+            Shell.SplitPair(active, AppId.Guide);
+        }
+        else
+        {
+            Shell.Open(AppId.Guide);
         }
     }
 
@@ -122,6 +147,7 @@
         MenuItem.Separator,
         .. request.IsWide ? [new MenuItem(L["Menu.MissionAndTerminal"], () => Shell.SplitPair(AppId.Mission, AppId.Terminal))] : Array.Empty<MenuItem>(),
         new(L["Shell.ShowDesktop"], Shell.ShowDesktop, Disabled: Shell.ActiveApp is null),
+        new(L["Menu.ResetIcons"], () => Icons.Reset(request.IsWide)),
         MenuItem.Separator,
         new(L["Menu.WhatsNew", AppVersion.Number], () => _ = Menu.OpenUrlAsync(AppVersion.ChangelogUrl)),
     ];
@@ -169,6 +195,7 @@
         Shell.Changed -= OnShellChanged;
         Game.Changed -= OnShellChanged;
         Install.Changed -= OnShellChanged;
+        Icons.Changed -= OnShellChanged;
         Menu.Unregister("desktop", DesktopMenu);
         Menu.Unregister("app", AppMenu);
         Menu.Unregister("window", WindowMenu);

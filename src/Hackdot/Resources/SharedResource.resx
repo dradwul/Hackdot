@@ -74,6 +74,9 @@
   <data name="Menu.TerminalHere" xml:space="preserve"><value>Open the terminal here</value></data>
   <data name="Menu.ClearScreen" xml:space="preserve"><value>Clear the screen</value></data>
   <data name="Menu.AllCommands" xml:space="preserve"><value>Show all commands</value></data>
+  <data name="Menu.ResetIcons" xml:space="preserve"><value>Put icons back in order</value></data>
+  <data name="Shell.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Shell.HelpTitle" xml:space="preserve"><value>Help – open the Guide</value></data>
   <data name="Window.Split" xml:space="preserve"><value>Side by side</value></data>
   <data name="Window.SplitApp" xml:space="preserve"><value>Show {0} side by side with another app</value></data>
   <data name="Window.Unsplit" xml:space="preserve"><value>One window</value></data>

@@ -11,7 +11,7 @@ public enum AppId
 }
 
 /// <param name="Accent">CSS color (or variable) used for the app's icon.</param>
-public sealed record AppInfo(AppId Id, string Accent)
+public sealed record AppInfo(AppId Id, string Accent, bool OnDesktop = true)
 {
     /// <summary>Resource key for the app title, e.g. <c>App.Terminal.Title</c>.</summary>
     public string TitleKey => $"App.{Id}.Title";
@@ -31,12 +31,13 @@ public sealed class ShellService
 
     public IReadOnlyList<AppInfo> Apps { get; } =
     [
+        new(AppId.Files, "var(--app-files)"),
+        new(AppId.Notes, "var(--app-notes)"),
         new(AppId.Mail, "var(--app-mail)"),
         new(AppId.Mission, "var(--app-mission)"),
         new(AppId.Terminal, "var(--app-terminal)"),
-        new(AppId.Files, "var(--app-files)"),
-        new(AppId.Guide, "var(--app-guide)"),
-        new(AppId.Notes, "var(--app-notes)"),
+        // Opened from the round help button in the corner instead of an icon.
+        new(AppId.Guide, "var(--app-guide)", OnDesktop: false),
     ];
 
     public IReadOnlyList<AppId> OpenApps => _openApps;
