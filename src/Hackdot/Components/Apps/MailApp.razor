@@ -23,7 +23,7 @@
                 </button>
             </div>
             <div class="message-body" data-menu="mail" data-menu-id="@message.Id">
-                <h2>@message.Subject.Get()</h2>
+                <h2>@Game.Personalize(message.Subject.Get())</h2>
                 <div class="sender">
                     <span class="avatar" aria-hidden="true">@Initials(message.From)</span>
                     <span class="sender-text">
@@ -36,7 +36,7 @@
                     </span>
                 </div>
 
-                <RichText Text="@message.Body.Get()" />
+                <RichText Text="@Game.Personalize(message.Body.Get())" />
 
                 @* Real mails have links too – checking where a link goes is a habit, not a hint. *@
                 @if (message.LinkText is { } linkText)
@@ -141,7 +141,7 @@
                         <span class="avatar" aria-hidden="true">@Initials(item.From)</span>
                         <span class="row-text">
                             <span class="row-from">@item.From</span>
-                            <span class="row-subject">@item.Subject.Get()</span>
+                            <span class="row-subject">@Game.Personalize(item.Subject.Get())</span>
                         </span>
                         @if (verdict == PhishingVerdict.Reported)
                         {
@@ -207,7 +207,7 @@
     /// <summary>Adds the sender, address and subject – and where a link really goes, once checked – to dotNote.</summary>
     private void SaveToNotes(MailMessage message)
     {
-        var entry = L["Notes.MailEntry", message.From, message.Address, message.Subject.Get()].Value;
+        var entry = L["Notes.MailEntry", message.From, message.Address, Game.Personalize(message.Subject.Get())].Value;
 
         if (_linkChecked && message.LinkTarget is { } target)
         {

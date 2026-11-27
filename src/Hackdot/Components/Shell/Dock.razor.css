@@ -152,6 +152,11 @@
     font-size: 1.5rem;
 }
 
+.menu-name {
+    margin-top: 0.35rem;
+    font-weight: 600;
+}
+
 .menu-subtitle {
     font-size: 0.8rem;
     color: var(--text-muted);

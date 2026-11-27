@@ -248,9 +248,14 @@
 Subject: {2}</value></data>
   <data name="Notes.MailLink" xml:space="preserve"><value>Link really goes to: {0}</value></data>
   <!-- Login screen -->
-  <data name="Login.Choose" xml:space="preserve"><value>Who is using this computer?</value></data>
   <data name="Login.PasswordFor" xml:space="preserve"><value>Password for {0}</value></data>
   <data name="Login.Submit" xml:space="preserve"><value>Log in</value></data>
   <data name="Login.Wrong" xml:space="preserve"><value>Wrong password. Passwords are case-sensitive.</value></data>
   <data name="Login.NoPassword" xml:space="preserve"><value>no password</value></data>
+  <data name="Login.NamePrompt" xml:space="preserve"><value>Welcome to DotOS. What should we call you?</value></data>
+  <data name="Login.NameLabel" xml:space="preserve"><value>Your name</value></data>
+  <data name="Login.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Login.NameHint" xml:space="preserve"><value>DotTech will use this name in your mails. It is only saved in this browser. In the terminal your username is still {0}.</value></data>
+  <data name="Login.WelcomeBack" xml:space="preserve"><value>Welcome back, {0}</value></data>
+  <data name="Login.ChangeName" xml:space="preserve"><value>Not {0}? Change name</value></data>
 </root>

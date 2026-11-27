@@ -92,7 +92,8 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   Återkommande personer på DotTech: Vera Lind (säkerhetschef, ger uppdragen), Jonas Berg (IT), Sam Nilsson (admin),
   Max Ek och Kim (praktikanter), Robin Holm (utvecklare), Priya Shah (HR). `MailTests` kräver båda mejlen.
   Riktiga mejl kommer alltid från `@dottech.example` (`address` behövs bara om namnet inte ger rätt adress) och får ha
-  en länk (`linkText`, ev. `linkUrl`).
+  en länk (`linkText`, ev. `linkUrl`). `subject`/`body` får innehålla `{player}` = spelarens förnamn (från
+  inloggningen; `MailTests` stoppar andra `{…}`).
 - **Phishing-mejl** ligger i `Data/Mail/phishing.json`: varje mejl kommer efter att uppdraget i `arrivesAfter` klarats,
   har en look-alike-adress (aldrig `@dottech.example`), en `bait`-knapp och minst två `redFlags`. Spelaren anmäler
   (`points`) eller går i fällan. Riktiga och falska mejl ska se likadana ut i appen – inget får avslöja svaret utom detaljerna.

@@ -23,7 +23,7 @@
       "from": "Sam Nilsson",
       "role": "System administrator",
       "subject": "One small sudo rule",
-      "body": "Hi again! Our ops team needs to read log files that only root may open, so I gave your test account one sudo rule: `cat` on the logs. Only the logs.\n\nVera wants a penetration test of it. I'm pretty sure it's safe. Mission: **A Little Too Generous**.\n\nSam"
+      "body": "Hi again, {player}! Our ops team needs to read log files that only root may open, so I gave your test account one sudo rule: `cat` on the logs. Only the logs.\n\nVera wants a penetration test of it. I'm pretty sure it's safe. Mission: **A Little Too Generous**.\n\nSam"
     },
     {
       "trigger": "solved",

@@ -5,6 +5,12 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.14.0 – 2026-11-27
+
+- **Your own name**: DotOS now asks what to call you when you start. Your colleagues at DotTech use it in their
+  mails, and it shows in the start menu and on the login screen. Log out and choose "Change name" to change it.
+  In the terminal your username stays the same.
+
 ## 1.13.0 – 2026-11-27
 
 - **Arrange your desktop**: drag the icons to any spot on the desktop – with the mouse or a finger. Your phone

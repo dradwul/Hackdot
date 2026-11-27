@@ -30,7 +30,7 @@
       "from": "Sam Nilsson",
       "role": "System administrator",
       "subject": "Back from vacation and… oh.",
-      "body": "Hi,\n\nI'm back, tanned, and I've just read your report. Yes, that password was in a file. Yes, I know. In my defence, it was a very nice beach.\n\nI've changed the password, and this time it's only in my password manager.\n\nSam"
+      "body": "Hi {player},\n\nI'm back, tanned, and I've just read your report. Yes, that password was in a file. Yes, I know. In my defence, it was a very nice beach.\n\nI've changed the password, and this time it's only in my password manager.\n\nSam"
     }
   ],
   "fileSystem": {

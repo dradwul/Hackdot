@@ -24,7 +24,7 @@
       "from": "Priya Shah",
       "role": "HR",
       "subject": "Nobody can open anything!",
-      "body": "Hi, Priya from HR. Last night IT ran a new \"security script\" on dottech-hr, and now NOBODY can open their own files. Not even me.\n\nYour account was hit too – your recovery codes are in there. Can you find a way back in? Mission: **Locked Out**.\n\nPriya"
+      "body": "Hi {player}, it's Priya from HR. Last night IT ran a new \"security script\" on dottech-hr, and now NOBODY can open their own files. Not even me.\n\nYour account was hit too – your recovery codes are in there. Can you find a way back in? Mission: **Locked Out**.\n\nPriya"
     },
     {
       "trigger": "solved",

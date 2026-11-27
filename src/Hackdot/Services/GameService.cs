@@ -15,6 +15,7 @@ namespace Hackdot.Services;
 public sealed class GameService
 {
     private const string StorageKey = "hackdot.progress.v1";
+    private const string NameKey = "hackdot.player.v1";
 
     // Blazor WebAssembly can call JavaScript synchronously, which keeps loading and saving simple.
     private readonly IJSInProcessRuntime? _js;
@@ -29,6 +30,10 @@ public sealed class GameService
         Cards = TechniqueCatalog.LoadEmbedded();
         FileSystem = State.CreateFileSystem();
         CurrentUser = DefaultUser(FileSystem);
+
+        // The login screen comes first until the player has told us their name.
+        PlayerName = Core.Services.PlayerName.Clean(ReadStorage(NameKey));
+        IsLocked = PlayerName is null;
 
         // Players who started before achievements existed get the ones they have already earned – quietly.
         if (State.Achievements.CheckMissions(State, DateTime.Now).Count > 0)
@@ -54,7 +59,13 @@ public sealed class GameService
     /// <summary>The user logged in on the desktop.</summary>
     public VirtualUser CurrentUser { get; private set; }
 
-    /// <summary>The login screen is showing (after logging out).</summary>
+    /// <summary>The Linux user the player plays as (<c>player</c>) – their display name is <see cref="PlayerName"/>.</summary>
+    public string PlayerUserName => DefaultUser(FileSystem).Name;
+
+    /// <summary>The name the player typed on the login screen (<c>null</c> until they have). A display name only.</summary>
+    public string? PlayerName { get; private set; }
+
+    /// <summary>The login screen is showing: before the player has a name, or after logging out.</summary>
     public bool IsLocked { get; private set; }
 
     /// <summary>Progress or login state changed.</summary>
@@ -85,6 +96,31 @@ public sealed class GameService
         SessionChanged?.Invoke();
         Changed?.Invoke();
     }
+
+    /// <summary>Sets the name from the login screen (cleaned up) and logs in. Returns <c>false</c> if nothing usable was typed.</summary>
+    public bool SetPlayerName(string input)
+    {
+        if (Core.Services.PlayerName.Clean(input) is not { } name)
+        {
+            return false;
+        }
+
+        PlayerName = name;
+        IsLocked = false;
+        try
+        {
+            _js?.InvokeVoid("localStorage.setItem", NameKey, name);
+        }
+        catch (JSException)
+        {
+        }
+
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Mail text with the player's first name filled in.</summary>
+    public string Personalize(string text) => Core.Services.PlayerName.Personalize(text, Core.Services.PlayerName.FirstName(PlayerName ?? PlayerUserName));
 
     public void LogOut()
     {
@@ -191,11 +227,11 @@ public sealed class GameService
 
     private static VirtualUser DefaultUser(VirtualFileSystem fileSystem) => new ShellSession(fileSystem).User;
 
-    private string? ReadStorage()
+    private string? ReadStorage(string key = StorageKey)
     {
         try
         {
-            return _js?.Invoke<string?>("localStorage.getItem", StorageKey);
+            return _js?.Invoke<string?>("localStorage.getItem", key);
         }
         catch (JSException)
         {

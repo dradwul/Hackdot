@@ -16,12 +16,6 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 - A language picker in the start menu: the browser's language by default, the choice remembered.
 - Never translated: commands and flags, file and folder names, `FLAG{…}`, passwords and Linux-style output.
 
-### Sign in with your own name
-
-The login screen comes first: the player types a name, which is remembered (`localStorage`) and used in mails,
-the start menu and the employee badge. The Linux user in the terminal stays `player` (missions depend on it) –
-the name is a display name.
-
 ### Your own wallpaper
 
 Right-click the desktop → "Change wallpaper…": pick an image from the device (a plain file picker, no

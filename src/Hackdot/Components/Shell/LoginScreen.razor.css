@@ -191,3 +191,47 @@ h2 {
         animation: none;
     }
 }
+
+/* ---------- Name ---------- */
+
+.name-title {
+    font-size: 1rem;
+    color: var(--text);
+}
+
+.hint {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.user-name {
+    margin-left: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.submit:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Quiet, under the login form. */
+.change-name {
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.change-name:hover,
+.change-name:focus-visible {
+    color: var(--text);
+}

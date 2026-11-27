@@ -24,6 +24,21 @@ public class MailTests
     }
 
     [Fact]
+    public void Mails_OnlyUseThePlayerPlaceholder()
+    {
+        // A typo like {name} would show up as-is in the inbox. FLAG{…} is not a placeholder.
+        var placeholder = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z])\{[a-z]+\}");
+
+        foreach (var mail in Catalog.Missions.SelectMany(mission => mission.Mails))
+        {
+            foreach (var text in new[] { mail.Subject.Get(), mail.Body.Get() })
+            {
+                Assert.All(placeholder.Matches(text), match => Assert.Equal(Hackdot.Core.Services.PlayerName.Placeholder, match.Value));
+            }
+        }
+    }
+
+    [Fact]
     public void ANewGame_StartsWithTheWelcomeMail_Unread()
     {
         var state = new GameState(Catalog);

@@ -23,7 +23,7 @@
       "from": "Robin Holm",
       "role": "Developer",
       "subject": "The token is perfectly safe",
-      "body": "Hi! Robin here, I built our new customer portal. Our CTO wants you to look at the admin token in the website's JavaScript.\n\nHonestly, no need – it's **double encrypted**. But go ahead, I've got nothing to hide. Mission: **Encoded, Not Encrypted**.\n\nRobin"
+      "body": "Hi {player}! Robin here, I built our new customer portal. Our CTO wants you to look at the admin token in the website's JavaScript.\n\nHonestly, no need – it's **double encrypted**. But go ahead, I've got nothing to hide. Mission: **Encoded, Not Encrypted**.\n\nRobin"
     },
     {
       "trigger": "solved",

@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Hackdot.Core.Services
 @using Hackdot.Core.Models
 @inject GameService Game
 
@@ -12,40 +13,66 @@
         <Logo Full="true" Class="login-logo" />
         <p class="host">@Game.FileSystem.Hostname</p>
 
-        <h2 id="login-title">@L["Login.Choose"]</h2>
-
-        <ul class="accounts">
-            @foreach (var user in Game.FileSystem.LoginUsers)
-            {
-                var selected = user == _selected;
-                <li>
-                    <button type="button" class="account @(selected ? "selected" : null)" aria-pressed="@Aria(selected)"
-                            @onclick="() => Select(user)">
-                        <span class="avatar" aria-hidden="true">@user.Name[..1].ToUpperInvariant()</span>
-                        <span class="account-name">@user.Name</span>
-                        @if (!user.RequiresPassword)
-                        {
-                            <span class="no-password">@L["Login.NoPassword"]</span>
-                        }
-                    </button>
-                </li>
-            }
-        </ul>
-
-        @if (_selected is { } account)
+        @if (Game.PlayerName is null || _changingName)
         {
-            <form class="login-form @(_shake ? "shake" : null)" @onsubmit="LogInAsync">
-                @if (account.RequiresPassword)
-                {
-                    <label class="visually-hidden" for="login-password">@L["Login.PasswordFor", account.Name]</label>
-                    <input id="login-password" @ref="_passwordInput" type="password" @bind="_password" @bind:event="oninput"
-                           placeholder="@L["Login.PasswordFor", account.Name]" autocomplete="off" autocapitalize="off"
-                           autocorrect="off" spellcheck="false" enterkeyhint="go" aria-invalid="@Aria(_failed)"
-                           aria-describedby="login-error" />
-                }
-                <button type="submit" class="submit">@L["Login.Submit"]</button>
-                <p id="login-error" class="error" role="status">@(_failed ? L["Login.Wrong"].Value : null)</p>
+            @* First launch (or "Change name"): the name the player goes by in DotOS. *@
+            <h2 id="login-title" class="name-title">@L["Login.NamePrompt"]</h2>
+            <form class="login-form" @onsubmit="SaveName">
+                <label class="visually-hidden" for="login-name">@L["Login.NameLabel"]</label>
+                <input id="login-name" @ref="_nameInput" type="text" @bind="_name" @bind:event="oninput"
+                       placeholder="@L["Login.NameLabel"]" maxlength="@PlayerName.MaxLength" autocomplete="nickname"
+                       autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="login-name-hint" />
+                <button type="submit" class="submit" disabled="@(PlayerName.Clean(_name) is null)">@L["Login.Start"]</button>
+                <p id="login-name-hint" class="hint">@L["Login.NameHint", Game.PlayerUserName]</p>
             </form>
+        }
+        else
+        {
+            <h2 id="login-title">@L["Login.WelcomeBack", Game.PlayerName]</h2>
+
+            <ul class="accounts">
+                @foreach (var user in Game.FileSystem.LoginUsers)
+                {
+                    var selected = user == _selected;
+                    <li>
+                        <button type="button" class="account @(selected ? "selected" : null)" aria-pressed="@Aria(selected)"
+                                @onclick="() => Select(user)">
+                            @if (user.Name == Game.PlayerUserName)
+                            {
+                                <span class="avatar" aria-hidden="true">@Game.PlayerName[..1].ToUpperInvariant()</span>
+                                <span class="account-name">@Game.PlayerName <span class="user-name">@user.Name</span></span>
+                            }
+                            else
+                            {
+                                <span class="avatar" aria-hidden="true">@user.Name[..1].ToUpperInvariant()</span>
+                                <span class="account-name">@user.Name</span>
+                            }
+                            @if (!user.RequiresPassword)
+                            {
+                                <span class="no-password">@L["Login.NoPassword"]</span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+
+            @if (_selected is { } account)
+            {
+                <form class="login-form @(_shake ? "shake" : null)" @onsubmit="LogInAsync">
+                    @if (account.RequiresPassword)
+                    {
+                        <label class="visually-hidden" for="login-password">@L["Login.PasswordFor", account.Name]</label>
+                        <input id="login-password" @ref="_passwordInput" type="password" @bind="_password" @bind:event="oninput"
+                               placeholder="@L["Login.PasswordFor", account.Name]" autocomplete="off" autocapitalize="off"
+                               autocorrect="off" spellcheck="false" enterkeyhint="go" aria-invalid="@Aria(_failed)"
+                               aria-describedby="login-error" />
+                    }
+                    <button type="submit" class="submit">@L["Login.Submit"]</button>
+                    <p id="login-error" class="error" role="status">@(_failed ? L["Login.Wrong"].Value : null)</p>
+                </form>
+            }
+
+            <button type="button" class="change-name" @onclick="ChangeName">@L["Login.ChangeName", Game.PlayerName]</button>
         }
     </div>
 </div>
@@ -58,15 +85,26 @@
     private bool _shake;
     private bool _focusPassword;
     private ElementReference _passwordInput;
+    private ElementReference _nameInput;
+    private string _name = "";
+    private bool _changingName;
+    private bool _focusName;
 
     protected override void OnInitialized()
     {
         var users = Game.FileSystem.LoginUsers;
         _selected = users.FirstOrDefault(user => user == Game.CurrentUser) ?? users.FirstOrDefault();
+        _focusName = Game.PlayerName is null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focusName)
+        {
+            _focusName = false;
+            await _nameInput.FocusAsync();
+        }
+
         if (_focusPassword && _selected?.RequiresPassword == true)
         {
             _focusPassword = false;
@@ -80,6 +118,22 @@
         _password = "";
         _failed = false;
         _focusPassword = true;
+    }
+
+    private void ChangeName()
+    {
+        _name = Game.PlayerName ?? "";
+        _changingName = true;
+        _focusName = true;
+    }
+
+    /// <summary>Saving the name also logs in – back to the desktop, as whoever was logged in before.</summary>
+    private void SaveName()
+    {
+        if (Game.SetPlayerName(_name))
+        {
+            _changingName = false;
+        }
     }
 
     private async Task LogInAsync()
