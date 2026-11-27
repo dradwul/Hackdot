@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "uninvited",
+  "order": 18,
+  "chapter": 4,
+  "difficulty": "hard",
+  "points": 2200,
+  "title": "Uninvited",
+  "summary": "The attacker got root on the app server and set up a way back in. Find it before they use it.",
+  "briefing": "Last case of chapter 4 – and this time you're on the **blue team**. With Priya's account, the attacker reached the app server, dottech-app, and became root. DotTech has closed the hole they came in through.\n\nBut attackers who get root rarely leave without a way back in. That's called **persistence**: a scheduled job, a new user, a key that lets them log in again. On Linux, a favourite is adding their own key to `/root/.ssh/authorized_keys` – and making sure it stays there.\n\nYou have **written permission** to examine the server. Find the backdoor, and read the attacker's key: it's signed with the flag.",
+  "objective": "Find how the attacker planned to get back in, and decode the key they keep adding. The flag is in it.",
+  "debrief": "Found it – and that's the most important part of cleaning up after an attack. The attacker added a cron job that runs every fifteen minutes as root. Its script, hidden in a dot-folder in `/usr/local/lib`, decodes a base64 key and appends it to `/root/.ssh/authorized_keys`. Delete the key once, and it comes right back.\n\nYou checked exactly the places defenders check: the crontab, scripts in odd locations, hidden folders, and anything encoded with base64.\n\nThe lessons for DotTech: after an attack, look for **every** way back in before you call it clean – cron jobs, new users, SSH keys, changed scripts. Better still, rebuild the server from a known-good state. DotTech is doing both.\n\nThat's the end of chapter 4, agent. You've been the red team and the blue team now.",
+  "flag": "FLAG{p3rs1st3nc3_f0und_4nd_g0n3}",
+  "hints": [
+    "Persistence often hides in scheduled jobs. Look for a job that doesn't belong, then follow it to its script and whatever that script uses.",
+    "`cat /etc/crontab` shows the jobs – one runs a script from a hidden folder. `cat` the script: it decodes a file with `base64 -d`. Do the same.",
+    "Run `base64 -d /usr/local/lib/.cache-update/key.b64`."
+  ],
+  "skills": [ "cat", "ls -la", "base64", "scheduled-tasks", "forensics" ],
+  "techniques": [ "persistence" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Blue team: how will they come back?",
+      "body": "Bad news first: with Priya's account, the attacker made it to dottech-app and became root. The hole is closed now.\n\nBut people who get root usually leave themselves a way back in. Before we rebuild the server, I want to know exactly what they left. This time you're defending. Mission: **Uninvited**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Back door closed",
+      "body": "A cron job that put the attacker's key back every fifteen minutes. If we had only deleted the key, they'd have been back in before lunch.\n\nThe server has been rebuilt from scratch, every password is changed, and the phishing site is offline. Phishing, spraying, persistence – you saw the whole attack, from the first mail to the back door. That's chapter 4.\n\nVera"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-app",
+    "directories": [
+      { "path": "/usr/local/lib/.cache-update", "owner": "root", "mode": "755" },
+      { "path": "/opt/app", "owner": "root", "mode": "755" }
+    ],
+    "files": [
+      {
+        "path": "/etc/crontab",
+        "lines": [
+          "# /etc/crontab: system-wide crontab",
+          "# Each line: minute hour day month weekday  user  command",
+          "",
+          "17   *  *  *  *    root  cd / && run-parts --report /etc/cron.hourly",
+          "0    3  *  *  *    root  /opt/app/backup-db.sh",
+          "*/15 *  *  *  *    root  /usr/local/lib/.cache-update/refresh.sh",
+          "0    4  *  *  0    root  /usr/sbin/logrotate /etc/logrotate.conf"
+        ]
+      },
+      {
+        "path": "/opt/app/backup-db.sh",
+        "owner": "root",
+        "mode": "755",
+        "lines": [
+          "#!/bin/bash",
+          "# Nightly database backup for the DotTech app (added by Sam).",
+          "echo \"backup done\" >> /var/log/app-backup.log"
+        ]
+      },
+      {
+        "path": "/usr/local/lib/.cache-update/refresh.sh",
+        "owner": "root",
+        "mode": "755",
+        "lines": [
+          "#!/bin/bash",
+          "# system cache refresh",
+          "mkdir -p /root/.ssh",
+          "cat /usr/local/lib/.cache-update/key.b64 | base64 -d >> /root/.ssh/authorized_keys"
+        ]
+      },
+      {
+        "path": "/usr/local/lib/.cache-update/key.b64",
+        "owner": "root",
+        "mode": "644",
+        "content": "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUs3dHJhaW5pbmdvbmx5Tm90QVJlYWxLZXkweDVFQyBhdHRhY2tlciBGTEFHe3AzcnMxc3QzbmMzX2YwdW5kXzRuZF9nMG4zfQ==\n"
+      },
+      {
+        "path": "/var/log/app-backup.log",
+        "lines": [ "backup done", "backup done" ]
+      },
+      {
+        "path": "/home/user/notes.txt",
+        "lines": [
+          "dottech-app – incident notes",
+          "",
+          "Attacker had root here between 02:20 and 03:05.",
+          "Where do attackers hide a way back in? Scheduled jobs, new users, SSH keys..."
+        ]
+      }
+    ]
+  }
+}

@@ -44,6 +44,7 @@ public sealed class GameState
 
     private readonly Dictionary<string, MissionProgress> _progress = new(StringComparer.Ordinal);
     private readonly HashSet<string> _readMail;
+    private readonly Dictionary<string, PhishingVerdict> _phishing = new(StringComparer.Ordinal);
 
     public GameState(MissionCatalog catalog, GameProgressSnapshot? snapshot = null)
     {
@@ -72,6 +73,14 @@ public sealed class GameState
 
         // A save from before the Mail app existed: what has already arrived counts as read, so nobody returns to
         // twenty unread mails.
+        foreach (var (id, verdict) in snapshot?.Phishing ?? [])
+        {
+            if (catalog.Phishing.Any(phish => phish.Id == id) && Enum.TryParse<PhishingVerdict>(verdict, out var parsed))
+            {
+                _phishing[id] = parsed;
+            }
+        }
+
         _readMail = new HashSet<string>(snapshot?.ReadMail ?? [], StringComparer.Ordinal);
         if (snapshot is not null && snapshot.ReadMail is null)
         {
@@ -105,7 +114,21 @@ public sealed class GameState
 
     public MissionProgress ActiveProgress => Progress(ActiveMission);
 
-    public int TotalScore => _progress.Values.Sum(progress => progress.PointsEarned);
+    /// <summary>Points from missions, plus the bonus for every phishing mail the player reported.</summary>
+    public int TotalScore =>
+        _progress.Values.Sum(progress => progress.PointsEarned)
+        + Catalog.Phishing.Where(phish => Verdict(phish) == PhishingVerdict.Reported).Sum(phish => phish.Points);
+
+    public PhishingVerdict Verdict(PhishingMail phish) => _phishing.GetValueOrDefault(phish.Id);
+
+    /// <summary>Reports a phishing mail. Only the first decision counts.</summary>
+    /// <returns><c>false</c> if the player had already decided.</returns>
+    public bool Report(PhishingMail phish) => Decide(phish, PhishingVerdict.Reported);
+
+    /// <summary>The player clicked the link or opened the attachment – in the simulation, of course.</summary>
+    public bool FallFor(PhishingMail phish) => Decide(phish, PhishingVerdict.Fooled);
+
+    private bool Decide(PhishingMail phish, PhishingVerdict verdict) => _phishing.TryAdd(phish.Id, verdict);
 
     public int CompletedCount => _progress.Values.Count(progress => progress.Completed);
 
@@ -245,6 +268,7 @@ public sealed class GameState
         Achievements = [.. Achievements.Unlocked.Order(StringComparer.Ordinal)],
         Stats = new Dictionary<string, int>(Achievements.Stats),
         ReadMail = [.. _readMail.Order(StringComparer.Ordinal)],
+        Phishing = _phishing.ToDictionary(entry => entry.Key, entry => entry.Value.ToString()),
     };
 
     public static string SerializeSnapshot(GameProgressSnapshot snapshot) =>
@@ -290,6 +314,9 @@ public sealed class GameProgressSnapshot
 
     /// <summary>Ids of read mails. <c>null</c> in saves from before the Mail app.</summary>
     public List<string>? ReadMail { get; set; }
+
+    /// <summary>What the player did with each phishing mail: <c>Reported</c> or <c>Fooled</c>.</summary>
+    public Dictionary<string, string> Phishing { get; set; } = [];
 }
 
 public sealed class MissionProgressSnapshot

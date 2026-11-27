@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "spray-and-pray",
+  "order": 17,
+  "chapter": 4,
+  "difficulty": "hard",
+  "points": 2000,
+  "title": "Spray and Pray",
+  "summary": "Not many passwords against one account – one password against many accounts. Find the account it opened.",
+  "briefing": "The people behind the phishing site didn't stop there. Last night, someone tried to log in to DotTech's sign-in server, dottech-sso – but not the way you saw in chapter 1.\n\nInstead of guessing many passwords for one account, they tried **one** common password on **many** accounts. It's called **password spraying**, and it stays under the radar: each account only sees one failed login.\n\nThe log is `/var/log/auth.log`. You have **written permission** to investigate. Find out which account fell, which password opened it – and prove it by getting into that account.",
+  "objective": "Find the account the spray got into and the password that worked, become that user and read the note in their home folder.",
+  "debrief": "Spray spotted. The log showed one address trying the same password on account after account – and one `Accepted password` line in the middle. The attacker's own tool, left in a hidden folder in `/tmp`, gave away the password: `Winter2026!`. A season and a year – one of the most guessed passwords there is.\n\nPassword spraying works because somebody almost always has a weak password, and spreading the attempts out avoids account lockouts. Look for **one source failing on many different accounts** – not many failures on one.\n\nThe lessons: ban common passwords like `Season+Year`, use two-factor authentication everywhere, and alert on one address failing against many users. Priya's account has a new password and two-factor now – and so does everyone else's.",
+  "flag": "FLAG{0n3_p4ssw0rd_m4ny_d00rs}",
+  "hints": [
+    "In a spray, the same address fails on many different accounts – and then succeeds on one. The attacker also left their tools on the server.",
+    "`grep Accepted /var/log/auth.log` shows which account the spray opened. `ls -la /tmp` shows a hidden folder with the attacker's settings – including the password.",
+    "Run `cat /tmp/.spray/config.txt` (the password is `Winter2026!`), then `su priya`, then `cat /home/priya/notes.txt`."
+  ],
+  "skills": [ "grep", "ls -la", "su", "logs", "counting" ],
+  "techniques": [ "password-spraying" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "They're back – and they changed tactics",
+      "body": "Last night someone hammered our sign-in server, dottech-sso. But no account got locked out, which is odd – unless they tried just **one** password per account.\n\nThat's password spraying. Find the account they got into, and prove it. Mission: **Spray and Pray**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Priya Shah",
+      "role": "HR",
+      "subject": "Winter2026! – I know, I know",
+      "body": "I picked it because it was easy to remember. Apparently that's exactly why the attacker tried it.\n\nI have a password manager now, a long random password and two-factor. And HR is sending a very friendly reminder to everyone else.\n\nPriya"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sso",
+    "users": [
+      { "name": "priya", "home": "/home/priya", "password": "Winter2026!" },
+      { "name": "jonas", "home": "/home/jonas", "password": "x7!Kq-2mPl-Zr9" },
+      { "name": "vera", "home": "/home/vera", "password": "correct-horse-battery-staple-42" }
+    ],
+    "directories": [
+      { "path": "/home/priya", "owner": "priya", "mode": "700" },
+      { "path": "/home/jonas", "owner": "jonas", "mode": "700" },
+      { "path": "/home/vera", "owner": "vera", "mode": "700" },
+      { "path": "/tmp/.spray", "mode": "755" }
+    ],
+    "files": [
+      {
+        "path": "/var/log/auth.log",
+        "lines": [
+          "Mar 14 02:10:01 dottech-sso sshd[3101]: Failed password for alice from 198.51.100.77 port 50112 ssh2",
+          "Mar 14 02:10:04 dottech-sso sshd[3103]: Failed password for andersson from 198.51.100.77 port 50114 ssh2",
+          "Mar 14 02:10:07 dottech-sso sshd[3105]: Failed password for invalid user admin from 198.51.100.77 port 50116 ssh2",
+          "Mar 14 02:10:10 dottech-sso sshd[3107]: Failed password for backup from 198.51.100.77 port 50118 ssh2",
+          "Mar 14 02:10:13 dottech-sso sshd[3109]: Failed password for chen from 198.51.100.77 port 50120 ssh2",
+          "Mar 14 02:10:16 dottech-sso sshd[3111]: Failed password for dev from 198.51.100.77 port 50122 ssh2",
+          "Mar 14 02:11:02 dottech-sso sshd[3120]: Accepted publickey for jonas from 192.0.2.14 port 41022 ssh2",
+          "Mar 14 02:11:19 dottech-sso sshd[3125]: Failed password for erik from 198.51.100.77 port 50124 ssh2",
+          "Mar 14 02:11:22 dottech-sso sshd[3127]: Failed password for fatima from 198.51.100.77 port 50126 ssh2",
+          "Mar 14 02:11:25 dottech-sso sshd[3129]: Failed password for guest from 198.51.100.77 port 50128 ssh2",
+          "Mar 14 02:11:28 dottech-sso sshd[3131]: Failed password for hanna from 198.51.100.77 port 50130 ssh2",
+          "Mar 14 02:11:31 dottech-sso sshd[3133]: Failed password for jonas from 198.51.100.77 port 50132 ssh2",
+          "Mar 14 02:11:34 dottech-sso sshd[3135]: Failed password for kim from 198.51.100.77 port 50134 ssh2",
+          "Mar 14 02:11:37 dottech-sso sshd[3137]: Failed password for lars from 198.51.100.77 port 50136 ssh2",
+          "Mar 14 02:11:40 dottech-sso sshd[3139]: Failed password for maja from 198.51.100.77 port 50138 ssh2",
+          "Mar 14 02:11:43 dottech-sso sshd[3141]: Failed password for max from 198.51.100.77 port 50140 ssh2",
+          "Mar 14 02:11:46 dottech-sso sshd[3143]: Failed password for nils from 198.51.100.77 port 50142 ssh2",
+          "Mar 14 02:11:49 dottech-sso sshd[3145]: Failed password for ops from 198.51.100.77 port 50144 ssh2",
+          "Mar 14 02:11:52 dottech-sso sshd[3147]: Accepted password for priya from 198.51.100.77 port 50146 ssh2",
+          "Mar 14 02:11:55 dottech-sso sshd[3149]: Failed password for robin from 198.51.100.77 port 50148 ssh2",
+          "Mar 14 02:11:58 dottech-sso sshd[3151]: Failed password for sam from 198.51.100.77 port 50150 ssh2",
+          "Mar 14 02:12:01 dottech-sso sshd[3153]: Failed password for sara from 198.51.100.77 port 50152 ssh2",
+          "Mar 14 02:12:04 dottech-sso sshd[3155]: Failed password for test from 198.51.100.77 port 50154 ssh2",
+          "Mar 14 02:12:07 dottech-sso sshd[3157]: Failed password for vera from 198.51.100.77 port 50156 ssh2",
+          "Mar 14 02:12:10 dottech-sso sshd[3159]: Failed password for www from 198.51.100.77 port 50158 ssh2",
+          "Mar 14 07:58:44 dottech-sso sshd[4410]: Accepted publickey for vera from 192.0.2.20 port 52201 ssh2"
+        ]
+      },
+      {
+        "path": "/tmp/.spray/config.txt",
+        "lines": [
+          "# sprayer config",
+          "target   = dottech-sso",
+          "userlist = users.txt",
+          "password = Winter2026!",
+          "delay    = 3s   # slow enough to avoid lockouts"
+        ]
+      },
+      {
+        "path": "/tmp/.spray/users.txt",
+        "lines": [ "alice", "andersson", "admin", "backup", "chen", "dev", "erik", "fatima", "guest", "hanna", "jonas", "kim", "lars", "maja", "max", "nils", "ops", "priya", "robin", "sam", "sara", "test", "vera", "www" ]
+      },
+      {
+        "path": "/home/priya/notes.txt",
+        "owner": "priya",
+        "mode": "600",
+        "lines": [
+          "To do",
+          "- Prepare the new starters' welcome pack",
+          "- Change my password (it's been Winter2026! since January...)",
+          "",
+          "Proof for the security team: FLAG{0n3_p4ssw0rd_m4ny_d00rs}"
+        ]
+      },
+      {
+        "path": "/home/user/notes.txt",
+        "lines": [
+          "dottech-sso – investigation notes",
+          "",
+          "Chapter 1 brute force: many passwords, ONE account.",
+          "This time: one password, MANY accounts? Check the log."
+        ]
+      }
+    ]
+  }
+}

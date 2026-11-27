@@ -146,6 +146,33 @@
       "realWorld": "Attackers move from account to account (\"lateral movement\"), looking for one with more power. Service and backup accounts are favourites because they're powerful and rarely checked.",
       "defense": "Give service accounts only what they need, protect their scripts like root's, review their sudo rules, and watch what they do.",
       "attack": "T1078.003"
+    },
+    {
+      "id": "phishing",
+      "title": "Phishing",
+      "category": "Initial access",
+      "summary": "A fake mail that tricks someone into clicking a link, opening an attachment or typing a password into a fake page. The mail looks right – the details don't.",
+      "realWorld": "Phishing is one of the most common ways attackers get into organisations. Fake login pages copy real ones perfectly, and the mails use pressure: deadlines, fear, curiosity or a boss who needs a favour.",
+      "defense": "Check the real sender address and where links really go, be suspicious of hurry and unusual requests, never type a password from a link in a mail – and report anything odd. Two-factor authentication limits the damage when someone is fooled.",
+      "attack": "T1566.002"
+    },
+    {
+      "id": "password-spraying",
+      "title": "Password spraying",
+      "category": "Credential access",
+      "summary": "Trying one common password, like `Winter2026!`, on many accounts – instead of many passwords on one account. Each account only sees one failed login, so nothing gets locked.",
+      "realWorld": "Spraying is popular because in any large group someone uses a season and a year, a company name or `Password1`. In logs it shows up as one source failing on many different accounts.",
+      "defense": "Block common and guessable passwords, use two-factor authentication, and alert when one address fails against many users – not just when one user fails many times.",
+      "attack": "T1110.003"
+    },
+    {
+      "id": "persistence",
+      "title": "Persistence",
+      "category": "Persistence",
+      "summary": "Once in, attackers set up a way back: a scheduled job, an extra user or their own key in `authorized_keys`. Persistence that re-adds itself survives a simple clean-up.",
+      "realWorld": "After a break-in, defenders hunt for every way back in before they call a system clean. SSH keys, cron jobs and hidden scripts in odd folders are among the first places they look.",
+      "defense": "Check crontabs, users, `authorized_keys` files and recently changed scripts after an incident – and when in doubt, rebuild the system from a known-good state and change every password.",
+      "attack": "T1098.004"
     }
   ]
 }

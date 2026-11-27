@@ -21,6 +21,7 @@ public class MissionCatalogTests
                 "who-keeps-knocking", "encoded-not-encrypted", "footprints", "a-little-too-generous", "inside-job",
                 "leftovers", "locked-out", "clockwork", "set-user-id",
                 "tick-tock", "night-shift",
+                "the-hook", "spray-and-pray", "uninvited",
             ],
             Catalog.Missions.Select(mission => mission.Id));
     }
@@ -150,6 +151,9 @@ public class MissionCatalogTests
     [InlineData("set-user-id", "base64 /root/signing_key.txt | base64 -d")]
     [InlineData("tick-tock", "echo 'cat /root/flag.txt > /tmp/flag.txt' >> /opt/maintenance/cleanup.sh\nsleep 60\ncat /tmp/flag.txt")]
     [InlineData("night-shift", "echo 'sudo tail /var/log/../../root/plans.txt > /tmp/plans.txt' >> /opt/backup/run.sh\nsleep 10m\ncat /tmp/plans.txt")]
+    [InlineData("the-hook", "grep -i href ~/evidence/reported.eml\ncat /srv/seized/portal.account-verify.example/.loot/captured.log")]
+    [InlineData("spray-and-pray", "cat /tmp/.spray/config.txt\nsu priya\nWinter2026!\ncat /home/priya/notes.txt")]
+    [InlineData("uninvited", "base64 -d /usr/local/lib/.cache-update/key.b64")]
     public void EmbeddedMissions_CanBeSolvedInTheTerminal(string id, string solution)
     {
         // Each line is one submitted input (a command, or the answer to a prompt like "Password:").

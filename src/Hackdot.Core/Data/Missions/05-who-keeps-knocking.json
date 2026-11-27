@@ -23,6 +23,7 @@
       "from": "Vera Lind",
       "role": "Head of Security",
       "subject": "The website was slow all night",
+      "linkText": "https://status.dottech.example/incidents/2026-03-14",
       "body": "Our customer website was crawling last night, and the logs are full of failed logins. It looks like a **brute-force attack**: someone guessing password after password.\n\nWe've set up a honeypot that recorded the attacker's sessions. Find out which address is attacking us. Mission: **Who Keeps Knocking?**\n\nVera"
     },
     {

@@ -89,7 +89,7 @@
         // Oldest first, so the next job is the last thing the player sees.
         foreach (var message in messages.OrderBy(message => message.Order))
         {
-            _queue.Enqueue(new Notice(NoticeKind.Mail, L["Reward.Mail", message.Mail.From], message.Mail.Subject.Get()));
+            _queue.Enqueue(new Notice(NoticeKind.Mail, L["Reward.Mail", message.From], message.Subject.Get()));
         }
 
         ShowNextIfIdle();

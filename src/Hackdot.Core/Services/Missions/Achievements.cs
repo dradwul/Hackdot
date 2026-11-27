@@ -71,6 +71,8 @@ public sealed class AchievementTracker
             .. catalog.Missions.Select(mission => mission.Chapter).Distinct().Order().Select(chapter => new Achievement(Achievement.ChapterPrefix + chapter)),
             new("ghost"),
             new("legend"),
+            new("phish-finder"),
+            new("unphishable"),
             new("first-root"),
             new("scribe"),
             new("pipe-dream"),
@@ -117,6 +119,10 @@ public sealed class AchievementTracker
         Check("sharpshooter", completed.Count(mission => state.Progress(mission).FailedAttempts == 0) >= SharpshooterMissions);
         Check("legend", completed.Count == missions.Count);
         Check("night-owl", justSolved && localTime.Hour < 5);
+
+        var phishing = state.Catalog.Phishing;
+        Check("phish-finder", phishing.Any(phish => state.Verdict(phish) == PhishingVerdict.Reported));
+        Check("unphishable", phishing.Count > 0 && phishing.All(phish => state.Verdict(phish) == PhishingVerdict.Reported));
 
         var chapters = missions.GroupBy(mission => mission.Chapter).ToList();
         foreach (var chapter in chapters)

@@ -194,3 +194,154 @@ h2 {
 .button:active {
     filter: brightness(0.9);
 }
+
+/* ---------- Phishing ---------- */
+
+.address {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.link-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.5rem 0 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+}
+
+.link-text {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--accent);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.link-real {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--warning);
+    overflow-wrap: anywhere;
+}
+
+.link-check {
+    align-self: flex-start;
+    min-height: 32px;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.25rem 0 0.75rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+}
+
+/* The same quiet link under every mail – real or not – so it never gives the answer away. */
+.report-link {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.verdict {
+    margin-top: 1rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.verdict.good {
+    border-left-color: var(--accent-2);
+}
+
+.verdict.bad {
+    border-left-color: var(--danger);
+}
+
+.verdict h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+}
+
+.verdict.good h3 {
+    color: var(--accent-2);
+}
+
+.verdict.bad h3 {
+    color: var(--danger);
+}
+
+.verdict h4 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.verdict p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.verdict ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.88rem;
+}
+
+.verdict li ::deep p {
+    margin: 0.2rem 0;
+}
+
+.verdict-points {
+    font-family: var(--font-mono);
+    color: var(--warning);
+}
+
+.tag {
+    flex: none;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+}
+
+.tag.good {
+    color: var(--accent-2);
+}
+
+.tag.bad {
+    color: var(--danger);
+}

@@ -2,21 +2,54 @@ using Hackdot.Core.Models.Missions;
 
 namespace Hackdot.Core.Services.Missions;
 
-/// <summary>A mail that has arrived in the player's inbox.</summary>
-/// <param name="Id">Stable id (<c>mission-id/trigger</c>), used to remember what has been read.</param>
-/// <param name="Order">Arrival order: higher arrived later.</param>
-public sealed record MailMessage(string Id, MissionDefinition Mission, MissionMail Mail, int Order)
+/// <summary>What the player did with a phishing mail.</summary>
+public enum PhishingVerdict
 {
-    public bool IsAssignment => Mail.Trigger == MissionMail.Assigned;
+    /// <summary>Not decided yet.</summary>
+    None,
+
+    /// <summary>Spotted and reported – well done.</summary>
+    Reported,
+
+    /// <summary>Clicked the link or opened the attachment (in the simulation).</summary>
+    Fooled,
+}
+
+/// <summary>A mail that has arrived in the player's inbox: a real one from DotTech, or a simulated phishing mail.</summary>
+/// <param name="Id">Stable id (<c>mission-id/trigger</c> or <c>phishing/id</c>), used to remember what has been read.</param>
+/// <param name="Order">Arrival order: higher arrived later.</param>
+/// <param name="Mission">The mission a real mail belongs to (<c>null</c> for phishing).</param>
+/// <param name="Phishing">Set for a simulated phishing mail.</param>
+public sealed record MailMessage(
+    string Id,
+    int Order,
+    string From,
+    string Address,
+    LocalizedText? Role,
+    LocalizedText Subject,
+    LocalizedText Body,
+    MissionDefinition? Mission,
+    bool IsAssignment,
+    PhishingMail? Phishing,
+    string? LinkText = null,
+    string? LinkUrl = null)
+{
+    public bool IsPhishing => Phishing is not null;
+
+    /// <summary>Where the link really goes: the hidden address if there is one, otherwise what it says.</summary>
+    public string? LinkTarget => LinkUrl ?? LinkText;
 }
 
 public static class Mailbox
 {
     public static string IdOf(MissionDefinition mission, MissionMail mail) => $"{mission.Id}/{mail.Trigger}";
 
+    public static string IdOf(PhishingMail mail) => $"phishing/{mail.Id}";
+
     /// <summary>
     /// The mails that have arrived, newest first: a mission's "assigned" mail once it is unlocked, its "solved" mail
-    /// once it is solved. Solving a mission brings its reply and the next job at the same time – the job on top.
+    /// once it is solved, and phishing mails right after the reply of the mission they follow. Solving a mission
+    /// brings the reply, maybe a phishing attempt, and the next job – the job on top.
     /// </summary>
     public static IReadOnlyList<MailMessage> Arrived(GameState state)
     {
@@ -25,20 +58,32 @@ public static class Mailbox
         foreach (var mission in state.Catalog.Missions)
         {
             var index = state.Catalog.IndexOf(mission);
+            var solved = state.Progress(mission).Completed;
 
             foreach (var mail in mission.Mails)
             {
-                var arrived = mail.Trigger switch
+                var (arrived, order) = mail.Trigger switch
                 {
-                    MissionMail.Assigned => state.IsUnlocked(mission),
-                    MissionMail.Solved => state.Progress(mission).Completed,
-                    _ => false,
+                    MissionMail.Assigned => (state.IsUnlocked(mission), index * 10),
+                    MissionMail.Solved => (solved, (index * 10) + 5),
+                    _ => (false, 0),
                 };
 
                 if (arrived)
                 {
-                    var order = (index * 2) + (mail.Trigger == MissionMail.Solved ? 1 : 0);
-                    messages.Add(new MailMessage(IdOf(mission, mail), mission, mail, order));
+                    messages.Add(new MailMessage(
+                        IdOf(mission, mail), order, mail.From, mail.SenderAddress, mail.Role, mail.Subject, mail.Body,
+                        mission, mail.Trigger == MissionMail.Assigned, null, mail.LinkText, mail.LinkUrl));
+                }
+            }
+
+            if (solved)
+            {
+                foreach (var phish in state.Catalog.Phishing.Where(phish => phish.ArrivesAfter == mission.Id))
+                {
+                    messages.Add(new MailMessage(
+                        IdOf(phish), (index * 10) + 7, phish.From, phish.Address, null, phish.Subject, phish.Body,
+                        null, false, phish, phish.LinkText, phish.LinkUrl));
                 }
             }
         }

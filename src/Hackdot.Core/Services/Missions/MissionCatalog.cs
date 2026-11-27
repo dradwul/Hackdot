@@ -14,18 +14,37 @@ public sealed partial class MissionCatalog
 
     private readonly FileSystemDefinition _baseFileSystem;
 
-    public MissionCatalog(IEnumerable<MissionDefinition> missions, FileSystemDefinition baseFileSystem)
+    public const string PhishingFile = "Mail/phishing.json";
+
+    public MissionCatalog(IEnumerable<MissionDefinition> missions, FileSystemDefinition baseFileSystem, IEnumerable<PhishingMail>? phishing = null)
     {
         Missions = [.. missions.OrderBy(mission => mission.Order).ThenBy(mission => mission.Id, StringComparer.Ordinal)];
+        Phishing = [.. phishing ?? []];
         _baseFileSystem = baseFileSystem;
     }
 
     public IReadOnlyList<MissionDefinition> Missions { get; }
 
+    /// <summary>The simulated phishing mails that arrive between missions.</summary>
+    public IReadOnlyList<PhishingMail> Phishing { get; }
+
     /// <summary>Loads the missions embedded in <c>Data/Missions/</c>.</summary>
     public static MissionCatalog LoadEmbedded() => new(
         EmbeddedContent.ReadAll(MissionFolder).Select(file => Parse(file.Content, file.Name)),
-        FileSystemLoader.LoadEmbedded(FileSystemLoader.BaseFileSystem));
+        FileSystemLoader.LoadEmbedded(FileSystemLoader.BaseFileSystem),
+        ParsePhishing(EmbeddedContent.Read(PhishingFile)));
+
+    public static IReadOnlyList<PhishingMail> ParsePhishing(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(json, CoreJsonContext.Default.PhishingDefinition)?.Mails ?? [];
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"Invalid phishing mails: {ex.Message}", ex);
+        }
+    }
 
     public static MissionDefinition Parse(string json, string source = "mission")
     {

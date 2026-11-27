@@ -23,6 +23,18 @@
   <data name="Mail.Company" xml:space="preserve"><value> · DotTech</value></data>
   <data name="Mail.OpenMission" xml:space="preserve"><value>Open the mission: {0}</value></data>
   <data name="Reward.Mail" xml:space="preserve"><value>New mail from {0}</value></data>
+  <data name="Mail.CheckLink" xml:space="preserve"><value>Check where the link really goes</value></data>
+  <data name="Mail.LinkReally" xml:space="preserve"><value>Really goes to: {0}</value></data>
+  <data name="Mail.Report" xml:space="preserve"><value>Report phishing</value></data>
+  <data name="Mail.Reported.Title" xml:space="preserve"><value>Well spotted – that was phishing!</value></data>
+  <data name="Mail.Reported.Points" xml:space="preserve"><value>+{0} points for reporting it</value></data>
+  <data name="Mail.Fooled.Title" xml:space="preserve"><value>Hooked! That was a phishing mail.</value></data>
+  <data name="Mail.Fooled.Body" xml:space="preserve"><value>Luckily this was only a simulation – DotTech runs these to train everyone. In real life, this could have handed over your password or put a program on your computer.</value></data>
+  <data name="Mail.RedFlags" xml:space="preserve"><value>What gives it away</value></data>
+  <data name="Mail.Genuine.Title" xml:space="preserve"><value>Good instinct – but this one is genuine</value></data>
+  <data name="Mail.Genuine.Body" xml:space="preserve"><value>It comes from {0} – DotTech's own domain – from someone you work with, and it doesn't ask for a password, a payment or a quick click. Reporting is never wrong: when in doubt, report.</value></data>
+  <data name="Mail.Tag.Reported" xml:space="preserve"><value>Reported</value></data>
+  <data name="Mail.Tag.Phishing" xml:space="preserve"><value>Phishing</value></data>
   <data name="App.Mission.Title" xml:space="preserve"><value>Mission</value></data>
   <data name="App.Mission.Description" xml:space="preserve"><value>Briefing, flags and hints</value></data>
   <data name="App.Terminal.Title" xml:space="preserve"><value>Terminal</value></data>
@@ -111,6 +123,10 @@
   <data name="Achievement.ghost.Description" xml:space="preserve"><value>Complete a whole chapter without a single hint.</value></data>
   <data name="Achievement.legend.Title" xml:space="preserve"><value>Legend</value></data>
   <data name="Achievement.legend.Description" xml:space="preserve"><value>Complete every mission in Hackdot.</value></data>
+  <data name="Achievement.phish-finder.Title" xml:space="preserve"><value>Phish Finder</value></data>
+  <data name="Achievement.phish-finder.Description" xml:space="preserve"><value>Report a phishing mail.</value></data>
+  <data name="Achievement.unphishable.Title" xml:space="preserve"><value>Unphishable</value></data>
+  <data name="Achievement.unphishable.Description" xml:space="preserve"><value>Report every phishing mail without falling for a single one.</value></data>
   <data name="Achievement.first-root.Title" xml:space="preserve"><value>I Am Root</value></data>
   <data name="Achievement.first-root.Description" xml:space="preserve"><value>Run a command as root for the first time.</value></data>
   <data name="Achievement.scribe.Title" xml:space="preserve"><value>Scribe</value></data>

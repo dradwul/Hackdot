@@ -5,6 +5,25 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.9.0 – 2026-11-27
+
+**Chapter 4** – an attack from the first mail to the back door:
+
+- **The Hook** – someone clicked a phishing link. Follow the mail to the fake site and see what it caught.
+- **Spray and Pray** – one password tried on many accounts. Find the one it opened.
+- **Uninvited** – on the blue team: find how the attacker planned to get back in.
+
+**Phishing in your inbox**:
+
+- Now and then a fake mail lands among the real ones – pretending to be IT, HR, or even Vera. Check the sender
+  address, check where links really go, and tap **Report phishing** (+50–100 points). Fall for it, and you'll see
+  what gave it away.
+- Every mail now shows the sender's address, and real mails can have links too – so nothing gives a fake away
+  except the details.
+- Vera's welcome mail warns about phishing, and there's a new guide topic: *Spotting phishing mails*.
+- New achievements: *Phish Finder* and *Unphishable*. New technique cards: *Phishing*, *Password spraying* and
+  *Persistence*.
+
 ## 1.8.0 – 2026-11-19
 
 - **Mail**: a new app in DotOS. Your missions now arrive as mails from the people at DotTech – Vera, the Head of

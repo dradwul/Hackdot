@@ -129,6 +129,27 @@ public sealed class GameService
         return result;
     }
 
+    /// <summary>The player reports a phishing mail: points, and maybe an achievement or a new rank.</summary>
+    public void ReportPhishing(PhishingMail phish) => Decide(phish, report: true);
+
+    /// <summary>The player clicked the link or opened the attachment of a phishing mail (in the simulation).</summary>
+    public void FallForPhishing(PhishingMail phish) => Decide(phish, report: false);
+
+    private void Decide(PhishingMail phish, bool report)
+    {
+        var rankBefore = State.Rank;
+
+        if (!(report ? State.Report(phish) : State.FallFor(phish)))
+        {
+            return;
+        }
+
+        var earned = State.Achievements.CheckMissions(State, DateTime.Now);
+        Save();
+        Changed?.Invoke();
+        Reward(earned, rankBefore);
+    }
+
     /// <summary>Marks a mail as read (when the player opens it).</summary>
     public void MarkRead(MailMessage message)
     {

@@ -16,6 +16,12 @@
       "examples": []
     },
     {
+      "id": "phishing",
+      "title": "Spotting phishing mails",
+      "body": "Phishing mails pretend to come from someone you trust – IT, your boss, HR, a bank – to make you click a link, open an attachment or type your password. Some land in your DotOS inbox too. Check every mail:\n\n**The sender address.** Real DotTech mail always ends in `@dottech.example`. Look-alikes: `@dottech-helpdesk.example`, `@dottech.example.net`, `@d0ttech.example` (a zero!), or a free mail account using a colleague's name.\n\n**Pressure.** Deadlines, fear (\"new sign-in from Lagos\"), secrecy or a boss who needs a favour right now.\n\n**The real link.** The text of a link can say anything. In the Mail app, tap **Check link** to see where it really goes.\n\n**Attachments.** `salary_2026.pdf.exe` is a program pretending to be a PDF.\n\n**What it asks for.** Nobody legitimate asks for your password by mail, or for gift card codes.\n\nWhen something looks off, tap **Report phishing**. Reporting is never wrong – even when a mail turns out to be real.",
+      "examples": []
+    },
+    {
       "id": "paths",
       "title": "Files, folders and paths",
       "body": "Files live in folders, and folders live in other folders. The very top folder is called the root and is written as `/`.\n\nA path is the address of a file. An absolute path starts at the root, like `/var/log/syslog`. A relative path starts where you are right now, like `Documents/notes.txt`.\n\nA few shortcuts: `~` is your home folder, `..` is the folder above the one you are in, and `.` is the folder you are in.",

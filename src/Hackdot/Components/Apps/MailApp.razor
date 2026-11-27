@@ -1,9 +1,10 @@
+@using Hackdot.Core.Models.Missions
 @using Hackdot.Core.Services.Missions
 @implements IDisposable
 @inject GameService Game
 @inject ShellService Shell
 
-@* The inbox: jobs from DotTech when a mission unlocks, and replies when it is solved. *@
+@* The inbox: jobs from DotTech, replies when a mission is solved – and now and then a phishing attempt. *@
 <div class="mail-app">
     @if (Open is { } message)
     {
@@ -16,20 +17,104 @@
                 </button>
             </div>
             <div class="message-body">
-                <h2>@message.Mail.Subject.Get()</h2>
+                <h2>@message.Subject.Get()</h2>
                 <div class="sender">
-                    <span class="avatar" aria-hidden="true">@Initials(message.Mail.From)</span>
+                    <span class="avatar" aria-hidden="true">@Initials(message.From)</span>
                     <span class="sender-text">
-                        <strong>@message.Mail.From</strong>
-                        <span>@(message.Mail.Role?.Get() ?? "")@L["Mail.Company"]</span>
+                        <strong>@message.From</strong>
+                        <span class="address">&lt;@message.Address&gt;</span>
+                        @if (message.Role is { } role)
+                        {
+                            <span>@role.Get()@L["Mail.Company"]</span>
+                        }
                     </span>
                 </div>
-                <RichText Text="@message.Mail.Body.Get()" />
-                @if (message.IsAssignment && Game.State.IsUnlocked(message.Mission))
+
+                <RichText Text="@message.Body.Get()" />
+
+                @* Real mails have links too – checking where a link goes is a habit, not a hint. *@
+                @if (message.LinkText is { } linkText)
                 {
-                    <button type="button" class="button primary" @onclick="() => OpenMission(message)">
-                        <AppIcon App="AppId.Mission" Size="18" /> @L["Mail.OpenMission", message.Mission.Title.Get()]
-                    </button>
+                    <div class="link-box">
+                        <span class="link-text">@linkText</span>
+                        @if (_linkChecked || (message.Phishing is { } checkedPhish && Game.State.Verdict(checkedPhish) != PhishingVerdict.None))
+                        {
+                            <span class="link-real">@L["Mail.LinkReally", message.LinkTarget ?? linkText]</span>
+                        }
+                        else
+                        {
+                            <button type="button" class="link-check" @onclick="() => _linkChecked = true">@L["Mail.CheckLink"]</button>
+                        }
+                    </div>
+                }
+
+                @if (message.Phishing is { } phish)
+                {
+                    var verdict = Game.State.Verdict(phish);
+
+                    @if (phish.Attachment is { } attachment)
+                    {
+                        <div class="attachment">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8" /></svg>
+                            @attachment
+                        </div>
+                    }
+
+                    @* Looks exactly like a real mail: the bait is the big button, reporting the quiet link below. *@
+                    @if (verdict == PhishingVerdict.None)
+                    {
+                        <button type="button" class="button primary" @onclick="() => Game.FallForPhishing(phish)">@phish.Bait.Get()</button>
+                        <button type="button" class="report-link" @onclick="() => Game.ReportPhishing(phish)">
+                            <ShieldIcon /> @L["Mail.Report"]
+                        </button>
+                    }
+                    else
+                    {
+                        <section class="verdict @(verdict == PhishingVerdict.Reported ? "good" : "bad")" role="status">
+                            @if (verdict == PhishingVerdict.Reported)
+                            {
+                                <h3>@L["Mail.Reported.Title"]</h3>
+                                <p class="verdict-points">@L["Mail.Reported.Points", phish.Points]</p>
+                            }
+                            else
+                            {
+                                <h3>@L["Mail.Fooled.Title"]</h3>
+                                <p>@L["Mail.Fooled.Body"]</p>
+                            }
+                            <h4>@L["Mail.RedFlags"]</h4>
+                            <ul>
+                                @foreach (var flag in phish.RedFlags)
+                                {
+                                    <li><RichText Text="@flag.Get()" /></li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                }
+                else
+                {
+                    @if (message.IsAssignment && message.Mission is { } mission && Game.State.IsUnlocked(mission))
+                    {
+                        <button type="button" class="button primary" @onclick="() => OpenMission(mission)">
+                            <AppIcon App="AppId.Mission" Size="18" /> @L["Mail.OpenMission", mission.Title.Get()]
+                        </button>
+                    }
+
+                    @* Reporting is never wrong – a real mail just gets a "this one is genuine". *@
+                    @if (_genuineChecked)
+                    {
+                        <section class="verdict info" role="status">
+                            <h3>@L["Mail.Genuine.Title"]</h3>
+                            <p>@L["Mail.Genuine.Body", message.Address]</p>
+                        </section>
+                    }
+                    else
+                    {
+                        <button type="button" class="report-link" @onclick="() => _genuineChecked = true">
+                            <ShieldIcon /> @L["Mail.Report"]
+                        </button>
+                    }
                 }
             </div>
         </article>
@@ -44,14 +129,23 @@
             @foreach (var item in Game.State.Inbox)
             {
                 var unread = !Game.State.IsRead(item);
+                var verdict = item.Phishing is { } phish ? Game.State.Verdict(phish) : PhishingVerdict.None;
                 <li>
                     <button type="button" class="row @(unread ? "unread" : null)" @onclick="() => Read(item)">
-                        <span class="avatar" aria-hidden="true">@Initials(item.Mail.From)</span>
+                        <span class="avatar" aria-hidden="true">@Initials(item.From)</span>
                         <span class="row-text">
-                            <span class="row-from">@item.Mail.From</span>
-                            <span class="row-subject">@item.Mail.Subject.Get()</span>
+                            <span class="row-from">@item.From</span>
+                            <span class="row-subject">@item.Subject.Get()</span>
                         </span>
-                        @if (unread)
+                        @if (verdict == PhishingVerdict.Reported)
+                        {
+                            <span class="tag good">@L["Mail.Tag.Reported"]</span>
+                        }
+                        else if (verdict == PhishingVerdict.Fooled)
+                        {
+                            <span class="tag bad">@L["Mail.Tag.Phishing"]</span>
+                        }
+                        else if (unread)
                         {
                             <span class="dot" title="@L["Mail.New"]"></span>
                         }
@@ -64,6 +158,8 @@
 
 @code {
     private string? _openId;
+    private bool _linkChecked;
+    private bool _genuineChecked;
 
     private MailMessage? Open => _openId is null ? null : Game.State.Inbox.FirstOrDefault(message => message.Id == _openId);
 
@@ -72,16 +168,18 @@
     private void Read(MailMessage message)
     {
         _openId = message.Id;
+        _linkChecked = false;
+        _genuineChecked = false;
         Game.MarkRead(message);
     }
 
     private void Close() => _openId = null;
 
-    private void OpenMission(MailMessage message)
+    private void OpenMission(MissionDefinition mission)
     {
-        if (Game.ActiveMission != message.Mission)
+        if (Game.ActiveMission != mission)
         {
-            Game.StartMission(message.Mission);
+            Game.StartMission(mission);
         }
 
         Shell.Open(AppId.Mission);

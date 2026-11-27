@@ -28,6 +28,7 @@
     {
       "trigger": "solved",
       "from": "The DotTech board",
+      "address": "board@dottech.example",
       "role": "Management",
       "subject": "Thank you",
       "body": "Dear agent,\n\nYour report showed exactly how the roadmap left the building – one small mistake at a time. Every step has now been fixed, and the people involved have been spoken to.\n\nVera tells us you're ready for harder jobs. We agree.\n\nThe DotTech board"

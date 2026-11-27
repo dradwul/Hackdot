@@ -48,7 +48,8 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
 - [x] File explorer with "show hidden files", permissions and the matching terminal command
 - [x] Mission app with flag submission, three-step hints, score and saved progress
 - [x] Ranks (Intern → Chief Security Officer) and 15 achievements, with a notice when you earn one
-- [x] Mail app: every mission arrives as a mail from DotTech, with a reply when it is solved
+- [x] Mail app: every mission arrives as a mail from DotTech, with a reply when it is solved – and simulated
+      phishing mails to spot and report
 - [x] Technique cards: one per mission – the technique, where it shows up in the real world, how to defend, MITRE ATT&CK
 - [x] A guided tutorial for first-timers, then nine missions: plain-text passwords, hidden files, log searching, su with a found password,
       counting a brute-force attack, decoding base64, following an attacker's shell history,
@@ -57,6 +58,7 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
       and a set-user-ID program that runs as root
 - [x] Chapter 3, two more missions: a root cron script anyone can edit, and a chain through another
       user's scheduled job and sudo rules
+- [x] Chapter 4, three more missions: a phishing site, password spraying, and finding an attacker's back door
 - [x] Version number and a link to the changelog at the bottom of the desktop
 - [x] Guide app: concepts, command reference built from the terminal, and notes
 - [x] Login screen, log out, su/exit with hidden password prompts

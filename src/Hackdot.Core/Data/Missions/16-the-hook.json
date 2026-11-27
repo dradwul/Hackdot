@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "the-hook",
+  "order": 16,
+  "chapter": 4,
+  "difficulty": "medium",
+  "points": 1800,
+  "title": "The Hook",
+  "summary": "Someone at DotTech clicked a phishing link. Follow the mail back to the fake site – and see what it caught.",
+  "briefing": "Chapter 4 begins. Robin, the developer, received a mail about a full mailbox, clicked the link and typed in a password. Robin reported it right away – good – but the password is out there.\n\nThe raw mail is saved in `~/evidence/reported.eml`. A mail's raw source shows more than the app does: **headers** like `Return-Path` and `Reply-To`, and where links **really** go.\n\nThe hosting company has handed over a copy of the fake site's server, with a court order: it's in `/srv/seized`. You have **written permission** to investigate. Find out exactly what the fake site caught.",
+  "objective": "Find the real address behind the link in the phishing mail, then find what the fake site saved in the seized copy. The flag is what Robin typed in.",
+  "debrief": "Caught! The mail said `https://mail.dottech.example/…`, but the raw HTML showed the link really went to **portal.account-verify.example**. In the seized copy of that site, a hidden `.loot` folder held everything people had typed in – Robin's password included.\n\nYou also saw the classic signs in the headers: a `From` that pretends to be DotTech, a `Reply-To` and `Return-Path` that point somewhere else entirely, and a sender server that isn't DotTech's.\n\nThe lessons: phishing works because the mail **looks** right. Check the real sender and the real link, report anything strange – and if you did type a password, change it immediately, like Robin did. Robin's account got a new password and two-factor authentication within the hour.",
+  "flag": "FLAG{r34d_th3_r34l_l1nk}",
+  "hints": [
+    "A link's text and its real address can be different. The raw mail shows the real one – follow it to the matching folder in the seized server copy.",
+    "`grep -i href ~/evidence/reported.eml` (or `cat` the whole mail) shows where the link goes. Then `ls -la /srv/seized/<that host>` – look for hidden folders.",
+    "The flag is in `/srv/seized/portal.account-verify.example/.loot/captured.log`. Run `cat /srv/seized/portal.account-verify.example/.loot/captured.log`."
+  ],
+  "skills": [ "cat", "grep", "ls -la", "phishing" ],
+  "techniques": [ "phishing" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Chapter 4: one of us got hooked",
+      "linkText": "https://wiki.dottech.example/incidents/2026-117",
+      "body": "It finally happened: Robin clicked a phishing link and typed a password into a fake login page. To Robin's credit, it was reported within minutes.\n\nThe raw mail is saved for you, and we have a copy of the fake site's server. Find out exactly what it caught. Mission: **The Hook**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Robin Holm",
+      "role": "Developer",
+      "subject": "I should have checked the link",
+      "body": "So the link SAID mail.dottech.example and went somewhere else entirely. I was busy, it looked official, and it said my mail would be deleted. That's… exactly how it's supposed to work, isn't it.\n\nNew password, two-factor on, and I now long-press every link before I tap it.\n\nRobin"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-mail",
+    "directories": [
+      { "path": "/home/user/evidence" },
+      { "path": "/srv/seized", "owner": "root", "mode": "755" },
+      { "path": "/srv/seized/portal.account-verify.example/.loot", "owner": "root", "mode": "755" },
+      { "path": "/srv/seized/bank-login-secure.example", "owner": "root", "mode": "755" },
+      { "path": "/srv/seized/parcel-tracking-now.example", "owner": "root", "mode": "755" }
+    ],
+    "files": [
+      {
+        "path": "/home/user/evidence/reported.eml",
+        "lines": [
+          "Return-Path: <bounce@mailer.account-verify.example>",
+          "Received: from mailer.account-verify.example (203.0.113.45)",
+          "        by mx.dottech.example; Sat, 14 Mar 2026 08:41:07 +0000",
+          "From: \"DotTech IT Support\" <it-support@dottech-helpdesk.example>",
+          "Reply-To: helpdesk-team@freemail.example",
+          "To: robin.holm@dottech.example",
+          "Subject: ACTION REQUIRED: your mailbox is 98% full",
+          "Date: Sat, 14 Mar 2026 08:41:05 +0000",
+          "Content-Type: text/html; charset=utf-8",
+          "",
+          "<p>Dear user,</p>",
+          "<p>Your mailbox has almost reached its limit. In 24 hours, new mail will be deleted.</p>",
+          "<p><a href=\"http://portal.account-verify.example/login\">https://mail.dottech.example/keep-my-mail</a></p>",
+          "<p>Thank you,<br>IT Support Team</p>"
+        ]
+      },
+      {
+        "path": "/home/user/evidence/notes.txt",
+        "lines": [
+          "Robin's report, 08:52:",
+          "\"Got a mail about a full mailbox, clicked the link, logged in. The page then said",
+          " 'error, try again later'. That felt wrong, so I'm reporting it.\"",
+          "",
+          "Raw mail saved as reported.eml. Seized server copy in /srv/seized (court order 2026-117)."
+        ]
+      },
+      {
+        "path": "/srv/seized/README.txt",
+        "lines": [
+          "Copies of websites seized from the hosting company, one folder per web address.",
+          "Handle as evidence: read only."
+        ]
+      },
+      {
+        "path": "/srv/seized/portal.account-verify.example/login.html",
+        "lines": [
+          "<!-- A copy of DotTech's real login page, made to look identical. -->",
+          "<form action=\"save.php\" method=\"post\">",
+          "  <input name=\"user\"> <input name=\"pass\" type=\"password\">",
+          "  <button>Sign in to DotTech Mail</button>",
+          "</form>"
+        ]
+      },
+      {
+        "path": "/srv/seized/portal.account-verify.example/save.php",
+        "lines": [
+          "<?php",
+          "// Save whatever they type, then show an error so they don't get suspicious.",
+          "file_put_contents('.loot/captured.log', date('c') . \" \" . $_POST['user'] . \" \" . $_POST['pass'] . \"\\n\", FILE_APPEND);",
+          "echo 'Error: please try again later.';"
+        ]
+      },
+      {
+        "path": "/srv/seized/portal.account-verify.example/.loot/captured.log",
+        "lines": [
+          "2026-03-14T07:58:12 test test",
+          "2026-03-14T08:49:30 robin.holm@dottech.example FLAG{r34d_th3_r34l_l1nk}"
+        ]
+      },
+      {
+        "path": "/srv/seized/bank-login-secure.example/index.html",
+        "lines": [ "<h1>Your bank account is locked</h1>" ]
+      },
+      {
+        "path": "/srv/seized/parcel-tracking-now.example/index.html",
+        "lines": [ "<h1>Your parcel is waiting – pay 1.99 € to release it</h1>" ]
+      }
+    ]
+  }
+}
