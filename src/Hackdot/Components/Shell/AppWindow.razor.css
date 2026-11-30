@@ -76,12 +76,16 @@
     overscroll-behavior: contain;
 }
 
-/* Larger screens: a floating, centered window with a frame. */
+/* Larger screens: a floating, centred window with a frame. Its size can be dragged (wwwroot/js/windows.js sets
+   --win-w/--win-h per app) between a minimum and the size of the desktop; by default it is as tall as the desktop. */
 @media (min-width: 768px) {
     .window {
-        inset: 1.5rem auto 1.5rem 50%;
-        width: min(960px, calc(100% - 3rem));
-        transform: translateX(-50%);
+        inset: 50% auto auto 50%;
+        width: min(var(--win-w, 960px), calc(100% - 3rem));
+        height: min(var(--win-h, 100%), calc(100% - 3rem));
+        min-width: min(360px, calc(100% - 3rem));
+        min-height: min(320px, calc(100% - 3rem));
+        transform: translate(-50%, -50%);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         overflow: hidden;
@@ -89,10 +93,63 @@
         animation-name: window-in-desktop;
     }
 
+    /* No text selection or iframes catching the pointer while the edge is dragged. */
+    .window.resizing {
+        user-select: none;
+    }
+
+    .window-resize {
+        position: absolute;
+        z-index: 3;
+        display: block;
+        touch-action: none;
+    }
+
+    .window-resize.n,
+    .window-resize.s {
+        left: 10px;
+        right: 10px;
+        height: 6px;
+        cursor: ns-resize;
+    }
+
+    .window-resize.e,
+    .window-resize.w {
+        top: 10px;
+        bottom: 10px;
+        width: 6px;
+        cursor: ew-resize;
+    }
+
+    .window-resize.n { top: 0; }
+    .window-resize.s { bottom: 0; }
+    .window-resize.e { right: 0; }
+    .window-resize.w { left: 0; }
+
+    .window-resize.ne,
+    .window-resize.se,
+    .window-resize.sw,
+    .window-resize.nw {
+        width: 14px;
+        height: 14px;
+    }
+
+    .window-resize.ne { top: 0; right: 0; cursor: nesw-resize; }
+    .window-resize.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+    .window-resize.se { bottom: 0; right: 0; cursor: nwse-resize; }
+    .window-resize.nw { top: 0; left: 0; cursor: nwse-resize; }
+
+    /* Side by side, the divider between the windows sets the sizes instead. */
+    .window.pane .window-resize {
+        display: none;
+    }
+
     /* Two windows side by side; --split (0.3–0.7) is set by dragging the divider. */
     .window.pane {
         inset: 1rem auto 1rem 1rem;
         width: calc((100% - 2rem) * var(--split, 0.5) - 0.3rem);
+        height: auto;
+        min-height: 0;
         transform: none;
         animation-name: window-in;
     }
@@ -128,7 +185,7 @@
 }
 
 @keyframes window-in-desktop {
-    from { opacity: 0; transform: translate(-50%, 12px); }
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -138,4 +195,11 @@
 /* The ⓘ while its "how to use" card is open. */
 .control.info.on {
     color: var(--app-accent);
+}
+
+/* Phones: windows fill the screen, so there is nothing to resize. */
+@media (max-width: 767.98px) {
+    .window-resize {
+        display: none;
+    }
 }

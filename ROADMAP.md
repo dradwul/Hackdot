@@ -22,11 +22,6 @@ Right-click the desktop → "Change wallpaper…": pick an image from the device
 permissions needed). It is scaled down and kept in the browser (IndexedDB – `localStorage` is too small for
 images), with "Reset wallpaper" to go back. Built-in wallpapers can come later as rank rewards.
 
-### Resizable windows (desktop)
-
-Drag the window's edges and corner to resize, between a minimum (about 360×320) and the size of the desktop.
-The size is remembered per app; double-click the title bar to maximize. Phones keep full-screen windows.
-
 ### dotNote with several notes
 
 A list of notes instead of one sheet: a quick "Scratch" note that is always there, plus one note per mission

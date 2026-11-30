@@ -5,6 +5,12 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.16.0 – 2026-11-30
+
+- **Resizable windows**: on a computer or tablet, drag a window's edge or corner to make it bigger or smaller.
+  Every app remembers its own size. Double-click the title bar to make a window as big as the desktop – and
+  again to go back.
+
 ## 1.15.0 – 2026-11-27
 
 - **A quick tour**: new players get a two-step tour after signing in – what each app on the desktop is for, and

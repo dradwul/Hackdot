@@ -4,7 +4,7 @@
 
 @* In a split, both halves show on larger screens; on a phone only the focused one does (see the CSS). *@
 <section data-menu="window" data-menu-id="@App.Id" class="window @PaneClass @(Active ? "focused" : null) @(Pane != WindowPane.None && !Active ? "background" : null)"
-         hidden="@(!Active && Pane == WindowPane.None)" aria-label="@Title" style="--app-accent: @App.Accent"
+         hidden="@(!Active && Pane == WindowPane.None)" aria-label="@Title" style="--app-accent: @App.Accent; --win-w: var(--win-w-@App.Id); --win-h: var(--win-h-@App.Id)"
          @onpointerdown="FocusPane">
     <header class="titlebar">
         <span class="title">
@@ -55,6 +55,12 @@
     <div class="window-body">
         @ChildContent
     </div>
+
+    @* Drag to resize on larger screens (wwwroot/js/windows.js); hidden on phones and in a split. *@
+    @foreach (var edge in Edges)
+    {
+        <div class="window-resize @edge" data-edge="@edge" aria-hidden="true"></div>
+    }
 </section>
 
 @code {
@@ -65,6 +71,8 @@
     [Parameter] public WindowPane Pane { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private static readonly string[] Edges = ["n", "e", "s", "w", "ne", "se", "sw", "nw"];
 
     private string Title => L[App.TitleKey];
 
