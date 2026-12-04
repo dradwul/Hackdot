@@ -39,6 +39,20 @@ Today's 19 missions are roughly HackTheBox "Starting Point"/"Very Easy". More of
   trick, finding a web login in `robots.txt` and page source, multi-step chains (user → admin → root).
 - **Hard / bonus**: the same ideas with no hints and several machines – the "Network" feature below.
 
+### A sudo ladder
+
+`sudo` is already in three missions (A Little Too Generous, Inside Job, Night Shift), but the first one jumps
+straight to a wildcard trick. Steps before and after it:
+
+1. **Intro (easy)**: `sudo -l` to see what you may run, then `sudo cat` a file you are allowed to read – what
+   sudo is, that you type your own password, and that every use is logged.
+2. **`sudo -u` (easy)**: run something as another ordinary user, not root.
+3. **Shell escape (medium)**: sudo rights on `find`, `less` or `vim`, which can start a shell (`find … -exec`) –
+   the classic GTFOBins idea. Needs those programs simulated.
+4. **Blue team**: find in the log who ran what with sudo, and point out the dangerous rule in `/etc/sudoers`.
+
+Steps 1–2 work with today's terminal; step 3 needs new simulation.
+
 ### Pentest tools to simulate
 
 In order of usefulness: `nmap` (ports and services), `ssh`, `curl`/`wget`, `nc` (netcat), `john`/`hashcat`,
