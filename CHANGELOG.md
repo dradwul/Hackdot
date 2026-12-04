@@ -5,6 +5,12 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.17.0 – 2026-12-05
+
+- **Several notes in dotNote**: a tab for each note. **Scratch** is always there for quick notes, and **+**
+  makes a new one. "Save to dotNote" in the Terminal and in Mail now goes to a note for the mission you are on,
+  so each job keeps its own findings. Rename or delete any note but Scratch. Your old notes are in Scratch.
+
 ## 1.16.0 – 2026-11-30
 
 - **Resizable windows**: on a computer or tablet, drag a window's edge or corner to make it bigger or smaller.

@@ -55,9 +55,9 @@ Some files are hidden or locked. The terminal can do more.</value></data>
   <data name="Tip.Mail" xml:space="preserve"><value>Your DotTech inbox: new jobs, replies – and now and then a phishing attempt.
 
 Check the sender's address and where a link really goes. Something fishy? Tap **Report**.</value></data>
-  <data name="Tip.Notes" xml:space="preserve"><value>Your notebook, saved on this device. Write down passwords, paths and ideas as you go.
+  <data name="Tip.Notes" xml:space="preserve"><value>Your notebook, saved on this device. Write down passwords, paths and ideas as you go. **Scratch** is always there; **+** makes a new note.
 
-The terminal and Mail can add things here with **Save to dotNote**.</value></data>
+**Save to dotNote** in the terminal and Mail puts things in a note for the mission you are on.</value></data>
   <data name="Tip.Guide" xml:space="preserve"><value>Everything you need to know. **Learn** explains the ideas, **Commands** lists every terminal command with examples, and **Cards** shows the techniques you have collected.</value></data>
   <data name="Shell.NotTried" xml:space="preserve"><value>Not opened yet</value></data>
   <data name="Tour.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
@@ -297,8 +297,17 @@ The terminal and Mail can add things here with **Save to dotNote**.</value></dat
   <data name="Notes.Placeholder" xml:space="preserve"><value>Write down anything useful: passwords, file paths, IP addresses, ideas…</value></data>
   <data name="Notes.Title" xml:space="preserve"><value>dotNote</value></data>
   <data name="Notes.Label" xml:space="preserve"><value>Your notes</value></data>
+  <data name="Notes.Scratch" xml:space="preserve"><value>Scratch</value></data>
+  <data name="Notes.New" xml:space="preserve"><value>New note</value></data>
+  <data name="Notes.NewTitle" xml:space="preserve"><value>Note {0}</value></data>
+  <data name="Notes.Rename" xml:space="preserve"><value>Rename this note</value></data>
+  <data name="Notes.RenameLabel" xml:space="preserve"><value>Name of the note</value></data>
+  <data name="Notes.SaveName" xml:space="preserve"><value>Save</value></data>
+  <data name="Notes.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Notes.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Notes.DeleteConfirm" xml:space="preserve"><value>Delete “{0}”? This can’t be undone.</value></data>
   <data name="Notes.Lines" xml:space="preserve"><value>{0} lines</value></data>
-  <data name="Notes.Hint" xml:space="preserve"><value>Saved automatically, only on this device. In the Terminal and in Mail, “Save to dotNote” adds things here for you.</value></data>
+  <data name="Notes.Hint" xml:space="preserve"><value>Saved automatically, only on this device. “Save to dotNote” in the Terminal and in Mail adds things to a note for the mission you are on.</value></data>
   <data name="Notes.Save" xml:space="preserve"><value>Save to dotNote</value></data>
   <data name="Notes.Saved" xml:space="preserve"><value>Saved to dotNote</value></data>
   <data name="Notes.SaveCommand" xml:space="preserve"><value>Save the last command and its output to dotNote</value></data>

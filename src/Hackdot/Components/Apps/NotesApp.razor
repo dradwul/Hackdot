@@ -1,16 +1,67 @@
+@using Hackdot.Core.Services.Notes
 @implements IDisposable
 @inject NotesService Notes
 
-@* dotNote: one notebook for everything worth remembering – passwords, paths, ideas. *@
+@* dotNote: a scratch note, a note per mission and notes of your own – passwords, paths, ideas. *@
 <div class="notes-app">
-    <div class="notes-bar">
-        <span class="notes-title">@L["Notes.Title"]</span>
-        <span class="notes-count">@L["Notes.Lines", LineCount]</span>
+    <div class="notes-tabs" role="tablist" aria-label="@L["Notes.Label"]">
+        @foreach (var note in Notes.Notebook.Notes)
+        {
+            var selected = note.Id == Notes.CurrentId;
+            <button type="button" role="tab" class="tab @(selected ? "selected" : null) @(note.MissionId is not null ? "mission" : null)"
+                    aria-selected="@Aria(selected)" @onclick="() => Select(note.Id)">
+                @if (note.MissionId is not null)
+                {
+                    <AppIcon App="AppId.Mission" Size="13" />
+                }
+                <span>@Title(note)</span>
+            </button>
+        }
+        <button type="button" class="tab new" title="@L["Notes.New"]" aria-label="@L["Notes.New"]" @onclick="Create">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
     </div>
+
+    <div class="notes-bar">
+        @if (_renaming)
+        {
+            <form class="rename" @onsubmit="SaveTitle">
+                <label class="visually-hidden" for="note-title">@L["Notes.RenameLabel"]</label>
+                <input id="note-title" @ref="_titleInput" @bind="_title" @bind:event="oninput" maxlength="@Notebook.MaxTitleLength"
+                       spellcheck="false" autocomplete="off" enterkeyhint="done" />
+                <button type="submit" class="bar-button primary" disabled="@(Notebook.CleanTitle(_title) is null)">@L["Notes.SaveName"]</button>
+                <button type="button" class="bar-button" @onclick="() => _renaming = false">@L["Notes.Cancel"]</button>
+            </form>
+        }
+        else if (_confirmDelete)
+        {
+            <span class="confirm" role="alert">@L["Notes.DeleteConfirm", Title(Notes.Current)]</span>
+            <button type="button" class="bar-button danger" @onclick="Delete">@L["Notes.Delete"]</button>
+            <button type="button" class="bar-button" @onclick="() => _confirmDelete = false">@L["Notes.Cancel"]</button>
+        }
+        else
+        {
+            <span class="notes-title">@Title(Notes.Current)</span>
+            <span class="notes-count">@L["Notes.Lines", Notes.Current.LineCount]</span>
+            @if (!Notes.Current.IsScratch)
+            {
+                <button type="button" class="icon-button" title="@L["Notes.Rename"]" aria-label="@L["Notes.Rename"]" @onclick="StartRename">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
+                </button>
+                <button type="button" class="icon-button delete" title="@L["Notes.Delete"]" aria-label="@L["Notes.Delete"]" @onclick="() => _confirmDelete = true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                </button>
+            }
+        }
+    </div>
+
     <div class="notes-body">
         <label class="visually-hidden" for="dotnote">@L["Notes.Label"]</label>
-        @* @key renews the textarea when another app adds to the notes, so it shows the new text. *@
-        <textarea id="dotnote" @key="_version" value="@Notes.Text" @oninput="OnInput"
+        @* @key renews the textarea for another note, or when another app adds to this one, so it shows the new text. *@
+        <textarea id="dotnote" @key="(Notes.CurrentId, _version)" value="@Notes.Current.Text" @oninput="OnInput"
                   placeholder="@L["Notes.Placeholder"]" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
         <p class="hint">@L["Notes.Hint"]</p>
     </div>
@@ -18,12 +69,62 @@
 
 @code {
     private int _version;
-
-    private int LineCount => Notes.Text.Length == 0 ? 0 : Notes.Text.TrimEnd().Split('\n').Length;
+    private bool _renaming;
+    private bool _confirmDelete;
+    private bool _focusTitle;
+    private string _title = "";
+    private ElementReference _titleInput;
 
     protected override void OnInitialized() => Notes.Changed += OnNotesChanged;
 
-    private void OnInput(ChangeEventArgs e) => Notes.Save(e.Value?.ToString() ?? "");
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            await _titleInput.FocusAsync();
+        }
+    }
+
+    private string Title(NotebookNote note) => note.IsScratch ? L["Notes.Scratch"] : note.Title ?? "";
+
+    private void Select(string id)
+    {
+        _renaming = false;
+        _confirmDelete = false;
+        Notes.Select(id);
+    }
+
+    private void OnInput(ChangeEventArgs e) => Notes.Save(Notes.CurrentId, e.Value?.ToString() ?? "");
+
+    /// <summary>A new note opens straight in rename, so it gets a real name.</summary>
+    private void Create()
+    {
+        _confirmDelete = false;
+        Notes.Create(number => L["Notes.NewTitle", number]);
+        StartRename();
+    }
+
+    private void StartRename()
+    {
+        _title = Notes.Current.Title ?? "";
+        _renaming = true;
+        _focusTitle = true;
+    }
+
+    private void SaveTitle()
+    {
+        if (Notes.Rename(Notes.CurrentId, _title))
+        {
+            _renaming = false;
+        }
+    }
+
+    private void Delete()
+    {
+        _confirmDelete = false;
+        Notes.Delete(Notes.CurrentId);
+    }
 
     private void OnNotesChanged() => InvokeAsync(() =>
     {

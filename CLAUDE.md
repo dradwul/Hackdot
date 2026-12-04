@@ -107,8 +107,9 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 - **Hjälp för nya spelare** (`SettingsService`, `hackdot.settings.v1`): rundtur efter första inloggningen, ett
   "How to use"-kort första gången en app öppnas (och via ⓘ) och prickar på oprövade appar. En ny app behöver en
   `Tip.{AppId}`-text i `SharedResource.resx`. Inställningarna (Settings-appen) ligger i `PlayerSettings` i Core.
-- **dotNote** (egen app, `NotesService`): spelarens anteckningar sparas i `localStorage` (`hackdot.notes.v1`).
-  Terminalen och Mail kan lägga till text med "Save to dotNote".
+- **dotNote** (egen app, `NotesService` + `Notebook` i Core): flera anteckningar i `localStorage`
+  (`hackdot.notebook.v1`; den gamla `hackdot.notes.v1` blir Scratch). "Save to dotNote" i terminalen och Mail
+  hamnar i en anteckning för det aktiva uppdraget.
 - `MissionCatalog.Validate` + testerna i `MissionTests` kontrollerar att flaggan finns i en fil som spelaren kan läsa.
   Lägg till banans lösning i `EmbeddedMissions_CanBeSolvedInTheTerminal`.
 - Allt som spelet gör är fiktivt (DotTech, dokumentations-IP:n enligt RFC 5737). Framställ alltid hackning som

@@ -5,30 +5,174 @@
     --notes-accent: var(--app-notes);
 }
 
+/* ---------- One tab per note ---------- */
+
+.notes-tabs {
+    flex: none;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding: 0.4rem max(0.6rem, var(--safe-right)) 0 max(0.6rem, var(--safe-left));
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    scrollbar-width: none;
+}
+
+.notes-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.tab {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 12rem;
+    min-height: 40px;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.tab span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tab.mission {
+    color: color-mix(in srgb, var(--app-mission) 70%, var(--text-muted));
+}
+
+.tab.selected {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--notes-accent);
+}
+
+.tab.new {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+}
+
+.tab:hover,
+.tab:focus-visible {
+    color: var(--text);
+}
+
+/* ---------- The open note's name and actions ---------- */
+
 .notes-bar {
     flex: none;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    min-height: 40px;
-    padding: 0 max(0.75rem, var(--safe-left));
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 max(0.4rem, var(--safe-right)) 0 max(0.75rem, var(--safe-left));
     border-bottom: 1px solid var(--border);
-    background: var(--bg-elev);
 }
 
 .notes-title {
+    overflow: hidden;
     font-family: var(--font-mono);
     font-weight: 600;
-    line-height: 40px;
-    box-shadow: inset 0 -2px 0 var(--notes-accent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .notes-count {
+    flex: none;
+    margin-right: auto;
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--text-muted);
 }
 
+.icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button:active {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.icon-button.delete:hover,
+.icon-button.delete:active {
+    color: var(--danger);
+}
+
+.rename {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.rename input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 0.6rem;
+    border: 1px solid var(--notes-accent);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.confirm {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.82rem;
+    color: var(--danger);
+}
+
+.bar-button {
+    flex: none;
+    min-height: 36px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bar-button.primary {
+    border-color: var(--notes-accent);
+    color: var(--notes-accent);
+}
+
+.bar-button.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.bar-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 .notes-body {
     flex: 1;
     min-height: 0;
