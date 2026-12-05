@@ -14,6 +14,10 @@ public sealed record SudoRule(string User, string RunAs, bool NoPassword, string
 
     public bool AllowsAnyCommand => CommandPath == All;
 
+    /// <summary>The rule lets you run commands as <paramref name="user"/>: <c>(root)</c>, <c>(kim)</c>, <c>(ALL)</c> or a list like <c>(root, kim)</c>.</summary>
+    public bool CanRunAs(string user) =>
+        RunAs.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Any(name => name == All || name == user);
+
     /// <summary>The command without its folder, e.g. <c>cat</c> for <c>/usr/bin/cat</c>.</summary>
     public string CommandName => CommandPath[(CommandPath.LastIndexOf('/') + 1)..];
 

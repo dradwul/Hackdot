@@ -22,6 +22,7 @@ public class MissionCatalogTests
                 "leftovers", "locked-out", "clockwork", "set-user-id",
                 "tick-tock", "night-shift",
                 "the-hook", "spray-and-pray", "uninvited",
+                "ask-first", "on-behalf-of", "strings-attached", "not-what-it-seems",
             ],
             Catalog.Missions.Select(mission => mission.Id));
     }
@@ -131,6 +132,52 @@ public class MissionCatalogTests
         Assert.Equal("user is not in the sudoers file. This incident will be reported.", terminal.Run("sudo cat /root/signing_key.txt"));
     }
 
+    [Fact]
+    public void AskFirst_TheRuleCoversOneFileOnly()
+    {
+        var terminal = Play("ask-first");
+
+        Assert.Contains("(root) /usr/bin/cat /root/reports/access-review.txt", terminal.Run("sudo -l"));
+        Assert.StartsWith("Sorry, user user is not allowed", terminal.Run("sudo cat /root/reports/salaries.txt"));
+        Assert.Equal("cat: /root/reports/access-review.txt: Permission denied", terminal.Run("cat /root/reports/access-review.txt"));
+    }
+
+    [Fact]
+    public void OnBehalfOf_NeedsSudoU_NotRoot()
+    {
+        var terminal = Play("on-behalf-of");
+
+        Assert.Contains("(kim) NOPASSWD: /usr/bin/ls", terminal.Run("sudo -l"));
+        Assert.StartsWith("Sorry, user user is not allowed to execute '/usr/bin/cat /home/kim/handover.txt' as root",
+            terminal.Run("sudo cat /home/kim/handover.txt"));
+        Assert.Equal("drafts/  handover.txt", terminal.Run("sudo -u kim ls /home/kim"));
+        Assert.Equal("cat: /etc/shadow: No such file or directory", terminal.Run("sudo -u kim cat /etc/shadow"));
+    }
+
+    [Fact]
+    public void StringsAttached_TheFlagIsOnlyFoundThroughTheProgram()
+    {
+        var terminal = Play("strings-attached");
+
+        Assert.Equal("/usr/local/bin/kworker-update: ELF 64-bit LSB executable, x86-64, dynamically linked, stripped",
+            terminal.Run("file /usr/local/bin/kworker-update"));
+        Assert.Contains("cache: /var/tmp/.dg/beacon.dat", terminal.Run("strings /usr/local/bin/kworker-update"));
+        Assert.Contains("http://203.0.113.50:8443/beacon", terminal.Run("strings /usr/local/bin/kworker-update"));
+        Assert.DoesNotContain("FLAG", terminal.Run("grep -r FLAG / 2>/dev/null"));
+    }
+
+    [Fact]
+    public void NotWhatItSeems_FileFindsTheOneThatIsNotAPhoto()
+    {
+        var terminal = Play("not-what-it-seems");
+        terminal.Run("cd /srv/share/photos");
+
+        var lines = terminal.Run("file IMG_2041.jpg IMG_2042.jpg IMG_2043.jpg IMG_2044.jpg").Split('\n');
+
+        Assert.Equal(["IMG_2043.jpg: ASCII text"], lines.Where(line => !line.Contains("JPEG image data")));
+        Assert.Equal(4, lines.Length);
+    }
+
     private static string RunAll(CommandInterpreter terminal, params string[] inputs) =>
         inputs.Select(terminal.Run).ToList().Last();
 
@@ -154,6 +201,10 @@ public class MissionCatalogTests
     [InlineData("the-hook", "grep -i href ~/evidence/reported.eml\ncat /srv/seized/portal.account-verify.example/.loot/captured.log")]
     [InlineData("spray-and-pray", "cat /tmp/.spray/config.txt\nsu priya\nWinter2026!\ncat /home/priya/notes.txt")]
     [InlineData("uninvited", "base64 -d /usr/local/lib/.cache-update/key.b64")]
+    [InlineData("ask-first", "sudo -l\nsudo cat /root/reports/access-review.txt")]
+    [InlineData("on-behalf-of", "sudo -u kim ls /home/kim\nsudo -u kim cat /home/kim/handover.txt")]
+    [InlineData("strings-attached", "strings /usr/local/bin/kworker-update | grep cache\nbase64 -d /var/tmp/.dg/beacon.dat")]
+    [InlineData("not-what-it-seems", "cd /srv/share/photos\nfile IMG_2041.jpg IMG_2042.jpg IMG_2043.jpg IMG_2044.jpg\nbase64 -d IMG_2043.jpg")]
     public void EmbeddedMissions_CanBeSolvedInTheTerminal(string id, string solution)
     {
         // Each line is one submitted input (a command, or the answer to a prompt like "Password:").

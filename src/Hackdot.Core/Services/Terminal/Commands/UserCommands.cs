@@ -104,7 +104,7 @@ public sealed class SudoCommand : ICommand
 {
     public string Name => "sudo";
 
-    public string Usage => "sudo -l | sudo <command> [arguments]";
+    public string Usage => "sudo -l | sudo [-u user] <command> [arguments]";
 
     public IReadOnlyList<string> Examples { get; } = ["sudo -l", "sudo cat /var/log/syslog"];
 
@@ -125,25 +125,58 @@ public sealed class SudoCommand : ICommand
             return;
         }
 
-        if (arguments[0].StartsWith('-'))
+        // 'sudo -u kim cat file' runs the command as kim instead of root (if a rule says (kim) or (ALL)).
+        var targetName = VirtualUser.RootName;
+        var start = 0;
+
+        if (arguments[0] == "-u")
         {
-            context.Error("Error.InvalidOption", Name, arguments[0].TrimStart('-'));
+            if (arguments.Count < 2)
+            {
+                context.Error("Error.MissingArgument", Name, "-u");
+                return;
+            }
+
+            targetName = arguments[1];
+            start = 2;
+        }
+        else if (arguments[0].StartsWith("-u", StringComparison.Ordinal))
+        {
+            targetName = arguments[0][2..];
+            start = 1;
+        }
+
+        if (start >= arguments.Count)
+        {
+            context.Error("Error.MissingOperand", Name);
+            return;
+        }
+
+        if (arguments[start].StartsWith('-'))
+        {
+            context.Error("Error.InvalidOption", Name, arguments[start].TrimStart('-'));
+            return;
+        }
+
+        if (session.FileSystem.FindUser(targetName) is not { } target)
+        {
+            context.Error("Sudo.UnknownUser", targetName);
             return;
         }
 
         // 'sudo cat' and 'sudo /usr/bin/cat' are the same command.
-        var commandName = arguments[0][(arguments[0].LastIndexOf('/') + 1)..];
-        IReadOnlyList<string> commandArguments = [.. arguments.Skip(1)];
+        var commandName = arguments[start][(arguments[start].LastIndexOf('/') + 1)..];
+        IReadOnlyList<string> commandArguments = [.. arguments.Skip(start + 1)];
 
         if (context.Interpreter.FindCommand(commandName) is not { } command)
         {
-            context.Error("Sudo.CommandNotFound", arguments[0]);
+            context.Error("Sudo.CommandNotFound", arguments[start]);
             return;
         }
 
         if (session.User.IsRoot)
         {
-            Run(context, command, commandArguments, context.Output);
+            Run(context, command, commandArguments, context.Output, target);
             return;
         }
 
@@ -155,16 +188,16 @@ public sealed class SudoCommand : ICommand
             return;
         }
 
-        if (rules.FirstOrDefault(rule => rule.Allows(command.Name, commandArguments)) is not { } allowed)
+        if (rules.FirstOrDefault(rule => rule.CanRunAs(target.Name) && rule.Allows(command.Name, commandArguments)) is not { } allowed)
         {
-            var path = rules.FirstOrDefault(rule => rule.CommandName == command.Name)?.CommandPath ?? arguments[0];
-            context.Error("Sudo.NotAllowed", session.User.Name, string.Join(' ', commandArguments.Prepend(path)), session.FileSystem.Hostname);
+            var path = rules.FirstOrDefault(rule => rule.CommandName == command.Name)?.CommandPath ?? arguments[start];
+            context.Error("Sudo.NotAllowed", session.User.Name, string.Join(' ', commandArguments.Prepend(path)), session.FileSystem.Hostname, target.Name);
             return;
         }
 
         if (allowed.NoPassword || !session.User.RequiresPassword)
         {
-            Run(context, command, commandArguments, context.Output);
+            Run(context, command, commandArguments, context.Output, target);
             return;
         }
 
@@ -173,7 +206,7 @@ public sealed class SudoCommand : ICommand
         {
             if (session.User.Accepts(password))
             {
-                Run(context, command, commandArguments, output);
+                Run(context, command, commandArguments, output, target);
             }
             else
             {
@@ -204,14 +237,13 @@ public sealed class SudoCommand : ICommand
         }
     }
 
-    private static void Run(CommandContext context, ICommand command, IReadOnlyList<string> arguments, CommandOutput output)
+    private static void Run(CommandContext context, ICommand command, IReadOnlyList<string> arguments, CommandOutput output, VirtualUser runAs)
     {
-        context.RanAsRoot = true;
+        context.RanAsRoot = runAs.IsRoot;
         var session = context.Session;
-        var root = session.FileSystem.FindUser(VirtualUser.RootName)!;
 
         // 'sudo su' is the classic way to get a root shell: it really switches the terminal's user.
-        if (command is SuCommand)
+        if (command is SuCommand && runAs.IsRoot)
         {
             var target = arguments.FirstOrDefault(argument => !argument.StartsWith('-')) ?? VirtualUser.RootName;
 
@@ -226,15 +258,15 @@ public sealed class SudoCommand : ICommand
             return;
         }
 
-        // Everything else runs once, as root, in a throw-away session in the same folder.
-        var rootSession = new ShellSession(session.FileSystem, root.Name);
+        // Everything else runs once, as that user, in a throw-away session in the same folder.
+        var runAsSession = new ShellSession(session.FileSystem, runAs.Name);
 
         if (session.FileSystem.GetDirectory(session.CurrentDirectory) is { } directory)
         {
-            rootSession.ChangeDirectory(directory);
+            runAsSession.ChangeDirectory(directory);
         }
 
-        var inner = new CommandContext(command.Name, arguments, context.StandardInput, rootSession, context.Text, context.Interpreter)
+        var inner = new CommandContext(command.Name, arguments, context.StandardInput, runAsSession, context.Text, context.Interpreter)
         {
             OutputIsPiped = context.OutputIsPiped,
         };

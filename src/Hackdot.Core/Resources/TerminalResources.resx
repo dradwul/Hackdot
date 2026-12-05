@@ -205,6 +205,25 @@ Base64 is an encoding, NOT encryption: there is no key or password, so anyone ca
   <data name="Cmd.base64.Example1" xml:space="preserve"><value>Encode a word</value></data>
   <data name="Cmd.base64.Example2" xml:space="preserve"><value>Decode it again</value></data>
 
+  <!-- file -->
+  <data name="Cmd.file.Summary" xml:space="preserve"><value>Show what kind of file something really is</value></data>
+  <data name="Cmd.file.Details" xml:space="preserve"><value>Looks at the content of a file – not its name – and tells you what it is: text, a program, an image, a script… A file's name can lie: 'holiday.jpg' may really be text, and 'notes.txt' a program.
+
+  file &lt;file&gt; ...   check one or more files</value></data>
+  <data name="Cmd.file.Example1" xml:space="preserve"><value>What is this file?</value></data>
+  <data name="Cmd.file.Example2" xml:space="preserve"><value>Check several things at once</value></data>
+
+  <!-- strings -->
+  <data name="Cmd.strings.Summary" xml:space="preserve"><value>Find the readable text inside a file</value></data>
+  <data name="Cmd.strings.Details" xml:space="preserve"><value>Programs and other binary files are mostly unreadable – but they often contain plain text: messages, addresses, passwords. strings prints every run of at least 4 readable characters.
+
+  -n &lt;length&gt;  only show text at least this long
+
+Combine it with grep to search: strings program | grep http</value></data>
+  <data name="Cmd.strings.Example1" xml:space="preserve"><value>The readable text in a file</value></data>
+  <data name="Cmd.strings.Example2" xml:space="preserve"><value>Only longer pieces of text</value></data>
+  <data name="Strings.InvalidLength" xml:space="preserve"><value>strings: invalid minimum string length {0}</value></data>
+
   <!-- history -->
   <data name="Cmd.history.Summary" xml:space="preserve"><value>Show the commands you have typed</value></data>
   <data name="Cmd.history.Details" xml:space="preserve"><value>Lists the commands you have run, oldest first, with a number in front. Add a number to only see the latest ones.
@@ -300,15 +319,17 @@ On a real computer you may only do this with permission – just like everything
   <data name="Sudo.Password" xml:space="preserve"><value>[sudo] password for {0}:</value></data>
   <data name="Sudo.WrongPassword" xml:space="preserve"><value>sudo: incorrect password</value></data>
   <data name="Sudo.NotInSudoers" xml:space="preserve"><value>{0} is not in the sudoers file. This incident will be reported.</value></data>
-  <data name="Sudo.NotAllowed" xml:space="preserve"><value>Sorry, user {0} is not allowed to execute '{1}' as root on {2}. Type 'sudo -l' to see what you may run.</value></data>
+  <data name="Sudo.NotAllowed" xml:space="preserve"><value>Sorry, user {0} is not allowed to execute '{1}' as {3} on {2}. Type 'sudo -l' to see what you may run.</value></data>
   <data name="Sudo.CommandNotFound" xml:space="preserve"><value>sudo: {0}: command not found</value></data>
+  <data name="Sudo.UnknownUser" xml:space="preserve"><value>sudo: unknown user {0}</value></data>
   <data name="Sudo.ListHeader" xml:space="preserve"><value>User {0} may run the following commands on {1}:</value></data>
   <data name="Sudo.ListNone" xml:space="preserve"><value>Sorry, user {0} may not run sudo on {1}.</value></data>
   <data name="Cmd.sudo.Summary" xml:space="preserve"><value>Run one command as root – if the sudo rules allow it</value></data>
   <data name="Cmd.sudo.Details" xml:space="preserve"><value>"Superuser do": runs a single command as root. Unlike su, you don't need root's password – the file /etc/sudoers decides which users may run which commands.
 
-  sudo -l              list the commands you may run as root
-  sudo &lt;command&gt; ...  run the command as root
+  sudo -l                      list the commands you may run
+  sudo &lt;command&gt; ...          run the command as root
+  sudo -u &lt;user&gt; &lt;command&gt;   run it as another user – if a rule says (user) or (ALL)
 
 A rule like '/usr/bin/cat /var/log/*' looks harmless, but * matches any text – even '..' – so it can open far more than intended.</value></data>
   <data name="Cmd.sudo.Example1" xml:space="preserve"><value>What may I run as root?</value></data>

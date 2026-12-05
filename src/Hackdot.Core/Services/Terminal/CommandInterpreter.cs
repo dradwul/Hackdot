@@ -57,6 +57,8 @@ public sealed class CommandInterpreter
         new CutCommand(),
         new EchoCommand(),
         new Base64Command(),
+        new FileCommand(),
+        new StringsCommand(),
         new DateCommand(),
         new SleepCommand(),
         new WhoamiCommand(),

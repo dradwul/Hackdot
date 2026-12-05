@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "not-what-it-seems",
+  "order": 22,
+  "chapter": 5,
+  "difficulty": "medium",
+  "points": 2800,
+  "title": "Not What It Seems",
+  "summary": "Four holiday photos on the file share. One of them is no photo at all.",
+  "briefing": "The data-loss alarm went off last night: something tried to upload a \"photo\" from the shared folder `/srv/share/photos` to an outside address. The upload was blocked – but which file was it?\n\nThe folder holds four `.jpg` files. A file's name is only a label: anyone can call anything `holiday.jpg`. What a file **really** is depends on its content, and that is what the `file` command looks at.\n\nFind the photo that isn't a photo, and find out what was about to leave the company.",
+  "objective": "Find the disguised file among the photos and read what is really inside it.",
+  "debrief": "`file` saw through the name: three files were real JPEG images, but one was plain text – base64. Decoded, it was a slice of the customer list with a note from `gh0st`, the attacker from chapter 4.\n\nDisguising files is an old trick: stolen data or tools get innocent names so a quick look – or a checker that only reads the extension – lets them pass. Content-checking tools, like the one that raised the alarm, look inside instead.\n\nChapter 5 done: sudo rules read right, a program looked into without running it, and a file judged by what it is rather than what it's called.",
+  "flag": "FLAG{f1l3_s33s_thr0ugh_n4m3s}",
+  "hints": [
+    "A file's name and extension can lie. The `file` command reads the content and tells you what a file really is.",
+    "Go to `/srv/share/photos` and run `file` on the photos – you can give it several names at once (Tab helps typing them). The one that isn't JPEG image data is base64 text: decode it with `base64 -d`.",
+    "Run `base64 -d /srv/share/photos/IMG_2043.jpg`."
+  ],
+  "skills": [ "file", "base64", "encoding", "forensics" ],
+  "techniques": [ "disguised-files" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Blocked upload from the file share",
+      "body": "Hi {player},\n\nOur data-loss alarm blocked an upload last night: a \"photo\" from `/srv/share/photos`, on its way to an address outside DotTech. There are only four photos in that folder.\n\nFind out which one it was and what was really in it. Mission: **Not What It Seems**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Re: Blocked upload from the file share",
+      "body": "Customer data dressed up as a holiday photo – and signed by gh0st, no less. Good thing the alarm reads content and not file names.\n\nThe file is gone, the account that copied it is locked, and the customers' data never left. That's chapter 5 – thank you, {player}.\n\nVera"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-files",
+    "directories": [
+      { "path": "/srv/share", "owner": "root", "mode": "755" },
+      { "path": "/srv/share/photos", "owner": "root", "mode": "755" }
+    ],
+    "files": [
+      {
+        "path": "/srv/share/photos/IMG_2041.jpg",
+        "content": "ÿØÿà\u0000\u0010JFIF\u0000\u0001\u0001\u0001\u0000H\u0000H\u0000\u0000ÿÛ\u0000C\u0000\u0008\u0006\u0006\u0007\u0006\u0005\u0008\u0007\u0007\u0007\u0009\u0009\u0008\n\u000c\u0014\r\u000c\u000b\u000b\u000c\u0019\u0012\u0013\u000f\u0014\u001d\u001a\u001f\u001e\u001d\u001a\u001c\u001c $.' \",#\u001c\u001c(7),01444\u001f'9=82<.342ÿÀ\u0000\u0011\u0008\u00048\u0007\u0080\u0003\u0001\"\u0000\u0002\u0011\u0001\u0003\u0011\u0001ÿÙ"
+      },
+      {
+        "path": "/srv/share/photos/IMG_2042.jpg",
+        "content": "ÿØÿà\u0000\u0010JFIF\u0000\u0001\u0001\u0001\u0000H\u0000H\u0000\u0000ÿÛ\u0000C\u0000\u0003\u0002\u0002\u0003\u0002\u0002\u0003\u0003\u0003\u0003\u0004\u0003\u0003\u0004\u0005\u0008\u0005\u0005\u0004\u0004\u0005\n\u0007\u0007\u0006\u0008\u000c\n\u000c\u000c\u000b\n\u000b\u000b\r\u000e\u0012\u0010\r\u000e\u0011\u000e\u000b\u000b\u0010\u0016\u0010\u0011\u0013\u0014\u0015\u0015\u0015\u000c\u000f\u0017\u0018\u0016\u0014\u0018\u0012\u0014\u0015\u0014ÿÀ\u0000\u0011\u0008\u0003À\u0005\u0000\u0003\u0001ÿÙ"
+      },
+      {
+        "path": "/srv/share/photos/IMG_2043.jpg",
+        "lines": [
+          "Y3VzdG9tZXJfaWQsbmFtZSxlbWFpbAoxMDAxLEEuIEFuZGVyc3NvbixhLmFu",
+          "ZGVyc3NvbkBleGFtcGxlLmNvbQoxMDAyLEIuIEJlcmcsYi5iZXJnQGV4YW1w",
+          "bGUub3JnCjEwMDMsQy4gQ2hlbixjLmNoZW5AZXhhbXBsZS5uZXQKIyBzdGFn",
+          "ZWQgZm9yIHVwbG9hZCBieSBnaDBzdApGTEFHe2YxbDNfczMzc190aHIwdWdo",
+          "X240bTNzfQo="
+        ]
+      },
+      {
+        "path": "/srv/share/photos/IMG_2044.jpg",
+        "content": "ÿØÿá\u0000\u0018Exif\u0000\u0000II*\u0000\u0008\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ÿÛ\u0000C\u0000\u0005\u0003\u0004\u0004\u0004\u0003\u0005\u0004\u0004\u0004\u0005\u0005\u0005\u0006\u0007\u000c\u0008\u0007\u0007\u0007\u0007\u000f\u000b\u000b\t\u000c\u0011\u000f\u0012\u0012\u0011\u000f\u0011\u0011\u0013\u0016\u001c\u0017\u0013\u0014\u001a\u0015\u0011\u0011\u0018!\u0018\u001a\u001d\u001d\u001f\u001f\u001f\u0013\u0017\"$\"\u001e$\u001c\u001e\u001f\u001eÿÙ"
+      },
+      {
+        "path": "/srv/share/README.txt",
+        "lines": [
+          "Shared folder for everyone at DotTech.",
+          "photos/ – pictures from the summer party. Please keep it to photos!"
+        ]
+      }
+    ]
+  }
+}

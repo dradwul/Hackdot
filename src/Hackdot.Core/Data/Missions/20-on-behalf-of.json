@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "on-behalf-of",
+  "order": 20,
+  "chapter": 5,
+  "difficulty": "easy",
+  "points": 2400,
+  "title": "On Behalf Of",
+  "summary": "Kim is on holiday and her handover notes are locked in her folder. Your sudo rule doesn't say root this time.",
+  "briefing": "Kim, one of the interns, left for two weeks – and her handover notes are in her home folder, which only she can open. Vera needs them today, and Kim has said yes.\n\nSam didn't want to hand out root for this, so he wrote a sudo rule that lets you run a few commands **as Kim** instead.\n\nThe rule is in brackets at the start of each line in `sudo -l`: `(root)` means as root, `(kim)` means as Kim. To choose who to run as, sudo has an option – look it up with `help sudo`.",
+  "objective": "Use your sudo rule to read Kim's handover notes – as Kim.",
+  "debrief": "`sudo -u kim` ran the command as Kim instead of root. The `(kim)` in `sudo -l` said exactly that – plain `sudo` (which means root) was refused.\n\nThis is the **principle of least privilege**: give people only the rights they need. Kim's notes didn't need root, so Sam didn't give root. If this account were taken over, the attacker would get Kim's files – bad, but much less bad than the whole server.\n\nWhen you check a system, look at the brackets: a rule that runs as another *person* can still be a way in, if that person can do more than you.",
+  "flag": "FLAG{sud0_u_m34ns_4s_s0m30n3}",
+  "hints": [
+    "sudo can run a command as other users too, not only root. In `sudo -l`, the name in brackets – `(kim)` – says who the rule lets you be.",
+    "`sudo -u <user> <command>` runs a command as that user. Your rule allows `ls` and `cat` as Kim: first look in her folder with `sudo -u kim ls /home/kim`.",
+    "Run `sudo -u kim cat /home/kim/handover.txt`."
+  ],
+  "skills": [ "sudo", "switching-users", "permissions" ],
+  "techniques": [ "sudo-rules" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Kim's handover notes",
+      "body": "Hi {player},\n\nKim went on holiday and forgot to share her handover notes – they're in her home folder. She's fine with us reading them (I asked).\n\nSam set up a sudo rule so you can act as Kim without anyone getting root. Mission: **On Behalf Of**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Kim",
+      "role": "Intern",
+      "subject": "Re: Kim's handover notes",
+      "body": "Oops – sorry! I thought I'd shared them. Thanks for not making Sam give out root just for my to-do list 😅\n\nI'm going back to the beach now.\n\nKim"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-srv",
+    "users": [
+      { "name": "kim", "home": "/home/kim", "password": "b34ch-m0de-on!" }
+    ],
+    "directories": [
+      { "path": "/home/kim", "owner": "kim", "mode": "700" },
+      { "path": "/home/kim/drafts", "owner": "kim", "mode": "700" }
+    ],
+    "files": [
+      {
+        "path": "/etc/sudoers",
+        "owner": "root",
+        "mode": "440",
+        "lines": [
+          "# /etc/sudoers – exact paths only. – Sam",
+          "Defaults        env_reset",
+          "root    ALL=(ALL) ALL",
+          "# Kim is away: let the test account read her folder as her, nothing more.",
+          "user    ALL=(kim) NOPASSWD: /usr/bin/ls, /usr/bin/cat"
+        ]
+      },
+      {
+        "path": "/home/kim/handover.txt",
+        "owner": "kim",
+        "mode": "600",
+        "lines": [
+          "HANDOVER – Kim (back in two weeks!)",
+          "",
+          "- Password manager rollout: 14 of 20 people done, chase the rest",
+          "- Phishing poster for the kitchen: in drafts/",
+          "- Don't let Max near the coffee machine settings",
+          "",
+          "FLAG{sud0_u_m34ns_4s_s0m30n3}"
+        ]
+      },
+      {
+        "path": "/home/kim/drafts/poster.txt",
+        "owner": "kim",
+        "mode": "600",
+        "lines": [
+          "THINK BEFORE YOU CLICK",
+          "Check the sender. Check the link. When in doubt – report it."
+        ]
+      }
+    ]
+  }
+}

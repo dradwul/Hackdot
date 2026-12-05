@@ -173,6 +173,32 @@
       "realWorld": "After a break-in, defenders hunt for every way back in before they call a system clean. SSH keys, cron jobs and hidden scripts in odd folders are among the first places they look.",
       "defense": "Check crontabs, users, `authorized_keys` files and recently changed scripts after an incident – and when in doubt, rebuild the system from a known-good state and change every password.",
       "attack": "T1098.004"
+    },
+    {
+      "id": "sudo-rules",
+      "title": "Reading sudo rules",
+      "category": "Privilege escalation",
+      "summary": "`sudo -l` lists what you may run, and as whom: `(root)` or another user like `(kim)`. `sudo -u` picks the user. Every rule is a door – check where each one leads.",
+      "realWorld": "`sudo -l` is one of the first commands a penetration tester runs on a new machine. A rule that runs as root, or as a user who can do more than you, is often the shortest way up.",
+      "defense": "Give exact commands and paths, run as the least powerful user that works, require a password, and review the rules regularly – sudo logs every use, so read the logs too.",
+      "attack": "T1548.003"
+    },
+    {
+      "id": "binary-strings",
+      "title": "Looking inside programs",
+      "category": "Forensics",
+      "summary": "A program is mostly unreadable bytes, but `strings` pulls out the plain text inside: web addresses, file paths, messages. `file` tells you what a file really is first.",
+      "realWorld": "It is the first thing a malware analyst does with an unknown program – before running it anywhere. Addresses and paths found this way become clues to search for on every other computer.",
+      "defense": "Never run an unknown program to see what it does. Look at it with `file` and `strings`, compare it with known-good copies, and block the addresses you find."
+    },
+    {
+      "id": "disguised-files",
+      "title": "Disguised files",
+      "category": "Defense evasion",
+      "summary": "A file's name and extension are just a label – anyone can call text `holiday.jpg`. The content decides what it really is, and `file` reads the content.",
+      "realWorld": "Attackers hide stolen data and tools behind innocent names: photos, fonts, system-sounding programs. Checkers that only look at the extension miss them.",
+      "defense": "Judge files by their content, not their names. Data-loss tools that inspect content, and alerts for large uploads, catch what a name hides.",
+      "attack": "T1036.008"
     }
   ]
 }

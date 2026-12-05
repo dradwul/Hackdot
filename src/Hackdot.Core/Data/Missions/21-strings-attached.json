@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "strings-attached",
+  "order": 21,
+  "chapter": 5,
+  "difficulty": "medium",
+  "points": 2600,
+  "title": "Strings Attached",
+  "summary": "An unknown program is hiding among the system files. Don't run it – look inside it.",
+  "briefing": "While cleaning up after the intruder, Jonas found a program he has never seen: `/usr/local/bin/kworker-update`. The name sounds like part of Linux, but it isn't.\n\nRule number one with an unknown program: **never run it**. Look at it instead. `cat` only shows a mess of strange symbols, because a program is mostly bytes that aren't text.\n\nTwo tools help: `file` says what kind of file something really is, and `strings` pulls out the readable text hidden inside. Find out where the program keeps what it collects – and what it has collected so far.",
+  "objective": "Find out what kworker-update really is, where it saves its data, and read that data.",
+  "debrief": "`file` showed it is a real program (an ELF executable), and `strings` found the clues inside it: the address it calls home to (`203.0.113.50`, its **command-and-control** server), its name `dot-ghost`, and the hidden file where it keeps its data. That file was base64 – so `grep FLAG` alone would never have found it.\n\nThis is how malware analysis starts: `file`, then `strings`, long before anyone runs anything. The address and the file path are now **indicators of compromise** – Jonas can search every DotTech computer for them and block the address in the firewall.",
+  "flag": "FLAG{str1ngs_t3ll_t4l3s}",
+  "hints": [
+    "A program is mostly unreadable bytes, but it usually contains plain text too: addresses, file paths, messages. `file` tells you what something is; `strings` prints the readable text inside it.",
+    "Run `strings /usr/local/bin/kworker-update` and read the list. One line points to a hidden file where the program saves what it collects. Its content is base64 – `base64 -d` decodes it.",
+    "Run `base64 -d /var/tmp/.dg/beacon.dat`."
+  ],
+  "skills": [ "file", "strings", "base64", "forensics" ],
+  "techniques": [ "binary-strings" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "What is kworker-update?",
+      "body": "Hi {player}! Jonas here.\n\nI found a program called `kworker-update` in /usr/local/bin on dottech-web. Sounds like Linux, but it's not on any of our other servers. `cat` just shows garbage.\n\nI have NOT run it. Can you find out what it is and what it's been up to? Mission: **Strings Attached**.\n\nJonas"
+    },
+    {
+      "trigger": "solved",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "Re: What is kworker-update?",
+      "body": "203.0.113.50 is blocked in the firewall, and I searched every server for `/var/tmp/.dg` – only this one had it. The program is gone and the server is being rebuilt.\n\nI'm glad I didn't run it. I was *this* close.\n\nJonas"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-web",
+    "directories": [
+      { "path": "/usr/local/bin", "owner": "root", "mode": "755" },
+      { "path": "/var/tmp/.dg", "owner": "root", "mode": "755" }
+    ],
+    "files": [
+      {
+        "path": "/home/user/Documents/from_jonas.txt",
+        "lines": [
+          "Found this on dottech-web: /usr/local/bin/kworker-update",
+          "Not part of Linux as far as I know. DON'T run it.",
+          "– Jonas"
+        ]
+      },
+      {
+        "path": "/usr/local/bin/kworker-update",
+        "owner": "root",
+        "mode": "755",
+        "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000\u0000\u0000\u0000\u0002\u0000>\u0000\u0001\u0000à\u0010@\u0000\u0000\u0000/lib64/ld-linux-x86-64.so.2\u0000Ó\u0012¸libc.so.6\u0000connect\u0000socket\u0000\u0090\u0090ÿè\u0001Usage: %s [--quiet]\u0000\u0001\u0002Çhttp://203.0.113.50:8443/beacon\u0000Ã\u0089\u0005X-Agent: dot-ghost/1.3\u0000\u0004©\u0011cache: /var/tmp/.dg/beacon.dat\u0000\u0090þ\u0002sleep 300\u0000\u0007\u0000ðGCC: (Debian 12.2.0-14) 12.2.0\u0000\u0000\u0001"
+      },
+      {
+        "path": "/usr/local/bin/backup-www",
+        "owner": "root",
+        "mode": "755",
+        "lines": [
+          "#!/bin/bash",
+          "# Nightly copy of the website – Sam",
+          "tar czf /var/backups/www.tar.gz /var/www/html"
+        ]
+      },
+      {
+        "path": "/var/tmp/.dg/beacon.dat",
+        "owner": "root",
+        "mode": "644",
+        "lines": [
+          "ZG90LWdob3N0IGJlYWNvbiBjYWNoZQpob3N0PWRvdHRlY2gtd2ViCmMyPTIw",
+          "My4wLjExMy41MDo4NDQzCmxhc3RfY2hlY2tfaW49MjAyNi0xMi0wNFQwMjox",
+          "MzowN1oKRkxBR3tzdHIxbmdzX3QzbGxfdDRsM3N9Cg=="
+        ]
+      }
+    ]
+  }
+}

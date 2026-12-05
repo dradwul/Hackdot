@@ -136,9 +136,9 @@ public sealed partial class MissionCatalog
 
     /// <summary>
     /// The users a player can become, step by step like a real attack: the starting user, accounts without a
-    /// password, accounts whose password appears in a file a reachable user can read, root when a reachable user
-    /// has sudo rules, the owner of a set-user-ID program a reachable user may run, and the user of a cron job whose
-    /// script a reachable user can change. Those are assumed to be exploitable – the mission's solution test proves it.
+    /// password, accounts whose password appears in a file a reachable user can read, the users a reachable user
+    /// may run commands as with sudo (root, or e.g. <c>(kim)</c>), the owner of a set-user-ID program a reachable
+    /// user may run, and the user of a cron job whose script a reachable user can change. Those are assumed to be exploitable – the mission's solution test proves it.
     /// </summary>
     private static List<ShellSession> ReachableUsers(VirtualFileSystem fileSystem, List<VirtualFile> allFiles)
     {
@@ -152,7 +152,7 @@ public sealed partial class MissionCatalog
                 .Where(file => reachable.Any(session => CanReadFile(session, file)))
                 .Select(file => file.Content)
                 .ToList();
-            var canSudo = reachable.Any(session => Sudoers.RulesFor(fileSystem, session.User.Name).Count > 0);
+            var sudoRules = reachable.SelectMany(session => Sudoers.RulesFor(fileSystem, session.User.Name)).ToList();
             var setUidOwners = SetUidPrograms.All(fileSystem, CommandInterpreter.DefaultCommands().Select(command => command.Name))
                 .Where(program => reachable.Any(session => session.CanExecute(program)))
                 .Select(program => program.Owner)
@@ -168,7 +168,7 @@ public sealed partial class MissionCatalog
                 var passwordKnown = user.CanLogIn
                     && (!user.RequiresPassword || readableText.Any(text => ContainsSecret(text, user.Password!)));
 
-                if (passwordKnown || (user.IsRoot && canSudo) || setUidOwners.Contains(user.Name) || cronUsers.Contains(user.Name))
+                if (passwordKnown || sudoRules.Any(rule => rule.CanRunAs(user.Name)) || setUidOwners.Contains(user.Name) || cronUsers.Contains(user.Name))
                 {
                     reachable.Add(new ShellSession(fileSystem, user.Name));
                     foundMore = true;

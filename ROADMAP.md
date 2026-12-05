@@ -20,32 +20,25 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 
 ### More missions, at every level
 
-Today's 19 missions are roughly HackTheBox "Starting Point"/"Very Easy". More of the same level, then a step up:
+Today's 23 missions are roughly HackTheBox "Starting Point"/"Very Easy". More of the same level, then a step up:
 
-- **Easy**: `strings` and `file` on an unknown binary, `base64`/hex decoding, hidden metadata (steganography light),
-  checking `ps`/processes, `.bash_history` leaks, world-readable backups.
+- **Easy**: hex decoding, hidden metadata (steganography light), checking `ps`/processes, world-readable backups.
 - **Medium**: cracking a weak hash with a wordlist (`john`), PATH hijacking of a SUID program, a cron wildcard
   trick, finding a web login in `robots.txt` and page source, multi-step chains (user → admin → root).
 - **Hard / bonus**: the same ideas with no hints and several machines – the "Network" feature below.
 
 ### A sudo ladder
 
-`sudo` is already in three missions (A Little Too Generous, Inside Job, Night Shift), but the first one jumps
-straight to a wildcard trick. Steps before and after it:
+The basics are in chapter 5 (Ask First: `sudo -l`; On Behalf Of: `sudo -u`). Still to come:
 
-1. **Intro (easy)**: `sudo -l` to see what you may run, then `sudo cat` a file you are allowed to read – what
-   sudo is, that you type your own password, and that every use is logged.
-2. **`sudo -u` (easy)**: run something as another ordinary user, not root.
-3. **Shell escape (medium)**: sudo rights on `find`, `less` or `vim`, which can start a shell (`find … -exec`) –
-   the classic GTFOBins idea. Needs those programs simulated.
-4. **Blue team**: find in the log who ran what with sudo, and point out the dangerous rule in `/etc/sudoers`.
-
-Steps 1–2 work with today's terminal; step 3 needs new simulation.
+- **Shell escape (medium)**: sudo rights on `find`, `less` or `vim`, which can start a shell (`find … -exec`) –
+  the classic GTFOBins idea. Needs those programs simulated.
+- **Blue team**: find in the log who ran what with sudo, and point out the dangerous rule in `/etc/sudoers`.
 
 ### Pentest tools to simulate
 
 In order of usefulness: `nmap` (ports and services), `ssh`, `curl`/`wget`, `nc` (netcat), `john`/`hashcat`,
-`hydra` (password guessing against a fake login), `gobuster` (hidden web folders), `strings`, `file`, `ps`.
+`hydra` (password guessing against a fake login), `gobuster` (hidden web folders), `ps`. (`file` and `strings` are in.)
 All against fictional DotTech machines (RFC 5737 addresses), always with permission in the story.
 
 ### Google Play

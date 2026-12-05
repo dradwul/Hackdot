@@ -141,4 +141,47 @@ public class SudoTests
         terminal.Execute("exit");
         Assert.Equal("user", terminal.Run("whoami"));
     }
+
+    private static CommandInterpreter CreateWithKim() => TestTerminal.Create(fs =>
+    {
+        fs.WriteFile(Sudoers.FilePath, "user ALL=(kim) NOPASSWD: /usr/bin/cat, /usr/bin/whoami", owner: "root", mode: 0b100_100_000);
+        fs.AddUser(new VirtualUser("kim", "/home/kim", "kim-pass"));
+        fs.WriteFile("/home/kim/handover.txt", "FLAG{kim}", owner: "kim", mode: 0b110_000_000); // 600
+        fs.WriteFile("/root/flag.txt", "FLAG{root}", owner: "root", mode: 0b110_000_000);
+    });
+
+    [Fact]
+    public void SudoU_RunsTheCommandAsAnotherUser()
+    {
+        var terminal = CreateWithKim();
+
+        Assert.Equal("kim", terminal.Run("sudo -u kim whoami"));
+        Assert.Equal("FLAG{kim}", terminal.Run("sudo -u kim cat /home/kim/handover.txt"));
+        Assert.Equal("FLAG{kim}", terminal.Run("sudo -ukim cat /home/kim/handover.txt"));
+        Assert.Equal("user", terminal.Run("whoami"));
+    }
+
+    [Fact]
+    public void SudoU_OnlyForTheUsersInTheRule()
+    {
+        var terminal = CreateWithKim();
+
+        // The rule says (kim): not root – and kim herself can't read root's files.
+        Assert.StartsWith("Sorry, user user is not allowed to execute '/usr/bin/cat /home/kim/handover.txt' as root on dotos.", terminal.Run("sudo cat /home/kim/handover.txt"));
+        Assert.Equal("cat: /root/flag.txt: Permission denied", terminal.Run("sudo -u kim cat /root/flag.txt"));
+        Assert.Equal("sudo: unknown user nobody", terminal.Run("sudo -u nobody whoami"));
+        Assert.Equal("sudo: missing argument to '-u'", terminal.Run("sudo -u"));
+    }
+
+    [Fact]
+    public void SudoL_ShowsWhoTheRuleRunsAs() =>
+        Assert.Contains("(kim) NOPASSWD: /usr/bin/cat", CreateWithKim().Run("sudo -l"));
+
+    [Theory]
+    [InlineData("root", "root", true)]
+    [InlineData("root", "kim", false)]
+    [InlineData("ALL", "kim", true)]
+    [InlineData("root, kim", "kim", true)]
+    public void Rule_CanRunAs(string runAs, string user, bool allowed) =>
+        Assert.Equal(allowed, new SudoRule("user", runAs, false, "/usr/bin/cat", null).CanRunAs(user));
 }

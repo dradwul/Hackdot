@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "ask-first",
+  "order": 19,
+  "chapter": 5,
+  "difficulty": "easy",
+  "points": 2300,
+  "title": "Ask First",
+  "summary": "After the break-in, Sam rewrote every sudo rule. You get exactly one. Find out what it is – and use it.",
+  "briefing": "After last chapter's intruder, Sam the admin threw away all the old sudo rules and wrote new ones – **exact** ones this time, no stars.\n\n`sudo` (\"superuser do\") runs **one** command as root – but only commands that the file `/etc/sudoers` allows for you. `sudo -l` lists them. Asking first is always step one: on a real system, every sudo command is written to a log.\n\nVera needs the latest access review. It sits in root's folder, and your account has a sudo rule for exactly that file.",
+  "objective": "Find out what your sudo rule allows, and use it to read the access review.",
+  "debrief": "That's how sudo is meant to work: one exact command, for one exact file. `sudo -l` showed the rule, and `sudo` ran just that command as root.\n\nThree things to remember:\n\n**1.** sudo asks for **your own** password – not root's. It checks that it really is you at the keyboard. (This test account has no password, so it didn't ask.)\n**2.** Everything you run with sudo is logged, with your name, the time and the full command.\n**3.** Anything not in the rule is refused – try `sudo cat /root/reports/salaries.txt`.\n\nAttackers always run `sudo -l` as soon as they get a shell, so every rule is worth checking: that is the next mission.",
+  "flag": "FLAG{4sk_b3f0r3_y0u_sud0}",
+  "hints": [
+    "`sudo` runs one command as root – but only the commands your rules allow. You don't have to guess: `sudo -l` lists your rules.",
+    "Run `sudo -l`. It shows one rule: a command and a file. Then type `sudo` followed by exactly that command and file.",
+    "Run `sudo cat /root/reports/access-review.txt`."
+  ],
+  "skills": [ "sudo", "privilege-escalation" ],
+  "techniques": [ "sudo-rules" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Sam Nilsson",
+      "role": "System administrator",
+      "subject": "New sudo rules – exact this time",
+      "body": "Hi {player},\n\nAfter the break-in I deleted every old sudo rule and wrote new ones. No stars, only exact paths. Lesson learned.\n\nVera needs the access review from root's folder, so your account has a rule for exactly that file. Ask sudo what you may do – and then do it. Mission: **Ask First**.\n\nSam"
+    },
+    {
+      "trigger": "solved",
+      "from": "Sam Nilsson",
+      "role": "System administrator",
+      "subject": "Re: New sudo rules – exact this time",
+      "body": "I saw your command in the log the second you ran it – that's the point of sudo. One rule, one file, everything written down.\n\nNext up: one of my rules lets you act as a *person*, not root. Vera will explain.\n\nSam"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-srv",
+    "directories": [
+      { "path": "/root/reports", "owner": "root", "mode": "700" }
+    ],
+    "files": [
+      {
+        "path": "/etc/sudoers",
+        "owner": "root",
+        "mode": "440",
+        "lines": [
+          "# /etc/sudoers – rewritten after the incident. Exact paths only! – Sam",
+          "Defaults        env_reset",
+          "Defaults        logfile=/var/log/sudo.log",
+          "root    ALL=(ALL) ALL",
+          "user    ALL=(root) /usr/bin/cat /root/reports/access-review.txt"
+        ]
+      },
+      {
+        "path": "/home/user/Documents/from_sam.txt",
+        "lines": [
+          "Hi! Your account has one sudo rule now.",
+          "Not sure which? Ask sudo itself:  sudo -l",
+          "",
+          "– Sam"
+        ]
+      },
+      {
+        "path": "/root/reports/access-review.txt",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "ACCESS REVIEW – Q4",
+          "",
+          "Accounts removed after the incident:  priya (password reset), backup (rule rewritten)",
+          "sudo rules reviewed:                  all – no wildcards left",
+          "Next review:                          Q1",
+          "",
+          "FLAG{4sk_b3f0r3_y0u_sud0}"
+        ]
+      },
+      {
+        "path": "/root/reports/salaries.txt",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "Not for you. Nice try, though – your rule only covers the access review."
+        ]
+      },
+      {
+        "path": "/var/log/sudo.log",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "Dec  1 08:12:44 : sam : TTY=pts/1 ; PWD=/home/sam ; USER=root ; COMMAND=/usr/sbin/visudo",
+          "Dec  1 08:15:02 : sam : TTY=pts/1 ; PWD=/home/sam ; USER=root ; COMMAND=/usr/bin/cat /etc/sudoers"
+        ]
+      }
+    ]
+  }
+}

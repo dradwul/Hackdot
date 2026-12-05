@@ -5,6 +5,15 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.19.0 – 2026-12-05
+
+- **Chapter 5 – four new missions**: *Ask First* (what does sudo let you do?), *On Behalf Of* (run a command as
+  someone else), *Strings Attached* (look inside an unknown program without running it) and *Not What It Seems*
+  (a holiday photo that is no photo).
+- **New terminal commands**: `file` tells you what a file really is, `strings` finds the readable text inside a
+  program, and `sudo -u <user>` runs a command as another user.
+- Three new technique cards to collect.
+
 ## 1.18.0 – 2026-12-05
 
 - **Your own wallpaper**: right-click the desktop (or open Settings) and choose "Change wallpaper…" to use a
