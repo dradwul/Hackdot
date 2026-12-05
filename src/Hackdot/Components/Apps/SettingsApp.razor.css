@@ -177,3 +177,7 @@ input[role="switch"]:focus-visible {
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
+
+.setting-description.error {
+    color: var(--danger);
+}

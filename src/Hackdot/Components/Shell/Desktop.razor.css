@@ -31,6 +31,25 @@
     transform: translateY(8vh);
 }
 
+/* The player's own image (wwwroot/js/wallpaper.js), slightly darkened so the icons and their names stay readable. */
+.has-wallpaper .wallpaper {
+    background:
+        linear-gradient(rgb(5 9 14 / 0.35), rgb(5 9 14 / 0.35)),
+        var(--wallpaper-image) center / cover no-repeat,
+        var(--bg);
+}
+
+.has-wallpaper .wallpaper ::deep .wallpaper-logo {
+    display: none;
+}
+
+/* The faint version line needs a little help on top of a picture. */
+.has-wallpaper .version {
+    opacity: 0.75;
+    color: var(--text);
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+}
+
 /* ---------- Desktop icons ---------- */
 
 /* A grid over the whole desktop: each icon sits in its own cell (wwwroot/js/icons.js drags them). Phones get

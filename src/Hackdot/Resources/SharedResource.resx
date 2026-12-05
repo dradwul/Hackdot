@@ -133,6 +133,10 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Menu.ClearScreen" xml:space="preserve"><value>Clear the screen</value></data>
   <data name="Menu.AllCommands" xml:space="preserve"><value>Show all commands</value></data>
   <data name="Menu.ResetIcons" xml:space="preserve"><value>Put icons back in order</value></data>
+  <data name="Wallpaper.Change" xml:space="preserve"><value>Change wallpaper…</value></data>
+  <data name="Wallpaper.Reset" xml:space="preserve"><value>Back to the default wallpaper</value></data>
+  <data name="Wallpaper.Failed" xml:space="preserve"><value>That file could not be used. Pick a photo or another image (JPEG, PNG, WebP…).</value></data>
+  <data name="Wallpaper.Private" xml:space="preserve"><value>The image is only kept in this browser – it never leaves your device.</value></data>
   <data name="Shell.Help" xml:space="preserve"><value>Help</value></data>
   <data name="Shell.HelpTitle" xml:space="preserve"><value>Help – open the Guide</value></data>
   <data name="Window.Split" xml:space="preserve"><value>Side by side</value></data>

@@ -4,6 +4,7 @@
 @inject SettingsService Settings
 @inject GameService Game
 @inject DesktopIconService Icons
+@inject WallpaperService Wallpaper
 @inject IJSRuntime JS
 
 @* Opened from the gear in the start menu. *@
@@ -28,6 +29,14 @@
         {
             <p class="done" role="status">@L["Settings.Done"]</p>
         }
+        <div class="buttons">
+            <button type="button" class="setting-button" @onclick="Wallpaper.Pick">@L["Wallpaper.Change"]</button>
+            @if (Wallpaper.HasWallpaper)
+            {
+                <button type="button" class="setting-button" @onclick="Wallpaper.Reset">@L["Wallpaper.Reset"]</button>
+            }
+        </div>
+        <p class="setting-description @(Wallpaper.Failed ? "error" : null)" role="status">@(Wallpaper.Failed ? L["Wallpaper.Failed"] : L["Wallpaper.Private"])</p>
     </section>
 
     <section>
@@ -99,6 +108,7 @@
     {
         _name = Game.PlayerName ?? "";
         Settings.Changed += OnChanged;
+        Wallpaper.Changed += OnChanged;
     }
 
     private void Toggle(Action<PlayerSettings, bool> set, ChangeEventArgs e) =>
@@ -121,5 +131,9 @@
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Settings.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Settings.Changed -= OnChanged;
+        Wallpaper.Changed -= OnChanged;
+    }
 }

@@ -5,6 +5,12 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.18.0 – 2026-12-05
+
+- **Your own wallpaper**: right-click the desktop (or open Settings) and choose "Change wallpaper…" to use a
+  photo or any image from your device. It is only kept in this browser and never leaves your device. "Back to the
+  default wallpaper" undoes it.
+
 ## 1.17.0 – 2026-12-05
 
 - **Several notes in dotNote**: a tab for each note. **Scratch** is always there for quick notes, and **+**

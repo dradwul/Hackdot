@@ -5,6 +5,7 @@
 @inject ContextMenuService Menu
 @inject DesktopIconService Icons
 @inject SettingsService Settings
+@inject WallpaperService Wallpaper
 
 <div class="os @(Settings.TourStep == 1 ? "touring" : null)">
     <main class="workspace" data-menu="desktop">
@@ -124,6 +125,7 @@
         Install.Changed += OnShellChanged;
         Icons.Changed += OnShellChanged;
         Settings.Changed += OnShellChanged;
+        Wallpaper.Changed += OnShellChanged;
         Menu.Register("desktop", DesktopMenu);
         Menu.Register("app", AppMenu);
         Menu.Register("window", WindowMenu);
@@ -139,6 +141,7 @@
             await Install.InitializeAsync();
             await Menu.InitializeAsync();
             await Icons.InitializeAsync();
+            await Wallpaper.InitializeAsync();
         }
     }
 
@@ -177,6 +180,8 @@
         .. request.IsWide ? [new MenuItem(L["Menu.MissionAndTerminal"], () => Shell.SplitPair(AppId.Mission, AppId.Terminal))] : Array.Empty<MenuItem>(),
         new(L["Shell.ShowDesktop"], Shell.ShowDesktop, Disabled: Shell.ActiveApp is null),
         new(L["Menu.ResetIcons"], () => Icons.Reset(request.IsWide)),
+        new(L["Wallpaper.Change"], Wallpaper.Pick),
+        new(L["Wallpaper.Reset"], Wallpaper.Reset, Disabled: !Wallpaper.HasWallpaper),
         MenuItem.Separator,
         new(L["Menu.WhatsNew", AppVersion.Number], () => _ = Menu.OpenUrlAsync(AppVersion.ChangelogUrl)),
     ];
@@ -226,6 +231,7 @@
         Install.Changed -= OnShellChanged;
         Icons.Changed -= OnShellChanged;
         Settings.Changed -= OnShellChanged;
+        Wallpaper.Changed -= OnShellChanged;
         Menu.Unregister("desktop", DesktopMenu);
         Menu.Unregister("app", AppMenu);
         Menu.Unregister("window", WindowMenu);

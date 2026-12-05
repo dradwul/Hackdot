@@ -16,12 +16,6 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 - A language picker in the start menu: the browser's language by default, the choice remembered.
 - Never translated: commands and flags, file and folder names, `FLAG{…}`, passwords and Linux-style output.
 
-### Your own wallpaper
-
-Right-click the desktop → "Change wallpaper…": pick an image from the device (a plain file picker, no
-permissions needed). It is scaled down and kept in the browser (IndexedDB – `localStorage` is too small for
-images), with "Reset wallpaper" to go back. Built-in wallpapers can come later as rank rewards.
-
 ## Ideas – not decided yet
 
 ### More missions, at every level
