@@ -6,6 +6,7 @@
 @inject DesktopIconService Icons
 @inject SettingsService Settings
 @inject WallpaperService Wallpaper
+@inject TerminalService Terminal
 
 <div class="os @(Settings.TourStep == 1 ? "touring" : null)">
     <main class="workspace" data-menu="desktop">
@@ -84,6 +85,7 @@
                     case AppId.Guide: <GuideApp /> break;
                     case AppId.Notes: <NotesApp /> break;
                     case AppId.Settings: <SettingsApp /> break;
+                    case AppId.Snake: <SnakeApp /> break;
                 }
             </AppWindow>
         }
@@ -126,6 +128,7 @@
         Icons.Changed += OnShellChanged;
         Settings.Changed += OnShellChanged;
         Wallpaper.Changed += OnShellChanged;
+        Terminal.AppRequested += OpenRequestedApp;
         Menu.Register("desktop", DesktopMenu);
         Menu.Register("app", AppMenu);
         Menu.Register("window", WindowMenu);
@@ -162,6 +165,15 @@
     {
         StartTour();
         InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>A terminal command opened an app (the secret <c>dotsnake</c>).</summary>
+    private void OpenRequestedApp(string app)
+    {
+        if (Enum.TryParse<AppId>(app, out var id))
+        {
+            Shell.Open(id);
+        }
     }
 
     private void StartTour()
@@ -232,6 +244,7 @@
         Icons.Changed -= OnShellChanged;
         Settings.Changed -= OnShellChanged;
         Wallpaper.Changed -= OnShellChanged;
+        Terminal.AppRequested -= OpenRequestedApp;
         Menu.Unregister("desktop", DesktopMenu);
         Menu.Unregister("app", AppMenu);
         Menu.Unregister("window", WindowMenu);

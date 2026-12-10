@@ -5,6 +5,11 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.21.0 – 2026-12-10
+
+- **A secret**: DotOS now hides a little game. It isn't on the desktop, and it isn't in `help`… but curious
+  explorers of the file system might find a clue. Once found, it stays in your start menu.
+
 ## 1.20.1 – 2026-12-10
 
 - Security update: the app's building blocks (Blazor) are updated to the latest .NET 10 patch, which fixes a

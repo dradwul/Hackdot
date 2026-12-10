@@ -111,6 +111,9 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 - **dotNote** (egen app, `NotesService` + `Notebook` i Core): flera anteckningar i `localStorage`
   (`hackdot.notebook.v1`; den gamla `hackdot.notes.v1` blir Scratch). "Save to dotNote" i terminalen och Mail
   hamnar i en anteckning för det aktiva uppdraget.
+- **Hemligheter:** `CommandInterpreter.HiddenCommands` fungerar när de skrivs men syns inte i `help`, Tab eller Guide.
+  `dotsnake` (ledtråd i `/usr/games`) öppnar dotSnake (`SnakeGame` i Core, `SnakeApp`), som sedan syns i startmenyn
+  (`AppInfo.Secret`). Changelogen avslöjar inte hur man hittar det.
 - `MissionCatalog.Validate` + testerna i `MissionTests` kontrollerar att flaggan finns i en fil som spelaren kan läsa.
   Lägg till banans lösning i `EmbeddedMissions_CanBeSolvedInTheTerminal`.
 - Allt som spelet gör är fiktivt (DotTech, dokumentations-IP:n enligt RFC 5737). Framställ alltid hackning som

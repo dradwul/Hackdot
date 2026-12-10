@@ -20,7 +20,7 @@ public sealed class SettingsService
         _js = js as IJSInProcessRuntime;
         _shell = shell;
         Settings = PlayerSettings.Load(Read())
-            ?? PlayerSettings.New(returningPlayer: !game.IsFirstLaunch, shell.Apps.Select(app => app.Id.ToString()));
+            ?? PlayerSettings.New(returningPlayer: !game.IsFirstLaunch, shell.Apps.Where(app => !app.Secret).Select(app => app.Id.ToString()));
         ApplyMotion();
 
         shell.Changed += OnShellChanged;

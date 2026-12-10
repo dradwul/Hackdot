@@ -9,12 +9,14 @@ public enum AppId
     Guide,
     Notes,
     Settings,
+    Snake,
 }
 
 /// <param name="Accent">CSS color (or variable) used for the app's icon.</param>
 /// <param name="OnDesktop">Has an icon on the desktop.</param>
 /// <param name="InMenu">Listed with the apps in the start menu (Settings has its own button there).</param>
-public sealed record AppInfo(AppId Id, string Accent, bool OnDesktop = true, bool InMenu = true)
+/// <param name="Secret">A hidden app: in the start menu only once the player has found and opened it.</param>
+public sealed record AppInfo(AppId Id, string Accent, bool OnDesktop = true, bool InMenu = true, bool Secret = false)
 {
     /// <summary>Resource key for the app title, e.g. <c>App.Terminal.Title</c>.</summary>
     public string TitleKey => $"App.{Id}.Title";
@@ -42,6 +44,8 @@ public sealed class ShellService
         // Opened from the round help button in the corner instead of an icon.
         new(AppId.Guide, "var(--app-guide)", OnDesktop: false),
         new(AppId.Settings, "var(--app-settings)", OnDesktop: false, InMenu: false),
+        // The secret game: started with 'dotsnake' in the terminal (the clue is in /usr/games).
+        new(AppId.Snake, "var(--app-snake)", OnDesktop: false, Secret: true),
     ];
 
     public IReadOnlyList<AppId> OpenApps => _openApps;

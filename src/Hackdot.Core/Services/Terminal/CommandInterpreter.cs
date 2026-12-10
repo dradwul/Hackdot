@@ -8,6 +8,7 @@ namespace Hackdot.Core.Services.Terminal;
 public sealed class CommandInterpreter
 {
     private readonly Dictionary<string, ICommand> _commandsByName;
+    private readonly List<ICommand> _hiddenCommands;
     private readonly List<string> _history;
     private readonly IStringLocalizer<TerminalResources> _text;
 
@@ -27,8 +28,10 @@ public sealed class CommandInterpreter
         Commands = [.. commands ?? DefaultCommands()];
         _history = history ?? [];
 
+        // Hidden commands run like any other, but help, Tab and the Guide only know Commands.
         // Case-insensitive on purpose: phone keyboards love to capitalize the first letter.
-        _commandsByName = Commands.ToDictionary(command => command.Name, StringComparer.OrdinalIgnoreCase);
+        _hiddenCommands = commands is null ? [.. HiddenCommands()] : [];
+        _commandsByName = Commands.Concat(_hiddenCommands).ToDictionary(command => command.Name, StringComparer.OrdinalIgnoreCase);
     }
 
     public ShellSession Session { get; }
@@ -69,6 +72,14 @@ public sealed class CommandInterpreter
         new HistoryCommand(),
         new ClearCommand(),
     ];
+
+    /// <summary>Secrets: they work when typed, but aren't listed anywhere.</summary>
+    public static IReadOnlyList<ICommand> HiddenCommands() => [new DotSnakeCommand()];
+
+    /// <summary>A command asked the desktop to open an app (e.g. <c>dotsnake</c> → the game).</summary>
+    public event Action<string>? AppRequested;
+
+    public void RequestApp(string app) => AppRequested?.Invoke(app);
 
     public ICommand? FindCommand(string name) => _commandsByName.GetValueOrDefault(name);
 
@@ -394,12 +405,24 @@ public sealed class CommandInterpreter
         }
     }
 
-    private CommandInterpreter Subshell(ShellSession session) =>
-        new(session, _text, Commands)
+    private CommandInterpreter Subshell(ShellSession session)
+    {
+        var shell = new CommandInterpreter(session, _text, Commands)
         {
             RunsScheduledJobs = false,
             ScriptDepth = ScriptDepth + 1,
         };
+
+        // A script can use the same secrets – and open apps – as the terminal it runs from.
+        foreach (var hidden in _hiddenCommands)
+        {
+            shell._commandsByName.TryAdd(hidden.Name, hidden);
+            shell._hiddenCommands.Add(hidden);
+        }
+
+        shell.AppRequested += RequestApp;
+        return shell;
+    }
 
     /// <summary>
     /// Time moves on a minute for every command (plus whatever <c>sleep</c> added). Cron jobs that were due in that

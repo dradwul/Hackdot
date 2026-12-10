@@ -1,0 +1,168 @@
+.snake-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--bg-elev);
+    --snake-accent: var(--app-snake);
+}
+
+.snake-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 48px;
+    padding: 0 max(0.75rem, var(--safe-right)) 0 max(0.75rem, var(--safe-left));
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.score strong {
+    color: var(--text);
+}
+
+.score.best {
+    margin-right: auto;
+}
+
+.bar-button {
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--snake-accent);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--snake-accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* The board keeps its square shape and fills what's left of the window. */
+.board-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.board {
+    width: 100%;
+    height: 100%;
+    max-width: 640px;
+    max-height: 640px;
+    aspect-ratio: 1;
+}
+
+.field {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 0.05;
+}
+
+.board-wrap:focus-visible .field {
+    stroke: var(--snake-accent);
+}
+
+/* "hack" in the logo's font; the eaten dots look like the logo's dot. */
+.letter {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.95px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.letter.head {
+    fill: var(--snake-accent);
+}
+
+.dot {
+    fill: var(--accent);
+}
+
+.food {
+    fill: var(--accent);
+    animation: food-pulse 1.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+@keyframes food-pulse {
+    50% { transform: scale(1.35); }
+}
+
+.overlay {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    font-size: 0.9rem;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.new-best {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--warning);
+}
+
+/* ---------- Thumb pad (touch screens) ---------- */
+
+.pad {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 0.35rem;
+    justify-content: center;
+    padding: 0 0 max(0.75rem, var(--safe-bottom));
+}
+
+.pad-button {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.pad-button:active {
+    border-color: var(--snake-accent);
+    color: var(--snake-accent);
+}
+
+.pad-button.up { grid-column: 2; grid-row: 1; }
+.pad-button.left { grid-column: 1; grid-row: 2; }
+.pad-button.down { grid-column: 2; grid-row: 2; }
+.pad-button.right { grid-column: 3; grid-row: 2; }
+
+/* A mouse and keyboard don't need the pad. */
+@media (hover: hover) and (pointer: fine) {
+    .pad {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .food { animation: none; }
+}

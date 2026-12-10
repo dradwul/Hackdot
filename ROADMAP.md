@@ -54,8 +54,6 @@ the GitHub Pages domain), a Play developer account (one-time USD 25), a privacy 
 - **Themes**: terminal colours (amber, retro green, light), wallpapers – unlocked by rank.
 - **Bonus missions**: harder challenges without hints, unlocked by rank or achievements.
 - **Fun commands**: easter eggs to unlock, like a `dotsay` mascot, `fortune` or a "matrix" screensaver.
-- **Hidden mini-game**: a little snake game where `hack` is the head and grows by eating dots (`hack• • • •`,
-  sized to match). Found hidden – e.g. a secret command, a hidden file or a bonus mission – rather than on the desktop.
 - **Employee badge**: a DotTech ID card with name, rank and achievements – to show or share as an image.
 - **Stars per mission**: 1–3 ★ – solved, without hints, with few commands.
 - **Certificates**: a printable certificate per chapter.

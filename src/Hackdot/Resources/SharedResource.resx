@@ -18,6 +18,26 @@
   <data name="App.Notes.Description" xml:space="preserve"><value>Your notes, saved on this device</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Settings</value></data>
   <data name="App.Settings.Description" xml:space="preserve"><value>Tips, terminal and more</value></data>
+  <data name="App.Snake.Title" xml:space="preserve"><value>dotSnake</value></data>
+  <data name="App.Snake.Description" xml:space="preserve"><value>A tiny game. Shh.</value></data>
+  <data name="Tip.Snake" xml:space="preserve"><value>You found the secret game! Steer **hack** with the arrow keys or WASD – or swipe on the board. Eat the dots to grow, and don't hit the walls or yourself.
+
+Space pauses. It gets a little faster as you grow.</value></data>
+  <data name="Snake.Dots" xml:space="preserve"><value>Dots</value></data>
+  <data name="Snake.Best" xml:space="preserve"><value>Best</value></data>
+  <data name="Snake.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Snake.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Snake.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Snake.PlayAgain" xml:space="preserve"><value>Play again</value></data>
+  <data name="Snake.Ready" xml:space="preserve"><value>Press an arrow key, swipe or tap Start</value></data>
+  <data name="Snake.Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Snake.Over" xml:space="preserve"><value>Game over – {0} dots</value></data>
+  <data name="Snake.NewBest" xml:space="preserve"><value>New best!</value></data>
+  <data name="Snake.Board" xml:space="preserve"><value>dotSnake board</value></data>
+  <data name="Snake.Up" xml:space="preserve"><value>Up</value></data>
+  <data name="Snake.Down" xml:space="preserve"><value>Down</value></data>
+  <data name="Snake.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Snake.Right" xml:space="preserve"><value>Right</value></data>
   <data name="Settings.Help" xml:space="preserve"><value>Help</value></data>
   <data name="Settings.ShowTips" xml:space="preserve"><value>Show tips</value></data>
   <data name="Settings.ShowTips.Description" xml:space="preserve"><value>A short guide the first time you open an app, and a dot on apps you haven't tried yet.</value></data>

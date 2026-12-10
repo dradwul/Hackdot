@@ -1,0 +1,234 @@
+@using Hackdot.Core.Services.Games
+@implements IDisposable
+@inject ShellService Shell
+@inject IJSRuntime JS
+
+@* dotSnake: the secret game. The rules live in Hackdot.Core (SnakeGame); this only draws and steers. *@
+<div class="snake-app">
+    <div class="snake-bar">
+        <span class="score">@L["Snake.Dots"] <strong>@_game.Score</strong></span>
+        <span class="score best">@L["Snake.Best"] <strong>@_best</strong></span>
+        <button type="button" class="bar-button" @onclick="StartOrPause">
+            @(_game.State switch
+            {
+                SnakeState.Running => L["Snake.Pause"],
+                SnakeState.Paused => L["Snake.Resume"],
+                SnakeState.Over => L["Snake.PlayAgain"],
+                _ => L["Snake.Start"],
+            })
+        </button>
+    </div>
+
+    @* Focusable so the arrow keys steer; pointer events give swipes on a phone. *@
+    <div class="board-wrap" tabindex="0" @ref="_board" @onkeydown="OnKeyDown" @onkeydown:preventDefault="true"
+         @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" aria-label="@L["Snake.Board"]">
+        <svg class="board" viewBox="0 0 @_game.Width @_game.Height" role="img" aria-label="@L["Snake.Board"]">
+            <rect class="field" x="0" y="0" width="@_game.Width" height="@_game.Height" rx="0.3" />
+
+            <circle class="food" cx="@Center(_game.Food.X)" cy="@Center(_game.Food.Y)" r="0.2" />
+
+            @{ var index = 0; }
+            @foreach (var cell in _game.Segments)
+            {
+                if (index < SnakeGame.StartLength)
+                {
+                    @* Inside <g>, Razor treats <text> as SVG, not as its own keyword. *@
+                    <g><text class="letter @(index == 0 ? "head" : null)" x="@Center(cell.X)" y="@Center(cell.Y)">@Word[index]</text></g>
+                }
+                else
+                {
+                    <circle class="dot" cx="@Center(cell.X)" cy="@Center(cell.Y)" r="0.16" />
+                }
+
+                index++;
+            }
+        </svg>
+
+        @if (_game.State != SnakeState.Running)
+        {
+            <div class="overlay" role="status">
+                @if (_game.State == SnakeState.Over)
+                {
+                    <strong>@L["Snake.Over", _game.Score]</strong>
+                    @if (_newBest)
+                    {
+                        <span class="new-best">@L["Snake.NewBest"]</span>
+                    }
+                }
+                else
+                {
+                    <span>@(_game.State == SnakeState.Paused ? L["Snake.Paused"] : L["Snake.Ready"])</span>
+                }
+            </div>
+        }
+    </div>
+
+    @* For thumbs: shown on touch screens. *@
+    <div class="pad" aria-hidden="false">
+        <button type="button" class="pad-button up" aria-label="@L["Snake.Up"]" @onclick="() => Steer(SnakeDirection.Up)">▲</button>
+        <button type="button" class="pad-button left" aria-label="@L["Snake.Left"]" @onclick="() => Steer(SnakeDirection.Left)">◀</button>
+        <button type="button" class="pad-button right" aria-label="@L["Snake.Right"]" @onclick="() => Steer(SnakeDirection.Right)">▶</button>
+        <button type="button" class="pad-button down" aria-label="@L["Snake.Down"]" @onclick="() => Steer(SnakeDirection.Down)">▼</button>
+    </div>
+</div>
+
+@code {
+    private const string BestKey = "hackdot.snake.v1";
+    private const double SwipeDistance = 24;
+
+    private readonly SnakeGame _game = new(16, 16);
+    private ElementReference _board;
+    private Timer? _timer;
+    private int _interval;
+    private int _best;
+    private bool _newBest;
+    private (double X, double Y)? _pointer;
+
+    /// <summary>The first four segments spell "hack" so it reads left to right (or top to bottom) whichever way it goes.</summary>
+    private string Word => _game.Direction is SnakeDirection.Right or SnakeDirection.Down ? "kcah" : "hack";
+
+    private static string Center(int cell) => (cell + 0.5).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            _best = int.TryParse((JS as IJSInProcessRuntime)?.Invoke<string?>("localStorage.getItem", BestKey), out var best) ? best : 0;
+        }
+        catch (JSException)
+        {
+        }
+
+        Shell.Changed += OnShellChanged;
+        Restart(_game.TickMilliseconds);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _board.FocusAsync();
+        }
+    }
+
+    private void Restart(int interval)
+    {
+        _interval = interval;
+        _timer?.Dispose();
+        _timer = new Timer(_ => InvokeAsync(Tick), null, interval, interval);
+    }
+
+    private void Tick()
+    {
+        // Minimized, or another window in front: wait.
+        if (Shell.ActiveApp != AppId.Snake)
+        {
+            if (_game.State == SnakeState.Running)
+            {
+                _game.Pause();
+                StateHasChanged();
+            }
+
+            return;
+        }
+
+        if (!_game.Step())
+        {
+            return;
+        }
+
+        if (_game.State == SnakeState.Over && _game.Score > _best)
+        {
+            _best = _game.Score;
+            _newBest = true;
+            try
+            {
+                (JS as IJSInProcessRuntime)?.InvokeVoid("localStorage.setItem", BestKey, _best.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+            catch (JSException)
+            {
+            }
+        }
+
+        if (_game.TickMilliseconds != _interval)
+        {
+            Restart(_game.TickMilliseconds);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task StartOrPause()
+    {
+        if (_game.State == SnakeState.Running)
+        {
+            _game.Pause();
+        }
+        else
+        {
+            BeginIfOver();
+            _game.Start();
+        }
+
+        await _board.FocusAsync();
+    }
+
+    private void BeginIfOver()
+    {
+        if (_game.State == SnakeState.Over)
+        {
+            _newBest = false;
+            _game.Start();
+            Restart(_game.TickMilliseconds);
+        }
+    }
+
+    private void Steer(SnakeDirection direction)
+    {
+        BeginIfOver();
+        _game.Turn(direction);
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowUp" or "w" or "W": Steer(SnakeDirection.Up); break;
+            case "ArrowDown" or "s" or "S": Steer(SnakeDirection.Down); break;
+            case "ArrowLeft" or "a" or "A": Steer(SnakeDirection.Left); break;
+            case "ArrowRight" or "d" or "D": Steer(SnakeDirection.Right); break;
+            case " " or "Enter" or "p" or "P": _ = StartOrPause(); break;
+        }
+    }
+
+    private void OnPointerDown(PointerEventArgs e) => _pointer = (e.ClientX, e.ClientY);
+
+    private void OnPointerUp(PointerEventArgs e)
+    {
+        if (_pointer is not { } start)
+        {
+            return;
+        }
+
+        _pointer = null;
+        var dx = e.ClientX - start.X;
+        var dy = e.ClientY - start.Y;
+
+        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) < SwipeDistance)
+        {
+            return;
+        }
+
+        Steer(Math.Abs(dx) > Math.Abs(dy)
+            ? dx > 0 ? SnakeDirection.Right : SnakeDirection.Left
+            : dy > 0 ? SnakeDirection.Down : SnakeDirection.Up);
+    }
+
+    private void OnShellChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Shell.Changed -= OnShellChanged;
+        _timer?.Dispose();
+    }
+}

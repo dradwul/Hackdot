@@ -60,6 +60,9 @@ public sealed class TerminalService
 
     public event Action? Changed;
 
+    /// <summary>A command asked for an app to open (the secret <c>dotsnake</c>).</summary>
+    public event Action<string>? AppRequested;
+
     public void Submit(string input)
     {
         if (PendingInputLabel is { } label)
@@ -105,6 +108,7 @@ public sealed class TerminalService
         // The same history list is handed to every new interpreter, so ↑ still works after switching missions.
         var interpreter = new CommandInterpreter(_game.CreateSession(), _text, history: _history);
         interpreter.CommandRan += _game.RecordCommand;
+        interpreter.AppRequested += app => AppRequested?.Invoke(app);
 
         _lines.Clear();
         _lines.AddRange(interpreter.Welcome());

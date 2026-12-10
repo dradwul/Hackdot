@@ -20,6 +20,15 @@
   "files": [
     { "path": "/etc/hostname", "content": "dotos" },
     {
+      "path": "/usr/games/README",
+      "lines": [
+        "Games for slow afternoons. Don't tell Vera.",
+        "",
+        "  dotsnake   –  type it in the terminal (or run /usr/games/dotsnake)"
+      ]
+    },
+    { "path": "/usr/games/dotsnake", "owner": "root", "mode": "755", "lines": [ "#!/bin/sh", "# dotSnake – a tiny game. Eat the dots.", "dotsnake" ] },
+    {
       "path": "/etc/passwd",
       "lines": [
         "root:x:0:0:root:/root:/bin/bash",
