@@ -5,6 +5,11 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.20.1 – 2026-12-10
+
+- Security update: the app's building blocks (Blazor) are updated to the latest .NET 10 patch, which fixes a
+  known vulnerability in one of them. Nothing changes in the game.
+
 ## 1.20.0 – 2026-12-10
 
 - **Chapter 6 – three new missions**: *Who's Running That?* (find what's eating the server), *Escape Hatch*
