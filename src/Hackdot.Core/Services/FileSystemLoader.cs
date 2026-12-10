@@ -59,6 +59,11 @@ public static class FileSystemLoader
             fileSystem.AddUser(new VirtualUser(user.Name, VirtualPath.Normalize(home), user.Password));
         }
 
+        foreach (var process in layer.Processes)
+        {
+            fileSystem.AddProcess(new VirtualProcess(process.Pid, RequireUser(fileSystem, process.User, $"process {process.Pid}"), process.Command, process.Cpu, process.Memory));
+        }
+
         if (layer.DefaultUser is not null)
         {
             fileSystem.DefaultUser = RequireUser(fileSystem, layer.DefaultUser, "defaultUser");

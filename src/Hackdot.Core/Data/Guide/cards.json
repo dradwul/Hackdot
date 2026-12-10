@@ -199,6 +199,32 @@
       "realWorld": "Attackers hide stolen data and tools behind innocent names: photos, fonts, system-sounding programs. Checkers that only look at the extension miss them.",
       "defense": "Judge files by their content, not their names. Data-loss tools that inspect content, and alerts for large uploads, catch what a name hides.",
       "attack": "T1036.008"
+    },
+    {
+      "id": "process-discovery",
+      "title": "Reading the process list",
+      "category": "Discovery",
+      "summary": "`ps aux` lists every running program: who runs it, how much CPU it uses and the full command line. A miner or a back door has to run somewhere – and that shows here.",
+      "realWorld": "Defenders look at processes when a machine is slow or acting odd; attackers look to see which security tools are running. Command lines often leak file paths, addresses and even passwords.",
+      "defense": "Watch for unusual CPU use and programs running from `/tmp` or hidden folders. Never pass passwords on the command line – every user can see it in `ps`.",
+      "attack": "T1057"
+    },
+    {
+      "id": "shell-escape",
+      "title": "Shell escapes",
+      "category": "Privilege escalation",
+      "summary": "Programs like `find`, `less`, `vim` and `awk` can start a shell. With sudo, that shell is root – so sudo rights on such a program are root rights.",
+      "realWorld": "The site GTFOBins lists hundreds of ordinary Unix programs and how each can be abused. Penetration testers check it the moment `sudo -l` shows a rule.",
+      "defense": "Never give sudo for general-purpose tools. Write small scripts that do exactly one job, owned by root, and allow only those.",
+      "attack": "T1059.004"
+    },
+    {
+      "id": "audit-trail",
+      "title": "Following the audit trail",
+      "category": "Detection",
+      "summary": "sudo logs every command with the user and full command line, and can record whole root sessions. With `grep` you find the one odd line among thousands of routine ones.",
+      "realWorld": "After an incident, investigators rebuild the timeline from logs: the login, the command that gave root, what was done next. A log only tells you which account – not who was behind it.",
+      "defense": "Keep sudo logs and session recordings, send them to a separate log server attackers can't reach – and have someone actually read them, or let alerts do it."
     }
   ]
 }

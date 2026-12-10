@@ -13,6 +13,8 @@ public sealed class VirtualFileSystem
 
     private readonly List<VirtualUser> _users = [];
 
+    private readonly Dictionary<int, VirtualProcess> _processes = [];
+
     public VirtualFileSystem(string hostname = "dotos")
     {
         Hostname = hostname;
@@ -31,6 +33,12 @@ public sealed class VirtualFileSystem
     public VirtualDirectory Root { get; }
 
     public IReadOnlyList<VirtualUser> Users => _users;
+
+    /// <summary>The running programs <c>ps</c> shows, by process id.</summary>
+    public IReadOnlyList<VirtualProcess> Processes => [.. _processes.Values.OrderBy(process => process.Pid)];
+
+    /// <summary>Adds a process, or replaces the one with the same pid.</summary>
+    public void AddProcess(VirtualProcess process) => _processes[process.Pid] = process;
 
     /// <summary>The user a new session starts as. Falls back to the first non-root user.</summary>
     public string? DefaultUser { get; set; }

@@ -5,6 +5,16 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.20.0 – 2026-12-10
+
+- **Chapter 6 – three new missions**: *Who's Running That?* (find what's eating the server), *Escape Hatch*
+  (a "harmless" sudo rule on find) and *Paper Trail* (the blue-team side: follow sudo's logs to the culprit).
+- **Wildcards in the terminal**: `*` and `?` work like in a real shell – `file *.jpg`, `cat logs/*`. Put a
+  pattern in quotes to keep it as it is (`find / -name '*.txt'`).
+- **New in the terminal**: `ps` lists running programs (`ps aux` for everyone's), and `find` can now run a
+  command for every match with `-exec … {} \;` and stop early with `-quit`.
+- Three new technique cards to collect.
+
 ## 1.19.0 – 2026-12-05
 
 - **Chapter 5 – four new missions**: *Ask First* (what does sudo let you do?), *On Behalf Of* (run a command as

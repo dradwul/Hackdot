@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "escape-hatch",
+  "order": 24,
+  "chapter": 6,
+  "difficulty": "medium",
+  "points": 3200,
+  "title": "Escape Hatch",
+  "summary": "\"You may only run find as root. It just searches for files – what could go wrong?\"",
+  "briefing": "Vera suspects the miner got root through a sudo rule on dottech-build, and she wants proof. You have a test account with the same rule.\n\nThe rule lets you run `find` as root. Robin wrote it so the build team could search folders they can't open. `find` only searches for files… but it also has `-exec`, which runs a command for every file it finds.\n\nSo what happens if that command is a **shell**? Your contract: show that this rule is as good as root by reading `/root/flag.txt`.",
+  "objective": "Use your sudo rule on find to become root, and read /root/flag.txt.",
+  "debrief": "`sudo find . -exec /bin/sh \\; -quit` started a shell – and because find ran as root, so did the shell. One \"harmless\" search tool, and you had the whole server. (`sudo find /root -name flag.txt -exec cat {} \\;` would have worked too.)\n\nThis is a **shell escape**. Many ordinary programs can start a shell or run commands: `find`, `less`, `vim`, `awk`, `tar`, `git`… The website **GTFOBins** lists hundreds of them, and attackers check it as soon as they see a sudo rule.\n\nThe lesson: sudo rights on a program that can run other programs are root rights. Give sudo only for narrow, purpose-built scripts – never for general tools.",
+  "flag": "FLAG{f1nd_3x3c_3sc4p3}",
+  "hints": [
+    "A program that can run other programs can be dangerous with sudo: whatever it starts runs as root too. `find` can run a command for every match.",
+    "`find … -exec <command> \\;` runs the command for each file found. If the command is a shell like `/bin/sh`, and find runs as root, the shell is root. Add `-quit` to stop after one.",
+    "Run `sudo find . -exec /bin/sh \\; -quit`, then `cat /root/flag.txt`."
+  ],
+  "skills": [ "sudo", "find", "privilege-escalation" ],
+  "techniques": [ "shell-escape" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "How did the miner get root?",
+      "body": "Hi {player},\n\nJonas's miner didn't install itself. My guess: a sudo rule on dottech-build. Robin gave the build team `find` as root – \"it only searches\".\n\nYour test account has the same rule. Prove me right (or wrong). Mission: **Escape Hatch**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Robin Holm",
+      "role": "Developer",
+      "subject": "Re: How did the miner get root?",
+      "body": "I genuinely thought find was the safest program on earth. It FINDS things.\n\nI've read the GTFOBins page for find now. And for less. And vim. I've removed the rule and asked Sam to review every rule I ever wrote. Sorry, everyone.\n\nRobin"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-build",
+    "files": [
+      {
+        "path": "/etc/sudoers",
+        "owner": "root",
+        "mode": "440",
+        "lines": [
+          "# /etc/sudoers",
+          "Defaults        env_reset",
+          "root    ALL=(ALL) ALL",
+          "# The build team needs to search folders they can't open. find only searches, so it's safe. – Robin",
+          "user    ALL=(root) NOPASSWD: /usr/bin/find"
+        ]
+      },
+      {
+        "path": "/home/user/Documents/pentest_contract.txt",
+        "lines": [
+          "PENETRATION TEST – CONTRACT (summary)",
+          "",
+          "Target:  dottech-build",
+          "Goal:    show whether the sudo rule for find can give root.",
+          "Proof:   the contents of /root/flag.txt",
+          "",
+          "Signed: Vera Lind (Head of Security)"
+        ]
+      },
+      {
+        "path": "/root/flag.txt",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "Root shell reached through sudo find -exec.",
+          "",
+          "FLAG{f1nd_3x3c_3sc4p3}"
+        ]
+      }
+    ]
+  }
+}

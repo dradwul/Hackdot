@@ -40,6 +40,9 @@
   <data name="Error.GrepNoInput" xml:space="preserve"><value>grep: no file to search. Try 'grep {0} &lt;file&gt;', or send text into grep with a pipe: 'cat &lt;file&gt; | grep {0}'.</value></data>
   <data name="Error.FindInvalidType" xml:space="preserve"><value>find: -type must be followed by f (file) or d (directory)</value></data>
   <data name="Error.FindUnknownPredicate" xml:space="preserve"><value>find: unknown option '{0}'. Try 'help find'.</value></data>
+  <data name="Find.ExecNotFound" xml:space="preserve"><value>find: '{0}': No such file or directory</value></data>
+  <data name="Find.ShellEscape" xml:space="preserve"><value>(find started a new shell – you are now {0}. Type 'exit' to leave it.)</value></data>
+  <data name="Find.ShellSame" xml:space="preserve"><value>(find started a new shell – but it runs as {0}, who you already are.)</value></data>
   <data name="Error.FindInvalidPerm" xml:space="preserve"><value>find: invalid mode '{0}' after -perm. Try for example -perm -4000 or -perm 644.</value></data>
   <data name="Error.ChmodInvalidMode" xml:space="preserve"><value>chmod: invalid mode: '{0}'. Try a number like 600 or letters like u+r.</value></data>
   <data name="Error.ChmodNotOwner" xml:space="preserve"><value>chmod: changing permissions of '{0}': Operation not permitted</value></data>
@@ -222,6 +225,18 @@ Base64 is an encoding, NOT encryption: there is no key or password, so anyone ca
 Combine it with grep to search: strings program | grep http</value></data>
   <data name="Cmd.strings.Example1" xml:space="preserve"><value>The readable text in a file</value></data>
   <data name="Cmd.strings.Example2" xml:space="preserve"><value>Only longer pieces of text</value></data>
+
+  <!-- ps -->
+  <data name="Cmd.ps.Summary" xml:space="preserve"><value>Show the programs that are running</value></data>
+  <data name="Cmd.ps.Details" xml:space="preserve"><value>Every running program is a process with a number (PID) and a user it runs as.
+
+  ps        your own processes
+  ps aux    everyone's, with the full command line (ps -ef works too)
+
+The command line shows how a program was started – including any options, file paths or passwords typed with it.</value></data>
+  <data name="Cmd.ps.Example1" xml:space="preserve"><value>Your own processes</value></data>
+  <data name="Cmd.ps.Example2" xml:space="preserve"><value>Every process on the computer</value></data>
+  <data name="Cmd.ps.Example3" xml:space="preserve"><value>Only processes run by root</value></data>
   <data name="Strings.InvalidLength" xml:space="preserve"><value>strings: invalid minimum string length {0}</value></data>
 
   <!-- history -->
@@ -246,6 +261,8 @@ On a real computer the history is saved in ~/.bash_history – a file investigat
   -perm -4000               files with all these permission bits (4000 = set-user-ID)
   -perm /222                files with any of these bits (222 = writable by someone)
   -perm 644                 files with exactly this mode
+  -exec &lt;cmd&gt; {} \;       run a command for every match; {} is the match
+  -quit                     stop after the first match
 
 Folders you are not allowed to open are reported as 'Permission denied'. Add 2&gt;/dev/null at the end to hide those messages.</value></data>
   <data name="Cmd.find.Example1" xml:space="preserve"><value>Find everything with 'flag' in its name</value></data>

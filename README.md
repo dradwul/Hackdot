@@ -61,6 +61,8 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
 - [x] Chapter 4, three more missions: a phishing site, password spraying, and finding an attacker's back door
 - [x] Chapter 5, four more missions: sudo -l and sudo -u, looking inside an unknown program (file, strings), and a
   disguised file
+- [x] Chapter 6, three more missions: a cryptominer found with ps, a sudo shell escape through find -exec, and
+  following sudo's logs as the blue team; wildcards (*, ?) in the terminal
 - [x] Version number and a link to the changelog at the bottom of the desktop
 - [x] Guide app: concepts, command reference built from the terminal, and technique cards
 - [x] dotNote: a notebook app – the Terminal and Mail can save things to it

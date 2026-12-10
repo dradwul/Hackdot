@@ -10,7 +10,7 @@ public sealed class FindCommand : ICommand
 {
     public string Name => "find";
 
-    public string Usage => "find [path] [-name <pattern>] [-iname <pattern>] [-type f|d] [-perm <mode>]";
+    public string Usage => "find [path] [-name <pattern>] [-iname <pattern>] [-type f|d] [-perm <mode>] [-exec <command> {} ;] [-quit]";
 
     public IReadOnlyList<string> Examples { get; } = ["find flag", "find / -name \"*.txt\"", "find /var -type f", "find ~ -name \".*\"", "find / -perm -4000 2>/dev/null"];
 
@@ -20,6 +20,8 @@ public sealed class FindCommand : ICommand
         var paths = new List<string>();
         var filter = new Filter();
         var index = 0;
+        IReadOnlyList<string>? exec = null;
+        var quit = false;
 
         while (index < arguments.Count && !arguments[index].StartsWith('-'))
         {
@@ -63,6 +65,28 @@ public sealed class FindCommand : ICommand
                     filter = filter with { Permission = permission };
                     break;
 
+                // -exec runs a command for every match, {} standing for the match: find . -name "*.log" -exec cat {} ;
+                case "-exec":
+                    var end = index;
+                    while (end < arguments.Count && arguments[end] is not (";" or "+"))
+                    {
+                        end++;
+                    }
+
+                    if (end >= arguments.Count || end == index)
+                    {
+                        context.Error("Error.MissingArgument", Name, option);
+                        return;
+                    }
+
+                    exec = [.. arguments.Skip(index).Take(end - index)];
+                    index = end + 1;
+                    break;
+
+                case "-quit":
+                    quit = true;
+                    break;
+
                 default:
                     context.Error("Error.FindUnknownPredicate", option);
                     return;
@@ -81,6 +105,8 @@ public sealed class FindCommand : ICommand
             paths.Add(".");
         }
 
+        var search = new Search(context, filter, exec, quit);
+
         foreach (var path in paths)
         {
             if (context.Session.GetNode(path) is not { } start)
@@ -89,7 +115,10 @@ public sealed class FindCommand : ICommand
                 continue;
             }
 
-            Visit(context, start, path, filter);
+            if (Visit(search, start, path))
+            {
+                break;
+            }
         }
     }
 
@@ -107,28 +136,94 @@ public sealed class FindCommand : ICommand
         return !looksLikePath && context.Session.GetNode(candidate) is null;
     }
 
-    private void Visit(CommandContext context, VirtualNode node, string displayPath, Filter filter)
+    private sealed record Search(CommandContext Context, Filter Filter, IReadOnlyList<string>? Exec, bool Quit);
+
+    /// <returns>True when the search should stop (<c>-quit</c>, or <c>-exec</c> started a shell).</returns>
+    private bool Visit(Search search, VirtualNode node, string displayPath)
     {
-        if (filter.Matches(node))
+        var context = search.Context;
+
+        if (search.Filter.Matches(node))
         {
-            context.Output.WriteLine(displayPath, node.IsDirectory ? OutputStyle.Directory : OutputStyle.Default);
+            if (search.Exec is { } exec)
+            {
+                if (RunExec(context, exec, displayPath))
+                {
+                    return true;
+                }
+            }
+            else
+            {
+                context.Output.WriteLine(displayPath, node.IsDirectory ? OutputStyle.Directory : OutputStyle.Default);
+            }
+
+            if (search.Quit)
+            {
+                return true;
+            }
         }
 
         if (node is not VirtualDirectory directory)
         {
-            return;
+            return false;
         }
 
         if (!context.Session.CanRead(directory) || !context.Session.CanEnter(directory))
         {
             context.Error("Error.PermissionDenied", Name, displayPath);
-            return;
+            return false;
         }
 
         foreach (var child in directory.SortedChildren())
         {
-            Visit(context, child, TextHelpers.JoinDisplayPath(displayPath, child.Name), filter);
+            if (Visit(search, child, TextHelpers.JoinDisplayPath(displayPath, child.Name)))
+            {
+                return true;
+            }
         }
+
+        return false;
+    }
+
+    private static readonly HashSet<string> Shells = new(StringComparer.Ordinal) { "sh", "bash", "dash", "zsh" };
+
+    /// <summary>
+    /// Runs the <c>-exec</c> command for one match, as the user find runs as. Starting a shell (<c>-exec /bin/sh \;</c>)
+    /// gives the terminal that user – which is why sudo rights on find are as good as root (a classic GTFOBins trick).
+    /// </summary>
+    /// <returns>True if a shell was started.</returns>
+    private bool RunExec(CommandContext context, IReadOnlyList<string> exec, string displayPath)
+    {
+        var program = exec[0];
+        var commandName = program[(program.LastIndexOf('/') + 1)..];
+        IReadOnlyList<string> arguments = [.. exec.Skip(1).Select(argument => argument.Replace("{}", displayPath, StringComparison.Ordinal))];
+
+        if (Shells.Contains(commandName))
+        {
+            var terminal = context.Interpreter.Session;
+            if (terminal.User == context.Session.User)
+            {
+                context.Output.WriteLine(context.Localize("Find.ShellSame", context.Session.User.Name), OutputStyle.Muted);
+            }
+            else
+            {
+                terminal.PushUser(context.Session.User, goHome: false);
+                context.Output.WriteLine(context.Localize("Find.ShellEscape", context.Session.User.Name), OutputStyle.Muted);
+            }
+
+            return true;
+        }
+
+        if (context.Interpreter.FindCommand(commandName) is not { } command)
+        {
+            context.Error("Find.ExecNotFound", program);
+            return false;
+        }
+
+        var inner = new CommandContext(command.Name, arguments, null, context.Session, context.Text, context.Interpreter);
+        command.Execute(inner);
+        context.Output.Append(inner.Output);
+        return false;
     }
 
     private sealed record Filter(string? Pattern = null, bool IgnoreCase = false, bool Contains = false, char? Type = null, PermissionTest? Permission = null)

@@ -23,6 +23,7 @@ public class MissionCatalogTests
                 "tick-tock", "night-shift",
                 "the-hook", "spray-and-pray", "uninvited",
                 "ask-first", "on-behalf-of", "strings-attached", "not-what-it-seems",
+                "whos-running-that", "escape-hatch", "paper-trail",
             ],
             Catalog.Missions.Select(mission => mission.Id));
     }
@@ -178,6 +179,43 @@ public class MissionCatalogTests
         Assert.Equal(4, lines.Length);
     }
 
+    [Fact]
+    public void WhosRunningThat_TheConfigIsOnlyFoundThroughPs()
+    {
+        var terminal = Play("whos-running-that");
+
+        Assert.Contains("98.7", terminal.Run("ps aux | grep kthreadd"));
+        Assert.Contains("--config /tmp/.font-unix/.cfg", terminal.Run("ps aux"));
+        Assert.Equal("ls: cannot open directory '/tmp/.font-unix': Permission denied", terminal.Run("ls /tmp/.font-unix"));
+        Assert.DoesNotContain("FLAG", terminal.Run("grep -r FLAG / 2>/dev/null"));
+    }
+
+    [Fact]
+    public void EscapeHatch_FindAloneCannotReadRoot_ButItsShellCan()
+    {
+        var terminal = Play("escape-hatch");
+
+        Assert.Contains("(root) NOPASSWD: /usr/bin/find", terminal.Run("sudo -l"));
+        Assert.Equal("cat: /root/flag.txt: Permission denied", terminal.Run("cat /root/flag.txt"));
+        Assert.Contains("you are now root", terminal.Run("sudo find . -exec /bin/sh ';' -quit"));
+        Assert.Equal("root", terminal.Run("whoami"));
+    }
+
+    [Fact]
+    public void PaperTrail_OneOddSudoCommand_AmongTheRoutine()
+    {
+        var terminal = Play("paper-trail");
+
+        var unusual = terminal.Run("grep COMMAND /var/log/auth.log | grep -v apt").Split('\n');
+        Assert.Equal(3, unusual.Length);
+        Assert.Single(unusual, line => line.Contains("-exec /bin/sh") && line.Contains("max"));
+        Assert.True(int.Parse(terminal.Run("grep COMMAND /var/log/auth.log | wc -l")) > 20);
+
+        // The recordings can't be browsed – only opened by user name.
+        Assert.StartsWith("ls: cannot open directory", terminal.Run("ls /var/log/sudo-io"));
+        Assert.Equal("session-0042.log", terminal.Run("ls /var/log/sudo-io/max"));
+    }
+
     private static string RunAll(CommandInterpreter terminal, params string[] inputs) =>
         inputs.Select(terminal.Run).ToList().Last();
 
@@ -205,6 +243,9 @@ public class MissionCatalogTests
     [InlineData("on-behalf-of", "sudo -u kim ls /home/kim\nsudo -u kim cat /home/kim/handover.txt")]
     [InlineData("strings-attached", "strings /usr/local/bin/kworker-update | grep cache\nbase64 -d /var/tmp/.dg/beacon.dat")]
     [InlineData("not-what-it-seems", "cd /srv/share/photos\nfile IMG_2041.jpg IMG_2042.jpg IMG_2043.jpg IMG_2044.jpg\nbase64 -d IMG_2043.jpg")]
+    [InlineData("whos-running-that", "ps aux\ncat /tmp/.font-unix/.cfg")]
+    [InlineData("escape-hatch", "sudo find . -exec /bin/sh \\; -quit\ncat /root/flag.txt")]
+    [InlineData("paper-trail", "grep COMMAND /var/log/auth.log | grep -v apt\nls /var/log/sudo-io/max\ncat /var/log/sudo-io/max/session-0042.log")]
     public void EmbeddedMissions_CanBeSolvedInTheTerminal(string id, string solution)
     {
         // Each line is one submitted input (a command, or the answer to a prompt like "Password:").

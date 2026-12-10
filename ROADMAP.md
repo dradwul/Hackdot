@@ -4,9 +4,16 @@ What's planned for Hackdot, and ideas that might come later. Done work moves to 
 
 ## Decided – will be done
 
+### Network (next up)
+
+Several machines per mission: `ping`, `ssh` and a simplified `nmap` (ports and services), then `curl` against
+fake web servers. It opens the door to real Medium/Hard missions, closer to HackTheBox.
+
+## On hold
+
 ### Swedish
 
-Hackdot will be available in **Swedish** as well as English. Until then, English only is fine.
+Hackdot will be available in **Swedish** as well as English – but it is on hold for now; English only is fine.
 
 The groundwork is in place: no hard-coded player texts, `.resx` files for the UI and the terminal, and
 localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics. What's left:
@@ -20,26 +27,21 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 
 ### More missions, at every level
 
-Today's 23 missions are roughly HackTheBox "Starting Point"/"Very Easy". More of the same level, then a step up:
+Today's 26 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
+level, then further up:
 
-- **Easy**: hex decoding, hidden metadata (steganography light), checking `ps`/processes, world-readable backups.
+- **Easy**: hex decoding, hidden metadata (steganography light), world-readable backups.
 - **Medium**: cracking a weak hash with a wordlist (`john`), PATH hijacking of a SUID program, a cron wildcard
-  trick, finding a web login in `robots.txt` and page source, multi-step chains (user → admin → root).
-- **Hard / bonus**: the same ideas with no hints and several machines – the "Network" feature below.
-
-### A sudo ladder
-
-The basics are in chapter 5 (Ask First: `sudo -l`; On Behalf Of: `sudo -u`). Still to come:
-
-- **Shell escape (medium)**: sudo rights on `find`, `less` or `vim`, which can start a shell (`find … -exec`) –
-  the classic GTFOBins idea. Needs those programs simulated.
-- **Blue team**: find in the log who ran what with sudo, and point out the dangerous rule in `/etc/sudoers`.
+  trick, finding a web login in `robots.txt` and page source, multi-step chains (user → admin → root), more
+  shell escapes (`less`, `vim`, `awk`).
+- **Hard / bonus**: the same ideas with no hints and several machines – the "Network" feature above.
 
 ### Pentest tools to simulate
 
 In order of usefulness: `nmap` (ports and services), `ssh`, `curl`/`wget`, `nc` (netcat), `john`/`hashcat`,
-`hydra` (password guessing against a fake login), `gobuster` (hidden web folders), `ps`. (`file` and `strings` are in.)
-All against fictional DotTech machines (RFC 5737 addresses), always with permission in the story.
+`hydra` (password guessing against a fake login), `gobuster` (hidden web folders). (`file`, `strings`, `ps` and
+`find -exec` are in.) All against fictional DotTech machines (RFC 5737 addresses), always with permission in the
+story.
 
 ### Google Play
 
@@ -61,7 +63,6 @@ the GitHub Pages domain), a Play developer account (one-time USD 25), a privacy 
 - **Attack & defend**: plant "footprints" in a red-team exercise, then find and clean them up as the blue team.
   Needs goals that check the system's state (not just a flag), and `rm`, `cp`, `mv` and a text editor.
 - **Text editor app**: edit files comfortably on a phone (also needed for attack & defend).
-- **Network**: several machines per mission, with `ping`, `ssh` and a simplified `nmap`.
 - **Browser app**: fake websites to explore – page source, `robots.txt`, cookies, and the ideas behind web
   vulnerabilities.
 - **Mission editor**: create your own missions in the app and share them with a link – for teachers and friends.

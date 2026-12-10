@@ -82,6 +82,7 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 - Exakt **3 ledtrådar**: 1) begreppet/idén, 2) vilket kommando/verktyg, 3) exakt var flaggan finns.
 - `fileSystem` läggs ovanpå basen (`Data/FileSystems/base.json`). Långa filer genereras med
   `"generate": { "kind": "authLog", "lines": 1500, "seed": 1, "inserts": [...] }`.
+- `fileSystem.processes` (`pid`, `user`, `command`, ev. `cpu`/`memory`) är det som `ps` visar; basen har några vanliga.
 - Texter får innehålla `` `backticks` `` för kommandon/sökvägar, `**fetstil**` och tomrad för nytt stycke.
 - Uppdragets `skills` länkar till Guide-appen: ett kommandonamn (`ls -a` → `ls`) eller ett ämnes-`id` i
   `Data/Guide/topics.json` (t.ex. `pipes`). `GuideTests` kontrollerar att varje skill har en guide-post.

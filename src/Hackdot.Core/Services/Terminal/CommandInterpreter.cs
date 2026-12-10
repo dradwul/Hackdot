@@ -61,6 +61,7 @@ public sealed class CommandInterpreter
         new StringsCommand(),
         new DateCommand(),
         new SleepCommand(),
+        new PsCommand(),
         new WhoamiCommand(),
         new SuCommand(),
         new SudoCommand(),
@@ -246,7 +247,10 @@ public sealed class CommandInterpreter
 
     private StageResult RunStage(ParsedCommand stage, string? standardInput, bool outputIsPiped)
     {
-        var words = stage.Words;
+        // Wildcards become file names first – the command sees "a.jpg b.jpg", never "*.jpg" (unless nothing matched).
+        IReadOnlyList<string> words = stage.Wildcards is { Count: > 0 } wildcards
+            ? [.. stage.Words.SelectMany((word, index) => wildcards.Contains(index) ? WildcardExpander.Expand(Session, word) : [word])]
+            : stage.Words;
         var output = new CommandOutput();
 
         // A line with only a redirection, like '> notes.txt', just creates (or empties) the file.

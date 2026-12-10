@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "whos-running-that",
+  "order": 23,
+  "chapter": 6,
+  "difficulty": "easy",
+  "points": 3000,
+  "title": "Who's Running That?",
+  "summary": "The web server is crawling and the fans are screaming. Something is running that shouldn't be.",
+  "briefing": "dottech-web has been painfully slow since last night, and the fans in the server room sound like a jet engine. Nobody has changed anything – or so they say.\n\nEvery program that runs is a **process**, with a number (PID), a user it runs as and the command that started it. `ps` lists your own processes; `ps aux` lists **everyone's**, with the full command line and how much CPU each one uses.\n\nFind the process that is eating the server, and follow its trail.",
+  "objective": "Find the process that uses all the CPU, and read the file it was started with.",
+  "debrief": "A **cryptominer**: a program that uses someone else's computer to mine cryptocurrency for the attacker. It hid behind a harmless-sounding name, `kthreadd` (a real part of Linux), in a hidden folder under `/tmp` – but `ps aux` showed what it really was: 98.7% CPU and a command line pointing at a mining pool and its config file.\n\nThe folder couldn't be listed, so searching would never have found the file – but the command line gave away its exact path.\n\nThis is called **resource hijacking**. It's often the first sign of a break-in: attackers want money, and your electricity is free for them. The lessons: watch CPU use, look at `ps aux` when something feels slow, and be suspicious of anything running from `/tmp`.",
+  "flag": "FLAG{ps_sh0ws_wh4ts_runn1ng}",
+  "hints": [
+    "Every running program is a process. A program that makes a server slow uses a lot of CPU – and its full command line often shows where it lives and which files it uses.",
+    "Run `ps aux` and look at the `%CPU` column. The busy process was started with a `--config` file: read that file with `cat`.",
+    "Run `cat /tmp/.font-unix/.cfg`."
+  ],
+  "skills": [ "ps", "hidden-files", "forensics" ],
+  "techniques": [ "process-discovery" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "dottech-web is SO slow",
+      "body": "Hi {player}, Jonas again.\n\nSince last night dottech-web takes ten seconds to load a page, and the fans are at full speed. Nobody admits to changing anything.\n\nCould you check what's actually running on it? Mission: **Who's Running That?**\n\nJonas"
+    },
+    {
+      "trigger": "solved",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "Re: dottech-web is SO slow",
+      "body": "A cryptominer. Pretending to be `kthreadd`. The cheek!\n\nIt's killed, the pool address is blocked, and the page loads in 0.3 seconds again. Now I just need to find out how it got there… I have a feeling Vera already knows.\n\nJonas"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-web",
+    "users": [
+      { "name": "www", "home": "/var/www", "password": "n0-l0gin-for-www-9f3k" }
+    ],
+    "directories": [
+      { "path": "/tmp/.font-unix", "owner": "www", "mode": "711" }
+    ],
+    "processes": [
+      { "pid": 880, "user": "www", "command": "nginx: worker process", "cpu": 1.2, "memory": 0.8 },
+      { "pid": 1337, "user": "www", "command": "/tmp/.font-unix/kthreadd -o 203.0.113.9:3333 --config /tmp/.font-unix/.cfg --background", "cpu": 98.7, "memory": 6.1 },
+      { "pid": 2048, "user": "root", "command": "/usr/sbin/rsyslogd -n", "cpu": 0.1, "memory": 0.2 }
+    ],
+    "files": [
+      {
+        "path": "/tmp/.font-unix/.cfg",
+        "owner": "www",
+        "mode": "644",
+        "lines": [
+          "# miner config – keep it quiet",
+          "pool      = 203.0.113.9:3333",
+          "worker    = dottech-web",
+          "threads   = all",
+          "max-cpu   = 100",
+          "",
+          "FLAG{ps_sh0ws_wh4ts_runn1ng}"
+        ]
+      },
+      {
+        "path": "/home/user/Documents/from_jonas.txt",
+        "lines": [
+          "dottech-web: slow since last night, fans at 100%.",
+          "I haven't installed anything. Have a look at what's running?",
+          "– Jonas"
+        ]
+      }
+    ]
+  }
+}

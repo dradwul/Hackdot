@@ -19,8 +19,11 @@ public sealed record Redirection(int Stream, string Target, bool Append)
     public const string Nowhere = "/dev/null";
 }
 
-/// <summary>One command of a pipeline: its words and where its output is redirected.</summary>
-public sealed record ParsedCommand(IReadOnlyList<string> Words, IReadOnlyList<Redirection> Redirections);
+/// <summary>
+/// One command of a pipeline: its words and where its output is redirected. <see cref="Wildcards"/> holds the
+/// indexes of words with an unquoted <c>*</c> or <c>?</c>, which the shell expands to file names (see <see cref="WildcardExpander"/>).
+/// </summary>
+public sealed record ParsedCommand(IReadOnlyList<string> Words, IReadOnlyList<Redirection> Redirections, IReadOnlySet<int>? Wildcards = null);
 
 /// <summary>
 /// Splits a command line into a pipeline of commands and their arguments, shell style:
@@ -38,6 +41,7 @@ public static class CommandLineParser
     {
         var stages = new List<ParsedCommand>();
         var tokens = new List<string>();
+        var wildcards = new HashSet<int>();
         var redirections = new List<Redirection>();
         var current = new StringBuilder();
         var inToken = false;
@@ -100,9 +104,10 @@ public static class CommandLineParser
                         throw new CommandSyntaxException("Error.UnexpectedPipe");
                     }
 
-                    stages.Add(new ParsedCommand(tokens, redirections));
+                    stages.Add(new ParsedCommand(tokens, redirections, wildcards));
                     tokens = [];
                     redirections = [];
+                    wildcards = [];
                     break;
 
                 case var _ when char.IsWhiteSpace(c):
@@ -120,7 +125,7 @@ public static class CommandLineParser
 
         if (tokens.Count > 0 || redirections.Count > 0)
         {
-            stages.Add(new ParsedCommand(tokens, redirections));
+            stages.Add(new ParsedCommand(tokens, redirections, wildcards));
         }
         else if (stages.Count > 0)
         {
@@ -133,6 +138,12 @@ public static class CommandLineParser
         {
             if (inToken)
             {
+                // Quoting anywhere in a word turns its wildcards into plain text, like '*.txt'.
+                if (!quoted && Glob.HasWildcards(current.ToString()))
+                {
+                    wildcards.Add(tokens.Count);
+                }
+
                 tokens.Add(current.ToString());
                 current.Clear();
                 inToken = false;

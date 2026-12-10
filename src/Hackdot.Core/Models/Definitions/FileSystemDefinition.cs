@@ -31,6 +31,23 @@ public sealed class FileSystemDefinition
     public List<DirectoryDefinition> Directories { get; set; } = [];
 
     public List<FileDefinition> Files { get; set; } = [];
+
+    /// <summary>Running programs that <c>ps</c> lists. A process with the same pid in a later layer replaces it.</summary>
+    public List<ProcessDefinition> Processes { get; set; } = [];
+}
+
+public sealed class ProcessDefinition
+{
+    public required int Pid { get; set; }
+
+    public required string User { get; set; }
+
+    /// <summary>The full command line, e.g. <c>/usr/sbin/sshd -D</c>.</summary>
+    public required string Command { get; set; }
+
+    public double Cpu { get; set; }
+
+    public double Memory { get; set; } = 0.1;
 }
 
 public sealed class UserDefinition

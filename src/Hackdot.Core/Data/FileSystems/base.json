@@ -11,6 +11,12 @@
     { "path": "/tmp", "mode": "777" },
     { "path": "/var/www/html" }
   ],
+  "processes": [
+    { "pid": 1, "user": "root", "command": "/sbin/init" },
+    { "pid": 412, "user": "root", "command": "/usr/sbin/sshd -D", "memory": 0.3 },
+    { "pid": 530, "user": "root", "command": "/usr/sbin/cron -f" },
+    { "pid": 1201, "user": "user", "command": "-bash", "memory": 0.2 }
+  ],
   "files": [
     { "path": "/etc/hostname", "content": "dotos" },
     {
