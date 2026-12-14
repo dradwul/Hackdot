@@ -13,21 +13,49 @@ public class AchievementTests
 
     [Theory]
     [InlineData(0, "intern")]
-    [InlineData(249, "intern")]
-    [InlineData(250, "junior")]
-    [InlineData(4500, "lead")]
-    [InlineData(99999, "ciso")]
+    [InlineData(1499, "intern")]
+    [InlineData(1500, "junior")]
+    [InlineData(32000, "senior")]
+    [InlineData(999999, "ciso")]
     public void Ranks_FollowTheScore(int score, string rank)
     {
         Assert.Equal(rank, Ranks.For(score).Id);
     }
 
     [Fact]
-    public void Ranks_KnowTheNextOne()
+    public void Ranks_KnowTheNextOne_AndThePromotionsInBetween()
     {
         Assert.Equal("junior", Ranks.Next(0)!.Id);
-        Assert.Null(Ranks.Next(10000));
-        Assert.True(Ranks.All.Last().MinimumScore <= Catalog.Missions.Sum(mission => mission.Points));
+        Assert.Null(Ranks.Next(170000));
+        Assert.Equal(["pentester", "consultant"], Ranks.Between(1500, 15000).Select(rank => rank.Id));
+        Assert.Empty(Ranks.Between(1500, 5999));
+    }
+
+    [Fact]
+    public void TodaysMissions_ReachSeniorPentester_ButTheLadderGoesHigher()
+    {
+        // Everything the game hands out today: every mission without hints, and every phishing mail reported.
+        var everything = Catalog.Missions.Sum(mission => mission.Points) + Catalog.Phishing.Sum(phish => phish.Points);
+
+        Assert.Equal("senior", Ranks.For(everything).Id);
+        Assert.Equal("senior", Ranks.For((int)(everything * 0.7)).Id);   // even with quite a few hints
+        Assert.True(Ranks.All.Count(rank => rank.MinimumScore > everything) >= 3, "There should be ranks left for new chapters.");
+    }
+
+    [Fact]
+    public void EveryChapter_BringsAPromotion_UntilSenior()
+    {
+        // Roughly one promotion per chapter or two, so the ladder never goes quiet for long.
+        var score = 0;
+        var chaptersWithout = 0;
+
+        foreach (var chapter in Catalog.Missions.GroupBy(mission => mission.Chapter).TakeWhile(_ => Ranks.For(score).Id != "senior"))
+        {
+            var before = score;
+            score += chapter.Sum(mission => mission.Points);
+            chaptersWithout = Ranks.Between(before, score).Count == 0 ? chaptersWithout + 1 : 0;
+            Assert.True(chaptersWithout < 2, $"Chapter {chapter.Key} is the second chapter in a row without a promotion.");
+        }
     }
 
     [Fact]

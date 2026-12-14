@@ -107,4 +107,45 @@ public class MailTests
 
         Assert.Contains(Catalog.Validate(mission), message => message.Contains(error));
     }
+
+    [Fact]
+    public void EveryRankAboveIntern_HasOnePromotionMail()
+    {
+        Assert.Equal(Ranks.All.Skip(1).Select(rank => rank.Id), Catalog.Promotions.Select(mail => mail.Rank));
+
+        var placeholder = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z])\{[a-z]+\}");
+        Assert.All(Catalog.Promotions, mail =>
+        {
+            Assert.EndsWith("@" + MissionMail.Domain, mail.SenderAddress);
+            Assert.All(placeholder.Matches(mail.Subject.Get() + mail.Body.Get()), match => Assert.Equal(Hackdot.Core.Services.PlayerName.Placeholder, match.Value));
+        });
+    }
+
+    [Fact]
+    public void APromotion_ArrivesRightAfterTheMissionThatEarnedIt()
+    {
+        var state = new GameState(Catalog);
+
+        foreach (var mission in Catalog.Missions.Take(5))
+        {
+            state.Activate(mission);
+            state.SubmitFlag(mission.Flag);
+        }
+
+        Assert.DoesNotContain(state.Inbox, mail => mail.Id.StartsWith("rank/", StringComparison.Ordinal));
+
+        // Mission 6 takes the score past 1 500: Junior Pentester.
+        var sixth = Catalog.Missions[5];
+        state.Activate(sixth);
+        state.SubmitFlag(sixth.Flag);
+
+        var ids = state.Inbox.Select(mail => mail.Id).ToList();
+        Assert.Equal("junior", state.Rank.Id);
+        Assert.Equal(ids.IndexOf(Mailbox.IdOf(sixth, sixth.Mails.First(mail => mail.Trigger == MissionMail.Solved))) - 1, ids.IndexOf("rank/junior"));
+
+        var promotion = state.Inbox.First(mail => mail.Id == "rank/junior");
+        Assert.Equal("Vera Lind", promotion.From);
+        Assert.False(promotion.IsPhishing);
+        Assert.Null(promotion.Mission);
+    }
 }

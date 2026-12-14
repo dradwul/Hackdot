@@ -20,6 +20,7 @@ namespace Hackdot.Core.Services;
 [JsonSerializable(typeof(MissionDefinition))]
 [JsonSerializable(typeof(GameProgressSnapshot))]
 [JsonSerializable(typeof(PhishingDefinition))]
+[JsonSerializable(typeof(PromotionDefinition))]
 [JsonSerializable(typeof(GuideDefinition))]
 [JsonSerializable(typeof(TechniqueCardsDefinition))]
 [JsonSerializable(typeof(Desktop.DesktopIconsSnapshot))]

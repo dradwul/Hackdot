@@ -46,19 +46,38 @@ public static class Mailbox
 
     public static string IdOf(PhishingMail mail) => $"phishing/{mail.Id}";
 
+    public static string IdOf(PromotionMail mail) => $"rank/{mail.Rank}";
+
     /// <summary>
     /// The mails that have arrived, newest first: a mission's "assigned" mail once it is unlocked, its "solved" mail
-    /// once it is solved, and phishing mails right after the reply of the mission they follow. Solving a mission
-    /// brings the reply, maybe a phishing attempt, and the next job – the job on top.
+    /// once it is solved, phishing mails right after the reply of the mission they follow, and a promotion from Vera
+    /// right after the mission that took the player to a new rank. Solving a mission brings the reply, maybe a
+    /// promotion and a phishing attempt, and the next job – the job on top.
     /// </summary>
     public static IReadOnlyList<MailMessage> Arrived(GameState state)
     {
         var messages = new List<MailMessage>();
 
+        // The score as it grew, mission by mission – so a promotion lands right after the mission that earned it.
+        var score = 0;
+
         foreach (var mission in state.Catalog.Missions)
         {
             var index = state.Catalog.IndexOf(mission);
             var solved = state.Progress(mission).Completed;
+            var scoreBefore = score;
+            score += state.Progress(mission).PointsEarned
+                + state.Catalog.Phishing.Where(phish => phish.ArrivesAfter == mission.Id && state.Verdict(phish) == PhishingVerdict.Reported).Sum(phish => phish.Points);
+
+            foreach (var rank in Ranks.Between(scoreBefore, score))
+            {
+                if (state.Catalog.Promotions.FirstOrDefault(mail => mail.Rank == rank.Id) is { } promotion)
+                {
+                    messages.Add(new MailMessage(
+                        IdOf(promotion), (index * 10) + 6, promotion.From, promotion.SenderAddress, promotion.Role,
+                        promotion.Subject, promotion.Body, null, false, null));
+                }
+            }
 
             foreach (var mail in mission.Mails)
             {

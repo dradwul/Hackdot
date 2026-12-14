@@ -1,0 +1,153 @@
+/* Dims everything – the dock and open windows too – so the promotion gets the whole stage. */
+.promotion-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgb(5 9 14 / 0.78);
+    animation: promotion-fade 200ms ease-out;
+}
+
+.promotion-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 121;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(calc(100% - 2rem - var(--safe-left) - var(--safe-right)), 24rem);
+    padding: 1.4rem 1.2rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
+    border-radius: var(--radius);
+    background:
+        radial-gradient(circle at 50% 0, color-mix(in srgb, var(--warning) 14%, transparent), transparent 60%),
+        var(--surface);
+    box-shadow: var(--shadow-window), 0 0 60px -20px color-mix(in srgb, var(--warning) 45%, transparent);
+    text-align: center;
+    transform: translate(-50%, -50%);
+    animation: promotion-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.badge {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--warning) 18%, transparent);
+    color: var(--warning);
+    animation: promotion-rise 900ms ease-out 150ms both;
+}
+
+.label {
+    margin-top: 0.8rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warning);
+}
+
+h2 {
+    margin: 0.2rem 0 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.description {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+/* The career ladder: one step per rank, the ones reached lit up. */
+.ladder {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ladder li {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
+}
+
+.ladder li.reached {
+    background: color-mix(in srgb, var(--warning) 55%, var(--surface-2));
+}
+
+.ladder li.current {
+    background: var(--warning);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--warning) 70%, transparent);
+}
+
+.step {
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.next {
+    margin: 0.6rem 0 1rem;
+    font-size: 0.85rem;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.buttons button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondary {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+.primary {
+    border: 1px solid transparent;
+    background: var(--warning);
+    color: var(--bg);
+}
+
+.buttons button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@keyframes promotion-fade {
+    from { opacity: 0; }
+}
+
+@keyframes promotion-in {
+    from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); }
+}
+
+@keyframes promotion-rise {
+    0% { transform: translateY(8px); opacity: 0; }
+    60% { transform: translateY(-3px); opacity: 1; }
+    100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .promotion-scrim,
+    .promotion-card,
+    .badge { animation: none; }
+}

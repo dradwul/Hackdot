@@ -1,0 +1,93 @@
+@using Hackdot.Core.Services.Missions
+@implements IDisposable
+@inject GameService Game
+@inject ShellService Shell
+
+@* The level-up moment: a new rank gets its own card in the middle of the screen, with the whole career ladder –
+   so the player sees how far they've come and that there is more above. Vera's promotion mail is one tap away. *@
+@if (_rank is { } rank)
+{
+    <div class="promotion-scrim" aria-hidden="true" @onclick="Close"></div>
+    <section class="promotion-card" role="dialog" aria-modal="true" aria-labelledby="promotion-title"
+             aria-describedby="promotion-description" @onkeydown="OnKeyDown">
+        <span class="badge" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="m6 13 6-6 6 6" /><path d="m6 19 6-6 6 6" /></svg>
+        </span>
+        <span class="label">@L["Promotion.Label"]</span>
+        <h2 id="promotion-title">@L[$"Rank.{rank.Id}"]</h2>
+        <p id="promotion-description" class="description">@L[$"Rank.{rank.Id}.Description"]</p>
+
+        <ol class="ladder" aria-label="@L["Promotion.Ladder", Index(rank) + 1, Ranks.All.Count]">
+            @foreach (var step in Ranks.All)
+            {
+                var reached = step.MinimumScore <= rank.MinimumScore;
+                <li class="@(reached ? "reached" : null) @(step == rank ? "current" : null)" title="@L[$"Rank.{step.Id}"]"></li>
+            }
+        </ol>
+        <span class="step">@L["Promotion.Ladder", Index(rank) + 1, Ranks.All.Count]</span>
+
+        <p class="next">
+            @if (Ranks.Next(Game.State.TotalScore) is { } next)
+            {
+                @L["Rank.Next", next.MinimumScore - Game.State.TotalScore, L[$"Rank.{next.Id}"]]
+            }
+            else
+            {
+                @L["Rank.Top"]
+            }
+        </p>
+
+        <div class="buttons">
+            <button type="button" class="secondary" @onclick="OpenMail">@L["Promotion.ReadMail"]</button>
+            <button type="button" class="primary" @ref="_continue" @onclick="Close">@L["Promotion.Continue"]</button>
+        </div>
+    </section>
+}
+
+@code {
+    private Rank? _rank;
+    private ElementReference _continue;
+    private bool _focus;
+
+    protected override void OnInitialized() => Game.Rewarded += OnRewarded;
+
+    private void OnRewarded(Rewards rewards) => InvokeAsync(() =>
+    {
+        if (rewards.NewRank is { } rank)
+        {
+            _rank = rank;
+            _focus = true;
+            StateHasChanged();
+        }
+    });
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus && _rank is not null)
+        {
+            _focus = false;
+            await _continue.FocusAsync();
+        }
+    }
+
+    private static int Index(Rank rank) => Ranks.All.ToList().IndexOf(rank);
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            Close();
+        }
+    }
+
+    private void Close() => _rank = null;
+
+    private void OpenMail()
+    {
+        _rank = null;
+        Shell.Open(AppId.Mail);
+    }
+
+    public void Dispose() => Game.Rewarded -= OnRewarded;
+}

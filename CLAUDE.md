@@ -100,6 +100,10 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   Riktiga mejl kommer alltid från `@dottech.example` (`address` behövs bara om namnet inte ger rätt adress) och får ha
   en länk (`linkText`, ev. `linkUrl`). `subject`/`body` får innehålla `{player}` = spelarens förnamn (från
   inloggningen; `MailTests` stoppar andra `{…}`).
+- **Ranker och befordringar:** `Ranks.All` i Core. Stegen ska vara längre än spelet: dagens uppdrag räcker till
+  Senior Pentester, och det ska komma en befordran ungefär varje eller vartannat kapitel (`AchievementTests`). Varje
+  rank över Intern har ett mejl i `Data/Mail/promotions.json` och `Rank.{id}`/`Rank.{id}.Description` i
+  `SharedResource.resx`. En ny rank visas med `PromotionCard` (inte som notis).
 - **Phishing-mejl** ligger i `Data/Mail/phishing.json`: varje mejl kommer efter att uppdraget i `arrivesAfter` klarats,
   har en look-alike-adress (aldrig `@dottech.example`), en `bait`-knapp och minst två `redFlags`. Spelaren anmäler
   (`points`) eller går i fällan. Riktiga och falska mejl ska se likadana ut i appen – inget får avslöja svaret utom detaljerna.

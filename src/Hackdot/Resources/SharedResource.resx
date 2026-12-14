@@ -203,10 +203,25 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Rank.intern" xml:space="preserve"><value>Intern</value></data>
   <data name="Rank.junior" xml:space="preserve"><value>Junior Pentester</value></data>
   <data name="Rank.pentester" xml:space="preserve"><value>Pentester</value></data>
+  <data name="Rank.consultant" xml:space="preserve"><value>Security Consultant</value></data>
   <data name="Rank.senior" xml:space="preserve"><value>Senior Pentester</value></data>
   <data name="Rank.lead" xml:space="preserve"><value>Red Team Lead</value></data>
   <data name="Rank.architect" xml:space="preserve"><value>Security Architect</value></data>
+  <data name="Rank.head" xml:space="preserve"><value>Head of Security</value></data>
   <data name="Rank.ciso" xml:space="preserve"><value>Chief Security Officer</value></data>
+  <data name="Rank.intern.Description" xml:space="preserve"><value>Your first day at DotTech. Everything is new – start exploring.</value></data>
+  <data name="Rank.junior.Description" xml:space="preserve"><value>You can find your way around a system, read its files and spot what doesn't belong. Now the closed doors.</value></data>
+  <data name="Rank.pentester.Description" xml:space="preserve"><value>You break in with permission: hidden files, weak permissions, scheduled jobs and leaked passwords are your tools.</value></data>
+  <data name="Rank.consultant.Description" xml:space="preserve"><value>You don't just find the holes – you explain them and make sure they get fixed. Red team and blue team.</value></data>
+  <data name="Rank.senior.Description" xml:space="preserve"><value>Privilege escalation, incident response and whole networks. The others come to you with their questions now.</value></data>
+  <data name="Rank.lead.Description" xml:space="preserve"><value>You plan the attacks, lead the team and decide how far a test goes – within the rules.</value></data>
+  <data name="Rank.architect.Description" xml:space="preserve"><value>You know how systems break, so now you design them not to.</value></data>
+  <data name="Rank.head.Description" xml:space="preserve"><value>Vera's old desk is yours. The whole security team answers to you.</value></data>
+  <data name="Rank.ciso.Description" xml:space="preserve"><value>The top of the ladder: DotTech's security is your responsibility. From intern to the board room.</value></data>
+  <data name="Promotion.Label" xml:space="preserve"><value>Promoted!</value></data>
+  <data name="Promotion.Ladder" xml:space="preserve"><value>Rank {0} of {1}</value></data>
+  <data name="Promotion.ReadMail" xml:space="preserve"><value>Read Vera's mail</value></data>
+  <data name="Promotion.Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="Rank.Current" xml:space="preserve"><value>Your rank</value></data>
   <data name="Rank.Score" xml:space="preserve"><value>{0} points</value></data>
   <data name="Rank.Next" xml:space="preserve"><value>{0} more points to {1}</value></data>
@@ -248,7 +263,6 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Achievement.night-owl.Title" xml:space="preserve"><value>Night Owl</value></data>
   <data name="Achievement.night-owl.Description" xml:space="preserve"><value>Solve a mission between midnight and five in the morning.</value></data>
   <data name="Reward.Achievement" xml:space="preserve"><value>Achievement unlocked</value></data>
-  <data name="Reward.Rank" xml:space="preserve"><value>New rank</value></data>
   <data name="Reward.Card" xml:space="preserve"><value>New technique card</value></data>
   <data name="Mission.Counter" xml:space="preserve"><value>Mission {0} of {1}</value></data>
   <data name="Mission.Difficulty.Easy" xml:space="preserve"><value>Easy</value></data>

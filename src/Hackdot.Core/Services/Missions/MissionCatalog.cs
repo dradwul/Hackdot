@@ -16,14 +16,18 @@ public sealed partial class MissionCatalog
 
     public const string PhishingFile = "Mail/phishing.json";
 
+    public const string PromotionsFile = "Mail/promotions.json";
+
     private readonly FileSystemDefinition _serverFileSystem;
 
     public MissionCatalog(
         IEnumerable<MissionDefinition> missions,
         FileSystemDefinition baseFileSystem,
         IEnumerable<PhishingMail>? phishing = null,
-        FileSystemDefinition? serverFileSystem = null)
+        FileSystemDefinition? serverFileSystem = null,
+        IEnumerable<PromotionMail>? promotions = null)
     {
+        Promotions = [.. promotions ?? []];
         Missions = [.. missions.OrderBy(mission => mission.Order).ThenBy(mission => mission.Id, StringComparer.Ordinal)];
         Phishing = [.. phishing ?? []];
         _baseFileSystem = baseFileSystem;
@@ -35,12 +39,28 @@ public sealed partial class MissionCatalog
     /// <summary>The simulated phishing mails that arrive between missions.</summary>
     public IReadOnlyList<PhishingMail> Phishing { get; }
 
+    /// <summary>The mails that congratulate on a new rank.</summary>
+    public IReadOnlyList<PromotionMail> Promotions { get; }
+
     /// <summary>Loads the missions embedded in <c>Data/Missions/</c>.</summary>
     public static MissionCatalog LoadEmbedded() => new(
         EmbeddedContent.ReadAll(MissionFolder).Select(file => Parse(file.Content, file.Name)),
         FileSystemLoader.LoadEmbedded(FileSystemLoader.BaseFileSystem),
         ParsePhishing(EmbeddedContent.Read(PhishingFile)),
-        FileSystemLoader.LoadEmbedded(NetworkLoader.ServerFileSystem));
+        FileSystemLoader.LoadEmbedded(NetworkLoader.ServerFileSystem),
+        ParsePromotions(EmbeddedContent.Read(PromotionsFile)));
+
+    public static IReadOnlyList<PromotionMail> ParsePromotions(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(json, CoreJsonContext.Default.PromotionDefinition)?.Mails ?? [];
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"Invalid promotion mails: {ex.Message}", ex);
+        }
+    }
 
     public static IReadOnlyList<PhishingMail> ParsePhishing(string json)
     {

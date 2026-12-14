@@ -5,6 +5,14 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.24.0 – 2026-12-14
+
+- **Promotions**: a new rank now gets a proper moment – a card in the middle of the screen with your new title,
+  what it means and how far up the career ladder you are, plus a mail from Vera.
+- **A longer career ladder**: nine ranks, from Intern to Chief Security Officer, with new titles like *Security
+  Consultant* and *Head of Security*. Today's missions take you to Senior Pentester – the ranks above are waiting
+  for new chapters. Your rank is recalculated from your points, so it may be lower than before.
+
 ## 1.23.0 – 2026-12-14
 
 - **Networks – chapter 7**: you can now reach other machines. Three new missions in the DotTech lab network:

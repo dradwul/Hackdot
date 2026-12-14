@@ -7,17 +7,27 @@ public sealed record Rank(string Id, int MinimumScore);
 
 public static class Ranks
 {
-    /// <summary>From the first day at DotTech to the top of the security team. Lowest first.</summary>
+    /// <summary>
+    /// From the first day at DotTech to the top of the security team. Lowest first. The ladder is meant to be longer
+    /// than the game: today's missions take a good player to Senior Pentester, and the ranks above wait for new
+    /// chapters. Every step is a promotion with a mail from Vera, so it should come about once or twice a chapter.
+    /// </summary>
     public static readonly IReadOnlyList<Rank> All =
     [
         new("intern", 0),
-        new("junior", 250),
-        new("pentester", 1000),
-        new("senior", 2500),
-        new("lead", 4500),
-        new("architect", 7000),
-        new("ciso", 10000),
+        new("junior", 1500),
+        new("pentester", 6000),
+        new("consultant", 15000),
+        new("senior", 32000),
+        new("lead", 60000),
+        new("architect", 90000),
+        new("head", 125000),
+        new("ciso", 170000),
     ];
+
+    /// <summary>The ranks between two scores – the promotions earned by going from <paramref name="before"/> to <paramref name="after"/>.</summary>
+    public static IReadOnlyList<Rank> Between(int before, int after) =>
+        [.. All.Where(rank => rank.MinimumScore > before && rank.MinimumScore <= after)];
 
     public static Rank For(int score) => All.Last(rank => score >= rank.MinimumScore);
 

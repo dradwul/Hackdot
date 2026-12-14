@@ -1,0 +1,63 @@
+// Promotion mails: one per rank above Intern, arriving when the player reaches it.
+// Ranks that today's missions can't reach yet still get a mail, ready for later chapters.
+{
+  "schemaVersion": 1,
+  "mails": [
+    {
+      "rank": "junior",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Junior Pentester",
+      "body": "Hi {player},\n\nI've been watching your work, and it's time to make it official: from today you're a **Junior Pentester** at DotTech. No more coffee runs (well, fewer).\n\nA pentester breaks into our own systems – with permission – so that criminals can't. You've already shown you can read a system like a book. Next: getting past the doors that are meant to stay closed.\n\nWelcome to the team.\n\nVera"
+    },
+    {
+      "rank": "pentester",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Pentester",
+      "body": "Hi {player},\n\nThe \"junior\" goes. You're now a **Pentester**.\n\nYou find hidden files, read logs, crack weak spots in permissions and turn a scheduled job into a way in. That's the job. From now on I'll send you on assignments without holding your hand quite as much.\n\nVera"
+    },
+    {
+      "rank": "consultant",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Security Consultant",
+      "body": "Hi {player},\n\nCongratulations – you're now a **Security Consultant**.\n\nThat means people listen when you explain what went wrong and how to fix it. Finding the hole is half the job; making sure it's closed is the other half. You've done both, on both the red and the blue side.\n\nVera"
+    },
+    {
+      "rank": "senior",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Senior Pentester",
+      "body": "Hi {player},\n\nI don't hand this one out often. You're now a **Senior Pentester**.\n\nPrivilege escalation, incident response, whole networks – you've done it all, and done it properly: with permission, with notes, and with a report at the end. The others will come to you with questions now.\n\nThere are bigger titles above this one. Keep going, and you'll get there when the next jobs come in.\n\nVera"
+    },
+    {
+      "rank": "lead",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Red Team Lead",
+      "body": "Hi {player},\n\nYou're now our **Red Team Lead**. You plan the attacks, pick the team and decide how far we go – inside the rules we agree with the business, of course.\n\nTime to start teaching Max and Kim what you know.\n\nVera"
+    },
+    {
+      "rank": "architect",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Security Architect",
+      "body": "Hi {player},\n\nAfter all the holes you've found, you know better than anyone how systems should be built. So now you'll help build them: you're DotTech's **Security Architect**.\n\nVera"
+    },
+    {
+      "rank": "head",
+      "from": "Vera Lind",
+      "role": "Chief Security Officer",
+      "subject": "Promotion: Head of Security",
+      "body": "Hi {player},\n\nI've moved up a floor – and someone has to take my old desk. Congratulations, **Head of Security**. The team is yours.\n\nThe plant on the windowsill needs water on Fridays.\n\nVera"
+    },
+    {
+      "rank": "ciso",
+      "from": "Vera Lind",
+      "role": "Advisor to the Board",
+      "subject": "Promotion: Chief Security Officer",
+      "body": "Hi {player},\n\nThe board asked me who should be DotTech's next **Chief Security Officer**. I only had one name.\n\nFrom intern to the top. I'm proud of you.\n\nVera"
+    }
+  ]
+}
