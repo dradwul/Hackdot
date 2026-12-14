@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "dear-robots",
+  "order": 28,
+  "chapter": 7,
+  "difficulty": "medium",
+  "points": 4000,
+  "title": "Dear Robots",
+  "summary": "Robin's lab web server looks empty. robots.txt says otherwise.",
+  "briefing": "Last machine in the lab: `lab-web` at `192.0.2.10`, Robin's test web server. Port 80 is open – a **web server**. You don't need a login to talk to it: anyone on the network can ask for its pages.\n\nWith `curl` you fetch a page and see its **source**: the raw HTML, the way a browser gets it – including the comments the browser hides.\n\nThe start page says there's nothing to see. But many sites have a `robots.txt` file that tells search engines which folders to stay out of. Robin is moving a new admin site to lab-web, and Vera's proof code is somewhere on it.",
+  "objective": "Use curl to explore Robin's web server and find the page the robots were told to skip.",
+  "debrief": "`robots.txt` politely asked search engines to stay out of `/staging-admin/` – and in doing so told *you* exactly where to look. Inside, an HTML comment that the browser never shows pointed at a forgotten backup file, and the web server handed it to anyone who asked.\n\nThat's **web reconnaissance**: read `robots.txt`, read the page source, follow every lead. No password was cracked – the server simply served what was in its web folder.\n\nThe lessons: `robots.txt` is a request, not a lock – never list secret paths in it. Comments end up in the page. Keep backups and drafts out of the web folder, and put a real login in front of admin pages. Chapter 7 done – you've hacked your first network!",
+  "flag": "FLAG{r0b0ts_txt_1s_n0t_4_l0ck}",
+  "hints": [
+    "`robots.txt` tells search engines which folders **not** to visit – which also tells everyone else where the interesting folders are. And the HTML source of a page can hold comments the browser hides.",
+    "Run `curl http://192.0.2.10/robots.txt`, then fetch the folder it disallows with `curl http://192.0.2.10/<folder>/`. Read the HTML carefully – including the `<!-- comments -->`.",
+    "Run `curl http://192.0.2.10/staging-admin/backup-2026-02.txt`."
+  ],
+  "skills": [ "curl", "networks" ],
+  "techniques": [ "web-recon" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Last one: lab-web",
+      "body": "Hi {player},\n\nTwo for two. The last machine is lab-web, where Robin is building the new admin site. Robin says it's \"not public yet\".\n\nIt doesn't need to be public – it only needs a web server that answers. You don't need a login to read web pages, just curl.\n\nMission: **Dear Robots**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Robin Holm",
+      "role": "Developer",
+      "subject": "Re: Last one: lab-web",
+      "body": "Hi {player},\n\nIn my defence, I put it in robots.txt so Google wouldn't find it. I didn't think about… people.\n\nThe backup file is deleted, the comment is gone, and the admin site now has a real login. I've also learned that \"not linked from anywhere\" is not the same as \"secret\".\n\nThanks (I think),\nRobin"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-lab",
+    "files": [
+      {
+        "path": "/home/user/lab/inventory.txt",
+        "lines": [
+          "DotTech lab – machine inventory (Jonas, updated today)",
+          "",
+          "ADDRESS       NAME        WHAT                OWNER",
+          "192.0.2.10    lab-web     web server          Robin",
+          "192.0.2.20    lab-files   file server         Jonas",
+          "192.0.2.42    lab-old     UNPLUGGED           Jonas"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "lab-web",
+        "address": "192.0.2.10",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13" },
+          { "port": 80, "name": "http", "version": "nginx 1.24.0 (Ubuntu)" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "robin", "password": "n0t-th1s-t1me-r0b1n" } ],
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head><title>DotTech Lab</title></head>",
+                "<body>",
+                "  <h1>DotTech Lab</h1>",
+                "  <p>Nothing to see here yet. Move along!</p>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/robots.txt",
+              "lines": [
+                "User-agent: *",
+                "Disallow: /staging-admin/",
+                "Disallow: /tmp/"
+              ]
+            },
+            {
+              "path": "/var/www/html/staging-admin/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head><title>DotTech Admin (staging)</title></head>",
+                "<body>",
+                "  <h1>DotTech Admin</h1>",
+                "  <p>Coming soon. The login page is not ready yet.</p>",
+                "  <!-- TODO (Robin): delete backup-2026-02.txt before go-live!! -->",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/staging-admin/backup-2026-02.txt",
+              "lines": [
+                "Backup of the admin settings – February 2026",
+                "",
+                "admin_user = robin",
+                "admin_note = remember to add a real login before go-live",
+                "proof      = FLAG{r0b0ts_txt_1s_n0t_4_l0ck}"
+              ]
+            },
+            {
+              "path": "/var/www/html/tmp/notes.txt",
+              "mode": "600",
+              "lines": [ "Robin's scratch notes – not served to anyone (mode 600)." ]
+            }
+          ]
+        }
+      },
+      {
+        "hostname": "lab-files",
+        "address": "192.0.2.20",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13" },
+          { "port": 445, "name": "microsoft-ds", "version": "Samba smbd 4.19.5-Ubuntu" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "jonas", "password": "J0nas-l0ves-l1nux-2026" } ]
+        }
+      }
+    ]
+  }
+}

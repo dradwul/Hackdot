@@ -1,0 +1,34 @@
+// The shared base for the other machines on a mission's network: a plain Linux server.
+// Each machine in "network.hosts" adds its own users and files on top of this layer.
+{
+  "schemaVersion": 1,
+  "directories": [
+    { "path": "/home" },
+    { "path": "/tmp", "mode": "777" },
+    { "path": "/var/log" },
+    { "path": "/var/www/html" },
+    { "path": "/root", "owner": "root", "mode": "700" }
+  ],
+  "processes": [
+    { "pid": 1, "user": "root", "command": "/sbin/init" },
+    { "pid": 388, "user": "root", "command": "/usr/sbin/sshd -D", "memory": 0.3 },
+    { "pid": 502, "user": "root", "command": "/usr/sbin/cron -f" }
+  ],
+  "files": [
+    {
+      "path": "/etc/motd",
+      "lines": [
+        "Welcome to Ubuntu 24.04 LTS (GNU/Linux 6.8.0-45-generic x86_64)",
+        "",
+        "Authorized access only. All activity may be monitored and reported."
+      ]
+    },
+    {
+      "path": "/etc/passwd",
+      "lines": [
+        "root:x:0:0:root:/root:/bin/bash",
+        "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin"
+      ]
+    }
+  ]
+}

@@ -355,9 +355,79 @@ On a real computer you may only do this with permission – just like everything
 A rule like '/usr/bin/cat /var/log/*' looks harmless, but * matches any text – even '..' – so it can open far more than intended.</value></data>
   <data name="Cmd.sudo.Example1" xml:space="preserve"><value>What may I run as root?</value></data>
   <data name="Cmd.sudo.Example2" xml:space="preserve"><value>Read a log file as root (if a rule allows it)</value></data>
-  <data name="Cmd.exit.Summary" xml:space="preserve"><value>Go back to the user you were before su</value></data>
-  <data name="Cmd.exit.Details" xml:space="preserve"><value>After switching user with su, exit takes you back to the user you were before – and to the folder you were in.</value></data>
+  <data name="Cmd.exit.Summary" xml:space="preserve"><value>Go back to the user you were before su – or leave an ssh connection</value></data>
+  <data name="Cmd.exit.Details" xml:space="preserve"><value>After switching user with su, exit takes you back to the user you were before – and to the folder you were in. After logging in to another machine with ssh, exit closes the connection and takes you back.</value></data>
   <data name="Cmd.exit.Example1" xml:space="preserve"><value>Stop being the other user</value></data>
+
+  <!-- Network: ping, nmap, ssh, curl -->
+  <data name="Hint.FindHosts" xml:space="preserve"><value>Check the name – or find the machines on your network first: nmap -sn {0}</value></data>
+  <data name="Cmd.ping.Summary" xml:space="preserve"><value>Check if a machine is there and answers</value></data>
+  <data name="Cmd.ping.Details" xml:space="preserve"><value>Sends a few small packets to a machine and waits for the answers. If they come back, the machine is up – and the time shows how far away it is.
+
+  ping 192.0.2.10        four packets to that address
+  ping -c 2 lab-web      two packets, using the machine's name
+
+A machine has an address (like 192.0.2.10) and often a name. "localhost" is always the machine you are on.</value></data>
+  <data name="Cmd.ping.Example1" xml:space="preserve"><value>Ping your own machine</value></data>
+  <data name="Cmd.ping.Example2" xml:space="preserve"><value>Send two packets to 192.0.2.10</value></data>
+  <data name="Ping.UnknownHost" xml:space="preserve"><value>ping: {0}: Name or service not known</value></data>
+  <data name="Ping.InvalidCount" xml:space="preserve"><value>ping: invalid count of packets to transmit: '{0}' (use 1–20)</value></data>
+  <data name="Cmd.nmap.Summary" xml:space="preserve"><value>Scan for machines and open ports</value></data>
+  <data name="Cmd.nmap.Details" xml:space="preserve"><value>A port scanner. Every service on a machine listens on a numbered port – a door: 22 is ssh (log in), 80 is a web server. nmap knocks on the doors and lists the open ones.
+
+  nmap -sn 192.0.2.0/24   which machines are up in the network (no port scan)
+  nmap 192.0.2.10         the open ports on one machine
+  nmap -sV 192.0.2.10     … and which program and version answers on each
+  nmap -p 22,80 lab-web   only these ports
+
+Only scan networks you have permission to scan – on a real network, a scan is noticed.</value></data>
+  <data name="Cmd.nmap.Example1" xml:space="preserve"><value>Find the machines in a network</value></data>
+  <data name="Cmd.nmap.Example2" xml:space="preserve"><value>The open ports on one machine</value></data>
+  <data name="Cmd.nmap.Example3" xml:space="preserve"><value>The programs and versions behind the ports</value></data>
+  <data name="Nmap.OnlySlash24" xml:space="preserve"><value>nmap: '{0}': only a whole /24 network can be scanned here, like {1}</value></data>
+  <data name="Nmap.InvalidPorts" xml:space="preserve"><value>nmap: invalid port list '{0}' – use e.g. 22, 22,80 or 1-1024</value></data>
+  <data name="Nmap.TipVersions" xml:space="preserve"><value>Tip: add -sV to see which program (and version) answers on each port.</value></data>
+  <data name="Cmd.ssh.Summary" xml:space="preserve"><value>Log in to another machine</value></data>
+  <data name="Cmd.ssh.Details" xml:space="preserve"><value>Opens a terminal on another machine over the network. You need a user name and that user's password on the other machine; the letters are not shown while you type.
+
+  ssh deploy@192.0.2.42   log in as deploy
+  exit                    close the connection and come back
+
+The prompt shows where you are: deploy@lab-old means you are deploy on lab-old. Everything you type then runs on that machine.</value></data>
+  <data name="Cmd.ssh.Example1" xml:space="preserve"><value>Log in as admin on 192.0.2.10</value></data>
+  <data name="Cmd.ssh.Example2" xml:space="preserve"><value>Come back to your own machine</value></data>
+  <data name="Ssh.UnknownHost" xml:space="preserve"><value>ssh: Could not resolve hostname {0}: Name or service not known</value></data>
+  <data name="Ssh.NoRoute" xml:space="preserve"><value>ssh: connect to host {0} port {1}: No route to host</value></data>
+  <data name="Ssh.Refused" xml:space="preserve"><value>ssh: connect to host {0} port {1}: Connection refused</value></data>
+  <data name="Ssh.BadPort" xml:space="preserve"><value>ssh: Bad port '{0}'</value></data>
+  <data name="Ssh.RemoteCommand" xml:space="preserve"><value>ssh: running a command on the other machine isn't supported here. Log in first, then type it.</value></data>
+  <data name="Ssh.KnownHost" xml:space="preserve"><value>Warning: Permanently added '{0}' (ED25519) to the list of known hosts.</value></data>
+  <data name="Ssh.Password" xml:space="preserve"><value>{0}@{1}'s password:</value></data>
+  <data name="Ssh.Denied" xml:space="preserve"><value>{0}@{1}: Permission denied (publickey,password).</value></data>
+  <data name="Ssh.DeniedHint" xml:space="preserve"><value>Wrong user name or password. Check both and try again.</value></data>
+  <data name="Ssh.Connected" xml:space="preserve"><value>You are now {0} on {1}. Type exit to go back to {2}.</value></data>
+  <data name="Exit.BackOn" xml:space="preserve"><value>Back on {0} as {1}.</value></data>
+  <data name="Cmd.curl.Summary" xml:space="preserve"><value>Fetch a web page and show its source</value></data>
+  <data name="Cmd.curl.Details" xml:space="preserve"><value>Asks a web server for a page and prints what comes back – the raw HTML, the way a browser gets it, comments included.
+
+  curl http://192.0.2.10/             the start page
+  curl http://192.0.2.10/robots.txt   a file on the server
+  curl http://lab-web:8080/           a web server on another port
+  curl -i http://192.0.2.10/          show the headers too (status, server)
+
+A web server only hands out what is in its web folder (often /var/www/html) – but everything in there, to anyone who asks.</value></data>
+  <data name="Cmd.curl.Example1" xml:space="preserve"><value>The start page of a web server</value></data>
+  <data name="Cmd.curl.Example2" xml:space="preserve"><value>The robots.txt file</value></data>
+  <data name="Cmd.curl.Example3" xml:space="preserve"><value>The page with its headers</value></data>
+  <data name="Curl.Protocol" xml:space="preserve"><value>curl: (1) Protocol "{0}" not supported</value></data>
+  <data name="Curl.BadUrl" xml:space="preserve"><value>curl: (3) URL rejected: No host part in the URL '{0}'</value></data>
+  <data name="Curl.BadPort" xml:space="preserve"><value>curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535</value></data>
+  <data name="Curl.UnknownHost" xml:space="preserve"><value>curl: (6) Could not resolve host: {0}</value></data>
+  <data name="Curl.NoRoute" xml:space="preserve"><value>curl: (7) Failed to connect to {0} port {1}: No route to host</value></data>
+  <data name="Curl.Refused" xml:space="preserve"><value>curl: (7) Failed to connect to {0} port {1}: Connection refused</value></data>
+  <data name="Curl.TryPort" xml:space="preserve"><value>Tip: {0} has a web server on port {1}. Try: {2}</value></data>
+  <data name="Curl.NotHttp" xml:space="preserve"><value>curl: (1) Received HTTP/0.9 when not allowed</value></data>
+  <data name="Curl.NotWeb" xml:space="preserve"><value>Port {0} runs {1}, not a web server.</value></data>
 
   <!-- clear -->
   <data name="Cmd.clear.Summary" xml:space="preserve"><value>Clear the screen</value></data>

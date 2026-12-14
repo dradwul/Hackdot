@@ -23,7 +23,7 @@ public class MissionCatalogTests
                 "tick-tock", "night-shift",
                 "the-hook", "spray-and-pray", "uninvited",
                 "ask-first", "on-behalf-of", "strings-attached", "not-what-it-seems",
-                "whos-running-that", "escape-hatch", "paper-trail",
+                "whos-running-that", "escape-hatch", "paper-trail", "anyone-home", "door-number-22", "dear-robots",
             ],
             Catalog.Missions.Select(mission => mission.Id));
     }
@@ -246,6 +246,9 @@ public class MissionCatalogTests
     [InlineData("whos-running-that", "ps aux\ncat /tmp/.font-unix/.cfg")]
     [InlineData("escape-hatch", "sudo find . -exec /bin/sh \\; -quit\ncat /root/flag.txt")]
     [InlineData("paper-trail", "grep COMMAND /var/log/auth.log | grep -v apt\nls /var/log/sudo-io/max\ncat /var/log/sudo-io/max/session-0042.log")]
+    [InlineData("anyone-home", "nmap -sn 192.0.2.0/24\nnmap -sV 192.0.2.42")]
+    [InlineData("door-number-22", "grep -ri lab-old ~/lab\nssh deploy@192.0.2.42\nD3ploy!2019\nls -a ~/app\ncat ~/app/.env")]
+    [InlineData("dear-robots", "curl http://192.0.2.10/robots.txt\ncurl http://192.0.2.10/staging-admin/\ncurl http://192.0.2.10/staging-admin/backup-2026-02.txt")]
     public void EmbeddedMissions_CanBeSolvedInTheTerminal(string id, string solution)
     {
         // Each line is one submitted input (a command, or the answer to a prompt like "Password:").

@@ -225,6 +225,33 @@
       "summary": "sudo logs every command with the user and full command line, and can record whole root sessions. With `grep` you find the one odd line among thousands of routine ones.",
       "realWorld": "After an incident, investigators rebuild the timeline from logs: the login, the command that gave root, what was done next. A log only tells you which account – not who was behind it.",
       "defense": "Keep sudo logs and session recordings, send them to a separate log server attackers can't reach – and have someone actually read them, or let alerts do it."
+    },
+    {
+      "id": "network-scanning",
+      "title": "Network scanning",
+      "category": "Discovery",
+      "summary": "A port scanner like `nmap` finds the machines that are up in a network and the open ports on each – and `-sV` asks every service which program and version it is.",
+      "realWorld": "Scanning is step one of almost every attack on a network. Forgotten machines and old software versions show up in minutes – and attackers know which versions have holes.",
+      "defense": "Keep a list of every machine, scan your own network regularly, switch off what nobody uses and keep services from telling more than they need to.",
+      "attack": "T1046"
+    },
+    {
+      "id": "remote-login",
+      "title": "Logging in over the network",
+      "category": "Lateral movement",
+      "summary": "With a user name and password from one machine, `ssh` gets you onto the next. Each machine you reach can hold the key to another.",
+      "realWorld": "Attackers rarely stop at the first machine. They collect passwords from files, wikis and scripts and use them to move from machine to machine until they reach what they want.",
+      "defense": "Never keep passwords in documents, turn off unused accounts, use ssh keys instead of passwords – and two-factor login on anything important.",
+      "attack": "T1021.004"
+    },
+    {
+      "id": "web-recon",
+      "title": "Web reconnaissance",
+      "category": "Reconnaissance",
+      "summary": "`robots.txt`, page source and HTML comments often point at pages nobody was meant to find. A web server hands out everything in its web folder to anyone who asks.",
+      "realWorld": "Testers read robots.txt, page source, old backups and forgotten folders before anything else. Admin pages and backup files found this way are a classic way in.",
+      "defense": "Never list secret paths in robots.txt, strip comments before going live, keep backups out of the web folder and put a real login in front of admin pages.",
+      "attack": "T1594"
     }
   ]
 }

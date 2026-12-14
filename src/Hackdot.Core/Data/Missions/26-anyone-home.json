@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "anyone-home",
+  "order": 26,
+  "chapter": 7,
+  "difficulty": "easy",
+  "points": 3600,
+  "title": "Anyone Home?",
+  "summary": "Your first network. Find every machine in the DotTech lab – and the one nobody remembers.",
+  "briefing": "Until now you've worked on one computer at a time. Real companies have **networks**: many machines that talk to each other. Each one has an **address**, like `192.0.2.10`, and often a name.\n\nVera has given you written permission to test the DotTech **lab network**, `192.0.2.0/24` – that means every address from `192.0.2.0` to `192.0.2.255`. The rules are in `~/lab/scope.txt`, and Jonas's list of the lab machines is in `~/lab/inventory.txt`.\n\nThe question is simple: is the list right? Find out which machines are really there, and what runs on them. For this exercise Vera has hidden a proof code somewhere on the network.",
+  "objective": "Scan the lab network, find the machine that isn't on the list, and see what it's running.",
+  "debrief": "There were **three** machines, not two: `lab-old` at `192.0.2.42` wasn't on anyone's list. And it was running a home-made status service that told everyone its build tag – the proof code.\n\nThat's what **reconnaissance** looks like: `nmap -sn` finds the machines that are up, `nmap` lists the open **ports** (22 = ssh, 80 = web …), and `-sV` asks each service which program and version it is. Attackers start here, because forgotten machines run old software that nobody patches.\n\nThe lessons: keep an up-to-date list of every machine, scan your own network regularly (before someone else does), and switch off what nobody uses.",
+  "flag": "FLAG{n0b0dy_r3m3mb3rs_l4b_0ld}",
+  "hints": [
+    "A **port scanner** knocks on every machine in a network, and on every port (door) of each machine. Services often answer with their name and version – sometimes with more than they should.",
+    "Run `nmap -sn 192.0.2.0/24` to see which machines are up, and compare with `~/lab/inventory.txt`. Then scan the new machine with `nmap -sV <address>` to see what answers on each port.",
+    "Run `nmap -sV 192.0.2.42` and read the VERSION column of port 9000."
+  ],
+  "skills": [ "networks", "ping", "nmap" ],
+  "techniques": [ "network-scanning" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Chapter 7: the lab network",
+      "body": "Hi {player},\n\nTime to leave the single computer behind. You now have written permission – from me and Jonas – to test the DotTech lab network, 192.0.2.0/24. The rules are in ~/lab/scope.txt. Read them first: only the lab, nothing else.\n\nJonas says there are two machines in the lab. I'm not so sure. Scan it and tell me what's really there. I've hidden a proof code on the network for you to find.\n\nMission: **Anyone Home?**\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "Re: Chapter 7: the lab network",
+      "body": "lab-old?! That's my test box from 2019. I was SURE we switched it off when we moved the lab.\n\nApparently it has been sitting under a desk, running, for years. With a status service I wrote on a Friday afternoon and then forgot about.\n\nI'm updating the inventory. Please don't touch anything on it yet – Vera says that's your next job anyway.\n\nJonas"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-lab",
+    "files": [
+      {
+        "path": "/home/user/lab/scope.txt",
+        "lines": [
+          "PENETRATION TEST – RULES OF ENGAGEMENT",
+          "=======================================",
+          "",
+          "Tester:      you (DotTech security team)",
+          "Approved by: Vera Lind (Head of Security), Jonas Berg (IT)",
+          "",
+          "IN SCOPE",
+          "  The lab network 192.0.2.0/24 – every machine in it.",
+          "",
+          "ALLOWED",
+          "  - Scanning (ping, nmap)",
+          "  - Logging in with credentials you find during the test",
+          "  - Reading web pages and files",
+          "",
+          "NOT ALLOWED",
+          "  - Anything outside 192.0.2.0/24",
+          "  - Deleting or changing data",
+          "",
+          "Found something? Write it down and tell Vera."
+        ]
+      },
+      {
+        "path": "/home/user/lab/inventory.txt",
+        "lines": [
+          "DotTech lab – machine inventory (Jonas, updated 2024)",
+          "",
+          "ADDRESS       NAME        WHAT                OWNER",
+          "192.0.2.10    lab-web     web server          Robin",
+          "192.0.2.20    lab-files   file server         Jonas",
+          "",
+          "That's all of them. – J"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "lab-web",
+        "address": "192.0.2.10",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13" },
+          { "port": 80, "name": "http", "version": "nginx 1.24.0 (Ubuntu)" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "robin", "password": "n0t-th1s-t1me-r0b1n" } ],
+          "files": [
+            { "path": "/var/www/html/index.html", "lines": [ "<html><body><h1>DotTech Lab</h1><p>Nothing to see here yet.</p></body></html>" ] }
+          ]
+        }
+      },
+      {
+        "hostname": "lab-files",
+        "address": "192.0.2.20",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13" },
+          { "port": 445, "name": "microsoft-ds", "version": "Samba smbd 4.19.5-Ubuntu" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "jonas", "password": "J0nas-l0ves-l1nux-2026" } ]
+        }
+      },
+      {
+        "hostname": "lab-old",
+        "address": "192.0.2.42",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 7.6p1 Ubuntu 4ubuntu0.7" },
+          { "port": 9000, "name": "dottech-status", "version": "DotTech status service 0.3 (build tag: FLAG{n0b0dy_r3m3mb3rs_l4b_0ld})" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "deploy", "password": "D3ploy!2019-n0t-us3d" } ]
+        }
+      }
+    ]
+  }
+}

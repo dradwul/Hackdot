@@ -161,6 +161,25 @@
       ]
     },
     {
+      "id": "networks",
+      "title": "Networks, ports and services",
+      "body": "A **network** connects many computers. Each one has an **address** – like `192.0.2.10` – and often a name, like `lab-web`. `localhost` (or `127.0.0.1`) always means the machine you are on. A network written `192.0.2.0/24` means every address from `192.0.2.0` to `192.0.2.255`.\n\nOn each machine, programs called **services** wait for visitors on numbered **ports** – think of them as doors. Some well-known ones: **22** = ssh (log in), **80** = a web server (http), **443** = a web server with encryption (https), **445** = Windows/Samba file sharing.\n\nThe usual order in a test: `ping` to see if a machine answers, `nmap` to find machines and open ports, `nmap -sV` to see which program and version answers on each port – then `ssh` to log in with a password you found, or `curl` to read the web pages.\n\nWhen you log in with `ssh`, the prompt changes – `deploy@lab-old` means you are deploy on lab-old – and everything you type runs **there**. `exit` brings you back.\n\nScanning or logging in to machines without permission is illegal. In Hackdot every network is pretend, and the missions always give you permission first.",
+      "examples": [
+        {
+          "command": "ping -c 2 localhost",
+          "description": "Does your own machine answer?"
+        },
+        {
+          "command": "nmap -sV localhost",
+          "description": "Which ports are open on your machine, and what answers on them"
+        },
+        {
+          "command": "curl http://localhost/",
+          "description": "Fetch the start page of your own web server"
+        }
+      ]
+    },
+    {
       "id": "flags",
       "title": "What is a flag?",
       "body": "In Capture The Flag (CTF) games, a flag is a piece of text that proves you solved a challenge. In Hackdot every flag looks like `FLAG{some_secret_text}`.\n\nFlags often swap letters for numbers, like `p4ssw0rd`, so copy them carefully. Upper and lower case don't matter in Hackdot, but the `FLAG{` and `}` parts do.\n\nTip: keep track of anything interesting – passwords, file paths, ideas – in **dotNote**, the notebook on the desktop. Real hackers take notes all the time.",

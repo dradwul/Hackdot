@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "door-number-22",
+  "order": 27,
+  "chapter": 7,
+  "difficulty": "medium",
+  "points": 3800,
+  "title": "Door Number 22",
+  "summary": "lab-old has ssh open. Find a way in – old machines have old passwords.",
+  "briefing": "Your scan found `lab-old` at `192.0.2.42`: a forgotten test server with **port 22** open. That's **ssh** – the door you use to log in to a Linux machine over the network.\n\nTo log in you need a user name and a password on *that* machine. Nobody remembers them … but people write things down. Jonas exported the old lab wiki before it was shut down, and the export is in `~/lab/`.\n\nWhen you're in, the terminal is on lab-old: the prompt changes, and every command runs there. `exit` brings you back. Vera's proof code is somewhere in the account you get into.",
+  "objective": "Find the login for lab-old, log in with ssh and find the proof code in that account.",
+  "debrief": "The old wiki had it all: user `deploy`, password and address – written down in 2019 and never changed. One `ssh` later you were **on another machine**, with the prompt saying `deploy@lab-old`, and a hidden `.env` file held the app's secrets.\n\nThis is called **lateral movement**: using what you find on one machine to get into the next. Real attackers love it, because one weak link opens the whole chain.\n\nThe lessons: never keep passwords in wikis or documents, turn off accounts and machines that aren't used, and for ssh use **keys** instead of passwords – and two-factor where you can.",
+  "flag": "FLAG{0ld_w1k1_0ld_p4ssw0rd}",
+  "hints": [
+    "People write logins down – in notes, wikis and handover documents. Search the wiki export for the machine's name or for the word *password*.",
+    "Run `grep -ri lab-old ~/lab` to find the login. Then log in with `ssh user@192.0.2.42` and type the password (it isn't shown). On lab-old, `ls -a` shows hidden files too.",
+    "Run `ssh deploy@192.0.2.42`, type the password `D3ploy!2019`, then `cat ~/app/.env`."
+  ],
+  "skills": [ "ssh", "grep", "hidden-files" ],
+  "techniques": [ "remote-login" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "lab-old",
+      "body": "Hi {player},\n\nNice find. A forgotten machine with ssh open is exactly the kind of thing an attacker would try first.\n\nSee if you can get in. Jonas exported the old lab wiki before we shut it down – it's in ~/lab/. I have a feeling it says more than it should.\n\nMission: **Door Number 22**. Same rules as before: look, don't change anything.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "Re: lab-old",
+      "body": "…the password from the 2019 wiki. Still working. Of course it was.\n\nlab-old is unplugged now. Physically. I walked over there and pulled the cable.\n\nI've also searched the rest of the wiki export for passwords. Let's just say I have a long afternoon of changing them ahead of me.\n\nJonas"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-lab",
+    "files": [
+      {
+        "path": "/home/user/lab/scope.txt",
+        "lines": [
+          "PENETRATION TEST – RULES OF ENGAGEMENT",
+          "",
+          "In scope:    the lab network 192.0.2.0/24",
+          "Allowed:     scanning, logging in with credentials found during the test, reading",
+          "Not allowed: anything outside the lab, deleting or changing data",
+          "",
+          "Approved by: Vera Lind, Jonas Berg"
+        ]
+      },
+      {
+        "path": "/home/user/lab/inventory.txt",
+        "lines": [
+          "DotTech lab – machine inventory (Jonas, updated today)",
+          "",
+          "ADDRESS       NAME        WHAT                OWNER",
+          "192.0.2.10    lab-web     web server          Robin",
+          "192.0.2.20    lab-files   file server         Jonas",
+          "192.0.2.42    lab-old     ??? old test box    Jonas (oops)"
+        ]
+      },
+      {
+        "path": "/home/user/lab/wiki-export/printers.txt",
+        "lines": [
+          "== Printers ==",
+          "The printer on floor 2 is called 'Gutenberg'. It jams if you look at it.",
+          "Toner is in the cupboard next to the kitchen."
+        ]
+      },
+      {
+        "path": "/home/user/lab/wiki-export/lab-machines.txt",
+        "lines": [
+          "== Lab machines (2019) ==",
+          "",
+          "lab-web    – Robin's test web server. Ask Robin for access.",
+          "lab-files  – shared files for the lab. Log in with your own account.",
+          "lab-old    – Jonas's test server for the deploy scripts.",
+          "             Address: 192.0.2.42",
+          "             Login:   deploy / D3ploy!2019",
+          "             (TODO: change the password when the project is done)",
+          "",
+          "Last edited: 2019-11-04 by jonas"
+        ]
+      },
+      {
+        "path": "/home/user/lab/wiki-export/onboarding.txt",
+        "lines": [
+          "== Onboarding ==",
+          "1. Get your laptop from Jonas.",
+          "2. Pick a strong password. Never write it down!",
+          "3. Coffee machine: press the big button. Twice."
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "lab-web",
+        "address": "192.0.2.10",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13" },
+          { "port": 80, "name": "http", "version": "nginx 1.24.0 (Ubuntu)" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "robin", "password": "n0t-th1s-t1me-r0b1n" } ],
+          "files": [
+            { "path": "/var/www/html/index.html", "lines": [ "<html><body><h1>DotTech Lab</h1><p>Nothing to see here yet.</p></body></html>" ] }
+          ]
+        }
+      },
+      {
+        "hostname": "lab-files",
+        "address": "192.0.2.20",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13" },
+          { "port": 445, "name": "microsoft-ds", "version": "Samba smbd 4.19.5-Ubuntu" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "jonas", "password": "J0nas-l0ves-l1nux-2026" } ]
+        }
+      },
+      {
+        "hostname": "lab-old",
+        "address": "192.0.2.42",
+        "services": [
+          { "port": 22, "name": "ssh", "version": "OpenSSH 7.6p1 Ubuntu 4ubuntu0.7" },
+          { "port": 9000, "name": "dottech-status", "version": "DotTech status service 0.3" }
+        ],
+        "fileSystem": {
+          "users": [ { "name": "deploy", "password": "D3ploy!2019" } ],
+          "directories": [
+            { "path": "/home/deploy", "owner": "deploy", "mode": "700" }
+          ],
+          "files": [
+            {
+              "path": "/etc/motd",
+              "lines": [
+                "Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-213-generic x86_64)",
+                "",
+                "  This Ubuntu release is no longer supported.",
+                "  *** System restart required ***"
+              ]
+            },
+            {
+              "path": "/home/deploy/README.txt",
+              "owner": "deploy",
+              "lines": [
+                "deploy scripts for the 2019 lab project.",
+                "The app lives in ~/app. Settings are in the usual place."
+              ]
+            },
+            {
+              "path": "/home/deploy/app/deploy.sh",
+              "owner": "deploy",
+              "mode": "755",
+              "lines": [
+                "#!/bin/sh",
+                "# Reads its settings from .env in this folder",
+                "echo 'Deploying…'"
+              ]
+            },
+            {
+              "path": "/home/deploy/app/.env",
+              "owner": "deploy",
+              "mode": "600",
+              "lines": [
+                "# Settings for the deploy scripts. DO NOT SHARE.",
+                "DB_HOST=192.0.2.20",
+                "DB_USER=deploy",
+                "DB_PASSWORD=sup3r-s3cr3t-db",
+                "PROOF=FLAG{0ld_w1k1_0ld_p4ssw0rd}"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

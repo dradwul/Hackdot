@@ -32,6 +32,18 @@ public sealed class VirtualFileSystem
 
     public VirtualDirectory Root { get; }
 
+    private VirtualNetwork? _network;
+
+    /// <summary>
+    /// The machines this computer can reach (<c>ping</c>, <c>nmap</c>, <c>ssh</c>, <c>curl</c>). Unless a mission
+    /// adds more, it is just this computer.
+    /// </summary>
+    public VirtualNetwork Network
+    {
+        get => _network ??= VirtualNetwork.Alone(this);
+        set => _network = value;
+    }
+
     public IReadOnlyList<VirtualUser> Users => _users;
 
     /// <summary>The running programs <c>ps</c> shows, by process id.</summary>

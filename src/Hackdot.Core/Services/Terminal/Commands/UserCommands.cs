@@ -75,7 +75,7 @@ public sealed class SuCommand : ICommand
     }
 }
 
-/// <summary><c>exit</c>: go back to the user you were before <c>su</c>.</summary>
+/// <summary><c>exit</c>: go back to the user you were before <c>su</c> – or close an <c>ssh</c> connection.</summary>
 public sealed class ExitCommand : ICommand
 {
     public string Name => "exit";
@@ -89,6 +89,13 @@ public sealed class ExitCommand : ICommand
         if (context.Session.PopUser())
         {
             context.Output.WriteLine(context.Localize("Exit.Back", context.Session.User.Name), OutputStyle.Muted);
+        }
+        else if (context.Interpreter.Disconnect() is { } closed)
+        {
+            // Logged in with ssh: exit closes the connection and the terminal is back where it was.
+            var session = context.Interpreter.Session;
+            context.Output.WriteLine($"Connection to {closed.FileSystem.Hostname} closed.");
+            context.Output.WriteLine(context.Localize("Exit.BackOn", session.FileSystem.Hostname, session.User.Name), OutputStyle.Muted);
         }
         else
         {

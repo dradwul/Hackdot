@@ -98,7 +98,7 @@ public class SudoTests
     [Theory]
     [InlineData("sudo cat /root/flag.txt", "Sorry, user user is not allowed to execute '/usr/bin/cat /root/flag.txt' as root on dotos. Type 'sudo -l' to see what you may run.")]
     [InlineData("sudo ls /root", "Sorry, user user is not allowed to execute 'ls /root' as root on dotos. Type 'sudo -l' to see what you may run.")]
-    [InlineData("sudo nmap", "sudo: nmap: command not found")]
+    [InlineData("sudo hydra", "sudo: hydra: command not found")]
     [InlineData("sudo", "sudo: missing operand. Try 'help sudo'.")]
     public void Sudo_RefusesWhatIsNotAllowed(string command, string error)
     {

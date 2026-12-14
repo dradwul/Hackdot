@@ -16,11 +16,18 @@ public sealed partial class MissionCatalog
 
     public const string PhishingFile = "Mail/phishing.json";
 
-    public MissionCatalog(IEnumerable<MissionDefinition> missions, FileSystemDefinition baseFileSystem, IEnumerable<PhishingMail>? phishing = null)
+    private readonly FileSystemDefinition _serverFileSystem;
+
+    public MissionCatalog(
+        IEnumerable<MissionDefinition> missions,
+        FileSystemDefinition baseFileSystem,
+        IEnumerable<PhishingMail>? phishing = null,
+        FileSystemDefinition? serverFileSystem = null)
     {
         Missions = [.. missions.OrderBy(mission => mission.Order).ThenBy(mission => mission.Id, StringComparer.Ordinal)];
         Phishing = [.. phishing ?? []];
         _baseFileSystem = baseFileSystem;
+        _serverFileSystem = serverFileSystem ?? new FileSystemDefinition();
     }
 
     public IReadOnlyList<MissionDefinition> Missions { get; }
@@ -32,7 +39,8 @@ public sealed partial class MissionCatalog
     public static MissionCatalog LoadEmbedded() => new(
         EmbeddedContent.ReadAll(MissionFolder).Select(file => Parse(file.Content, file.Name)),
         FileSystemLoader.LoadEmbedded(FileSystemLoader.BaseFileSystem),
-        ParsePhishing(EmbeddedContent.Read(PhishingFile)));
+        ParsePhishing(EmbeddedContent.Read(PhishingFile)),
+        FileSystemLoader.LoadEmbedded(NetworkLoader.ServerFileSystem));
 
     public static IReadOnlyList<PhishingMail> ParsePhishing(string json)
     {
@@ -63,9 +71,21 @@ public sealed partial class MissionCatalog
 
     public int IndexOf(MissionDefinition mission) => Missions.ToList().IndexOf(mission);
 
-    /// <summary>A fresh file system for the mission: the base system with the mission's files on top.</summary>
-    public VirtualFileSystem CreateFileSystem(MissionDefinition mission) =>
-        FileSystemLoader.Build(_baseFileSystem, mission.FileSystem);
+    /// <summary>
+    /// A fresh file system for the mission: the base system with the mission's files on top, connected to the
+    /// mission's other machines (if it has any).
+    /// </summary>
+    public VirtualFileSystem CreateFileSystem(MissionDefinition mission)
+    {
+        var fileSystem = FileSystemLoader.Build(_baseFileSystem, mission.FileSystem);
+
+        if (mission.Network is { } network)
+        {
+            NetworkLoader.Connect(fileSystem, network, _serverFileSystem);
+        }
+
+        return fileSystem;
+    }
 
     /// <summary>
     /// Checks that a mission can actually be played: required texts, three hints and – most importantly –
@@ -119,14 +139,19 @@ public sealed partial class MissionCatalog
             return errors;
         }
 
-        var allFiles = VirtualFileSystem.Descendants(fileSystem.Root).OfType<VirtualFile>().ToList();
-        var flagFiles = allFiles.Where(file => ContainsSecret(file.Content, mission.Flag)).ToList();
+        var network = fileSystem.Network;
+        var allFiles = network.Hosts
+            .SelectMany(host => VirtualFileSystem.Descendants(host.FileSystem.Root).OfType<VirtualFile>().Select(file => new HostFile(host.FileSystem, file)))
+            .ToList();
+        var flagFiles = allFiles.Where(file => ContainsSecret(file.File.Content, mission.Flag)).ToList();
+        var publicText = PublicText(network);
+        var flagIsPublic = publicText.Any(text => ContainsSecret(text, mission.Flag));
 
-        if (flagFiles.Count == 0)
+        if (flagFiles.Count == 0 && !flagIsPublic)
         {
             errors.Add($"The flag {mission.Flag} does not appear in any file.");
         }
-        else if (!ReachableUsers(fileSystem, allFiles).Any(session => flagFiles.Any(file => CanReadFile(session, file))))
+        else if (!flagIsPublic && !ReachableUsers(network, allFiles, publicText).Any(session => flagFiles.Any(file => CanReadFile(session, file))))
         {
             errors.Add($"The flag {mission.Flag} is only in files the player cannot read – not even as another user whose password can be found.");
         }
@@ -134,15 +159,30 @@ public sealed partial class MissionCatalog
         return errors;
     }
 
+    /// <summary>A file and the machine it is on.</summary>
+    private sealed record HostFile(VirtualFileSystem FileSystem, VirtualFile File);
+
+    /// <summary>What anyone on the network can read without logging in: web pages and the versions services announce.</summary>
+    private static List<string> PublicText(VirtualNetwork network) =>
+    [
+        .. network.Hosts.SelectMany(host => host.Services
+            .Where(service => service.IsWeb)
+            .SelectMany(service => WebServer.PublicFiles(host.FileSystem, service))
+            .Select(file => file.Content)),
+        .. network.Hosts.SelectMany(host => host.Services).Select(service => service.Version).OfType<string>(),
+    ];
+
     /// <summary>
     /// The users a player can become, step by step like a real attack: the starting user, accounts without a
     /// password, accounts whose password appears in a file a reachable user can read, the users a reachable user
     /// may run commands as with sudo (root, or e.g. <c>(kim)</c>), the owner of a set-user-ID program a reachable
     /// user may run, and the user of a cron job whose script a reachable user can change. Those are assumed to be exploitable – the mission's solution test proves it.
+    /// On another machine of the network, any account with ssh and a password that can be found (in a file or on a
+    /// web page) – and from there the same steps as above.
     /// </summary>
-    private static List<ShellSession> ReachableUsers(VirtualFileSystem fileSystem, List<VirtualFile> allFiles)
+    private static List<ShellSession> ReachableUsers(VirtualNetwork network, List<HostFile> allFiles, List<string> publicText)
     {
-        var reachable = new List<ShellSession> { new(fileSystem) };
+        var reachable = new List<ShellSession> { new(network.Local.FileSystem) };
         bool foundMore;
 
         do
@@ -150,28 +190,44 @@ public sealed partial class MissionCatalog
             foundMore = false;
             var readableText = allFiles
                 .Where(file => reachable.Any(session => CanReadFile(session, file)))
-                .Select(file => file.Content)
+                .Select(file => file.File.Content)
+                .Concat(publicText)
                 .ToList();
-            var sudoRules = reachable.SelectMany(session => Sudoers.RulesFor(fileSystem, session.User.Name)).ToList();
-            var setUidOwners = SetUidPrograms.All(fileSystem, CommandInterpreter.DefaultCommands().Select(command => command.Name))
-                .Where(program => reachable.Any(session => session.CanExecute(program)))
-                .Select(program => program.Owner)
-                .ToHashSet(StringComparer.Ordinal);
-            var cronUsers = Cron.Jobs(fileSystem)
-                .Where(job => job.ScriptPath is { } path && fileSystem.GetFile(path) is { } script
-                    && reachable.Any(session => session.CanWrite(script)))
-                .Select(job => job.User)
-                .ToHashSet(StringComparer.Ordinal);
 
-            foreach (var user in fileSystem.Users.Where(user => reachable.All(session => session.User != user)))
+            foreach (var host in network.Hosts)
             {
-                var passwordKnown = user.CanLogIn
-                    && (!user.RequiresPassword || readableText.Any(text => ContainsSecret(text, user.Password!)));
+                var fileSystem = host.FileSystem;
+                var here = reachable.Where(session => session.FileSystem == fileSystem).ToList();
 
-                if (passwordKnown || sudoRules.Any(rule => rule.CanRunAs(user.Name)) || setUidOwners.Contains(user.Name) || cronUsers.Contains(user.Name))
+                // To get onto another machine you need ssh – after that, it is like any other computer.
+                if (here.Count == 0 && !host.Services.Any(service => service.IsSsh))
                 {
-                    reachable.Add(new ShellSession(fileSystem, user.Name));
-                    foundMore = true;
+                    continue;
+                }
+
+                var sudoRules = here.SelectMany(session => Sudoers.RulesFor(fileSystem, session.User.Name)).ToList();
+                var setUidOwners = SetUidPrograms.All(fileSystem, CommandInterpreter.DefaultCommands().Select(command => command.Name))
+                    .Where(program => here.Any(session => session.CanExecute(program)))
+                    .Select(program => program.Owner)
+                    .ToHashSet(StringComparer.Ordinal);
+                var cronUsers = Cron.Jobs(fileSystem)
+                    .Where(job => job.ScriptPath is { } path && fileSystem.GetFile(path) is { } script
+                        && here.Any(session => session.CanWrite(script)))
+                    .Select(job => job.User)
+                    .ToHashSet(StringComparer.Ordinal);
+
+                foreach (var user in fileSystem.Users.Where(user => here.All(session => session.User != user)))
+                {
+                    // su works without a password for accounts that have none; ssh never logs in without one.
+                    var passwordKnown = user.CanLogIn && (user.RequiresPassword
+                        ? readableText.Any(text => ContainsSecret(text, user.Password ?? ""))
+                        : here.Count > 0);
+
+                    if (passwordKnown || sudoRules.Any(rule => rule.CanRunAs(user.Name)) || setUidOwners.Contains(user.Name) || cronUsers.Contains(user.Name))
+                    {
+                        reachable.Add(new ShellSession(fileSystem, user.Name));
+                        foundMore = true;
+                    }
                 }
             }
         }
@@ -179,6 +235,9 @@ public sealed partial class MissionCatalog
 
         return reachable;
     }
+
+    private static bool CanReadFile(ShellSession session, HostFile file) =>
+        session.FileSystem == file.FileSystem && CanReadFile(session, file.File);
 
     // CanRead also checks that every folder on the way can be passed through. The owner of a file can always
     // read it in the end: they may chmod it, whatever its permissions are.

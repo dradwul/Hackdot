@@ -69,4 +69,7 @@ public sealed class MissionDefinition
 
     /// <summary>Files on top of the shared base system.</summary>
     public FileSystemDefinition FileSystem { get; set; } = new();
+
+    /// <summary>Other machines the player can reach with <c>ping</c>, <c>nmap</c>, <c>ssh</c> and <c>curl</c>.</summary>
+    public NetworkDefinition? Network { get; set; }
 }

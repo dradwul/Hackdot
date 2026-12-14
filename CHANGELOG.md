@@ -5,6 +5,16 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.23.0 – 2026-12-14
+
+- **Networks – chapter 7**: you can now reach other machines. Three new missions in the DotTech lab network:
+  *Anyone Home?* (scan the network and find the machine nobody remembers), *Door Number 22* (log in to it
+  with a password from an old wiki) and *Dear Robots* (read a web server that "isn't public yet").
+- **Four new commands**: `ping` (is a machine there?), `nmap` (which machines and ports are open, and what runs
+  on them), `ssh` (log in to another machine – the prompt shows where you are, `exit` brings you back) and
+  `curl` (fetch a web page and see its source).
+- A new Guide topic, *Networks, ports and services*, and three new technique cards.
+
 ## 1.22.0 – 2026-12-14
 
 - **A more real terminal**: you now type on the last line of the output, after the full prompt

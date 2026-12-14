@@ -34,7 +34,41 @@ public sealed class CommandInterpreter
         _commandsByName = Commands.Concat(_hiddenCommands).ToDictionary(command => command.Name, StringComparer.OrdinalIgnoreCase);
     }
 
-    public ShellSession Session { get; }
+    /// <summary>Who and where you are. Changes when you log in to another machine with <c>ssh</c>.</summary>
+    public ShellSession Session { get; private set; }
+
+    private readonly Stack<ShellSession> _connections = new();
+
+    private readonly HashSet<string> _knownHosts = new(StringComparer.Ordinal);
+
+    /// <summary>The terminal is logged in to another machine (with <c>ssh</c>); <c>exit</c> goes back.</summary>
+    public bool IsRemote => _connections.Count > 0;
+
+    /// <summary>The machine you would return to with <c>exit</c>, if you are logged in to another one.</summary>
+    public string? PreviousHostname => _connections.TryPeek(out var previous) ? previous.FileSystem.Hostname : null;
+
+    /// <summary>Logs the terminal in to another machine, remembering where it was so <c>exit</c> can go back.</summary>
+    internal void Connect(ShellSession remote)
+    {
+        _connections.Push(Session);
+        Session = remote;
+    }
+
+    /// <summary>Closes the connection to the machine you are logged in to. Returns the session that was closed, or <c>null</c>.</summary>
+    internal ShellSession? Disconnect()
+    {
+        if (!_connections.TryPop(out var previous))
+        {
+            return null;
+        }
+
+        var closed = Session;
+        Session = previous;
+        return closed;
+    }
+
+    /// <summary>Remembers a machine like <c>~/.ssh/known_hosts</c>. Returns <c>true</c> the first time.</summary>
+    internal bool AddKnownHost(string address) => _knownHosts.Add(address);
 
     public IStringLocalizer Text { get; }
 
@@ -68,6 +102,10 @@ public sealed class CommandInterpreter
         new WhoamiCommand(),
         new SuCommand(),
         new SudoCommand(),
+        new PingCommand(),
+        new NmapCommand(),
+        new SshCommand(),
+        new CurlCommand(),
         new ExitCommand(),
         new HistoryCommand(),
         new ClearCommand(),
@@ -216,7 +254,9 @@ public sealed class CommandInterpreter
             return new CommandResult([OutputLine.Error(Text[ex.ResourceKey])], clearScreen: false);
         }
 
-        var startTime = Session.FileSystem.Now;
+        // The machine the command started on: after 'exit' the terminal may be somewhere else.
+        var machine = Session.FileSystem;
+        var startTime = machine.Now;
         var lines = new List<OutputLine>();
         string? standardInput = null;
         var clearScreen = false;
@@ -243,12 +283,12 @@ public sealed class CommandInterpreter
 
         if (RunsScheduledJobs)
         {
-            PassTime(startTime);
+            PassTime(machine, startTime);
 
             var wroteFile = pipeline.SelectMany(command => command.Redirections)
                 .Any(redirection => redirection.Target is not (Redirection.Nowhere or Redirection.ToOutput));
             CommandRan?.Invoke(new Missions.CommandRun(
-                [.. pipeline.Select(command => command.Words)], ranAsRoot || Session.User.IsRoot, wroteFile, Session.FileSystem.Now - startTime));
+                [.. pipeline.Select(command => command.Words)], ranAsRoot || Session.User.IsRoot, wroteFile, machine.Now - startTime));
         }
 
         return clearScreen ? new CommandResult([], clearScreen: true) : new CommandResult(lines, clearScreen: false);
@@ -428,9 +468,8 @@ public sealed class CommandInterpreter
     /// Time moves on a minute for every command (plus whatever <c>sleep</c> added). Cron jobs that were due in that
     /// time run now, in the background: their output goes nowhere, like on a real server.
     /// </summary>
-    private void PassTime(DateTime startTime)
+    private void PassTime(VirtualFileSystem fileSystem, DateTime startTime)
     {
-        var fileSystem = Session.FileSystem;
         fileSystem.Now = fileSystem.Now.AddMinutes(1);
 
         var minute = new DateTime(startTime.Year, startTime.Month, startTime.Day, startTime.Hour, startTime.Minute, 0).AddMinutes(1);
@@ -440,14 +479,13 @@ public sealed class CommandInterpreter
         {
             foreach (var job in Cron.Jobs(fileSystem).Where(job => job.IsDue(minute)))
             {
-                RunJob(job, minute);
+                RunJob(fileSystem, job, minute);
             }
         }
     }
 
-    private void RunJob(CronJob job, DateTime time)
+    private void RunJob(VirtualFileSystem fileSystem, CronJob job, DateTime time)
     {
-        var fileSystem = Session.FileSystem;
 
         if (fileSystem.FindUser(job.User) is not { } user)
         {
