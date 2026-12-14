@@ -30,6 +30,7 @@ public class DotSnakeCommandTests
         string? requested = null;
         terminal.AppRequested += app => requested = app;
 
+        Assert.Equal("dotsnake  README", terminal.Run("ls /usr/games"));
         Assert.Contains("dotsnake", terminal.Run("cat /usr/games/README"));
         terminal.Run("/usr/games/dotsnake");
 

@@ -12,13 +12,42 @@
         <MissionStrip />
     }
 
-    @* column-reverse keeps the view pinned to the newest output without any JavaScript. *@
-    <div class="scrollback" data-menu="terminal" role="log" aria-live="polite" aria-label="@L["Terminal.Output"]">
-        <div class="lines">
-            @foreach (var line in Terminal.Lines)
-            {
-                <TerminalLine @key="line" Line="line" />
-            }
+    @* column-reverse keeps the view pinned to the newest output without any JavaScript. Like a real terminal, the
+       line you type on is the last line of the output; clicking the empty screen (with a mouse) puts the cursor there. *@
+    <div class="scrollback" data-menu="terminal"
+         onclick="if (matchMedia('(pointer: fine)').matches && !getSelection().toString() && event.target.closest('button, input') === null) document.getElementById('terminal-input')?.focus()">
+        <div class="screen">
+            <div class="lines" role="log" aria-live="polite" aria-label="@L["Terminal.Output"]">
+                @foreach (var line in Terminal.Lines)
+                {
+                    <TerminalLine @key="line" Line="line" />
+                }
+            </div>
+
+            @* Tab completes instead of moving focus away from the input (Blazor can't cancel only some keys). *@
+            <form class="input-row" @onsubmit="SubmitAsync" onkeydown="if (event.key === 'Tab' && !event.shiftKey) event.preventDefault()">
+                <label class="prompt" for="terminal-input">
+                    @if (Terminal.PendingInputLabel is { } question)
+                    {
+                        <span class="prompt-question">@question</span>
+                    }
+                    else
+                    {
+                        <span class="prompt-user @(Terminal.IsRoot ? "root" : null)">@Terminal.UserName@@@Terminal.Hostname</span><span class="prompt-colon">:</span><span class="prompt-path">@Terminal.DisplayDirectory</span><span class="prompt-sign">@(Terminal.IsRoot ? "#" : "$")</span>
+                    }
+                </label>
+                @* While su asks for a password the field is a password field: hidden, and never saved in history. *@
+                <input id="terminal-input" @ref="_input" @bind="_command" @bind:event="oninput" @bind:after="ClearOptions" @onkeydown="OnKeyDown"
+                       type="@(Terminal.IsSecretInput ? "password" : "text")" autocomplete="off" autocapitalize="off" autocorrect="off"
+                       spellcheck="false" enterkeyhint="send" data-lpignore="true"
+                       placeholder="@(Terminal.IsSecretInput ? L["Terminal.PasswordPlaceholder"] : L["Terminal.InputPlaceholder"])"
+                       aria-label="@(Terminal.PendingInputLabel ?? L["Terminal.Input"])" />
+                @* Enter runs the command; on a touch screen there is a button too. *@
+                <button type="submit" class="run" title="@L["Terminal.Run"]" aria-label="@L["Terminal.Run"]">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10l-5 5 5 5" /><path d="M20 4v7a4 4 0 0 1-4 4H4" /></svg>
+                </button>
+            </form>
         </div>
     </div>
 
@@ -77,30 +106,6 @@
             }
         }
     </div>
-
-    @* Tab completes instead of moving focus away from the input (Blazor can't cancel only some keys). *@
-    <form class="input-row" @onsubmit="SubmitAsync" onkeydown="if (event.key === 'Tab' && !event.shiftKey) event.preventDefault()">
-        <label class="prompt" for="terminal-input">
-            @if (Terminal.PendingInputLabel is { } question)
-            {
-                <span class="prompt-question">@question</span>
-            }
-            else
-            {
-                <span class="prompt-path">&lrm;@Terminal.DisplayDirectory&lrm;</span><span class="prompt-sign">@(Terminal.IsRoot ? "#" : "$")</span>
-            }
-        </label>
-        @* While su asks for a password the field is a password field: hidden, and never saved in history. *@
-        <input id="terminal-input" @ref="_input" @bind="_command" @bind:event="oninput" @bind:after="ClearOptions" @onkeydown="OnKeyDown"
-               type="@(Terminal.IsSecretInput ? "password" : "text")" autocomplete="off" autocapitalize="off" autocorrect="off"
-               spellcheck="false" enterkeyhint="send" data-lpignore="true"
-               placeholder="@(Terminal.IsSecretInput ? L["Terminal.PasswordPlaceholder"] : L["Terminal.InputPlaceholder"])"
-               aria-label="@(Terminal.PendingInputLabel ?? L["Terminal.Input"])" />
-        <button type="submit" class="run" title="@L["Terminal.Run"]" aria-label="@L["Terminal.Run"]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10l-5 5 5 5" /><path d="M20 4v7a4 4 0 0 1-4 4H4" /></svg>
-        </button>
-    </form>
 </div>
 
 @code {

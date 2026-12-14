@@ -184,7 +184,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <!-- Terminal -->
   <data name="Terminal.Output" xml:space="preserve"><value>Terminal output</value></data>
   <data name="Terminal.Input" xml:space="preserve"><value>Command</value></data>
-  <data name="Terminal.InputPlaceholder" xml:space="preserve"><value>Type a command…</value></data>
+  <data name="Terminal.InputPlaceholder" xml:space="preserve"><value>try ls or help</value></data>
   <data name="Terminal.Shortcuts" xml:space="preserve"><value>Command shortcuts</value></data>
   <data name="Terminal.Run" xml:space="preserve"><value>Run</value></data>
   <data name="Terminal.PasswordPlaceholder" xml:space="preserve"><value>Type the password (hidden)…</value></data>

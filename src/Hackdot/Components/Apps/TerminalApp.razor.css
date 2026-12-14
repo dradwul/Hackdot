@@ -20,7 +20,7 @@
 
 /* In a column-reverse container the auto margin pushes short output to the top,
    while long output stays scrolled to the newest line. */
-.lines {
+.screen {
     margin-bottom: auto;
 }
 
@@ -136,91 +136,100 @@
     }
 }
 
-/* ---------- Input ---------- */
+/* ---------- The prompt line ---------- */
 
+/* Like a real terminal: the line you type on is part of the output, with the full prompt in front –
+   user@host in green (red for root), the folder in blue. No box around it. */
 .input-row {
-    flex: none;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem max(0.5rem, var(--safe-right)) 0.5rem max(0.9rem, var(--safe-left));
-    background: var(--bg-elev);
+    min-height: 1.5em;
 }
 
 .prompt {
-    flex: none;
-    display: flex;
-    max-width: 40%;
-    color: var(--text-muted);
-    white-space: nowrap;
+    flex: 0 1 auto;
+    margin-right: 1ch;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    cursor: text;
+}
+
+.prompt-user {
+    color: var(--accent-2);
+    font-weight: 600;
+}
+
+.prompt-user.root {
+    color: var(--danger);
 }
 
 .prompt-path {
-    overflow: hidden;
-    text-overflow: ellipsis;
     color: var(--accent);
-    /* Truncate the start of long paths so the current folder stays visible.
-       The markup wraps the text in LRM marks so it still reads left to right. */
-    direction: rtl;
-    text-align: left;
+    font-weight: 600;
 }
 
 .prompt-question {
     color: var(--warning);
 }
 
-.prompt-sign {
-    margin-left: 0.15em;
-}
-
+/* On a phone a long prompt leaves little room: then the typing moves to the next line. */
 input {
-    flex: 1;
-    min-width: 0;
-    height: 44px;
-    padding: 0 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    flex: 1 1 12ch;
+    min-width: 12ch;
+    height: 1.5em;
+    padding: 0;
+    border: 0;
     outline: none;
-    background: var(--terminal-bg);
+    background: transparent;
     color: var(--text);
-    font-family: var(--font-mono);
-    caret-color: var(--accent);
-}
-
-input:focus {
-    border-color: var(--accent);
+    font: inherit;
+    caret-color: var(--accent-2);
+    caret-shape: block;
 }
 
 input::placeholder {
     color: var(--text-muted);
-    opacity: 0.6;
+    opacity: 0.55;
 }
 
+/* Enter runs the command. Touch screens get a small button at the end of the line too. */
 .run {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--accent);
-    color: var(--bg);
-    cursor: pointer;
-    touch-action: manipulation;
+    display: none;
 }
 
-.run:active {
-    filter: brightness(0.9);
+@media (pointer: coarse) {
+    .input-row {
+        min-height: 44px;
+    }
+
+    input {
+        height: 44px;
+    }
+
+    .run {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 36px;
+        margin-left: 0.4rem;
+        border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .run:active {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
 }
 
 @media (min-width: 768px) {
     .terminal {
         font-size: 0.9rem;
-    }
-
-    .prompt {
-        max-width: 50%;
     }
 }
 

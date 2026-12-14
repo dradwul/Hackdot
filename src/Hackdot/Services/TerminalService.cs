@@ -34,6 +34,11 @@ public sealed class TerminalService
 
     public string DisplayDirectory => Interpreter.Session.DisplayDirectory;
 
+    /// <summary>Who and where, for the prompt: <c>user@training-lab</c>.</summary>
+    public string UserName => Interpreter.Session.User.Name;
+
+    public string Hostname => Interpreter.Session.FileSystem.Hostname;
+
     public bool IsRoot => Interpreter.Session.User.IsRoot;
 
     /// <summary>Set while a command waits for an answer, e.g. <c>Password:</c> after <c>su</c>.</summary>

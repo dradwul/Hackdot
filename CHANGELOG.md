@@ -5,6 +5,13 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.22.0 – 2026-12-14
+
+- **A more real terminal**: you now type on the last line of the output, after the full prompt
+  (`user@training-lab:~$`) – just like on a real Linux computer. No input box, a slim cursor, and clicking the
+  screen puts the cursor back. The Tab and command buttons are still there, and an empty line says what to try.
+- On a phone the run button sits at the end of the line, and a long prompt lets you type on the line below.
+
 ## 1.21.0 – 2026-12-10
 
 - **A secret**: DotOS now hides a little game. It isn't on the desktop, and it isn't in `help`… but curious
