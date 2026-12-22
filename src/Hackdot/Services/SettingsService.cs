@@ -21,7 +21,7 @@ public sealed class SettingsService
         _shell = shell;
         Settings = PlayerSettings.Load(Read())
             ?? PlayerSettings.New(returningPlayer: !game.IsFirstLaunch, shell.Apps.Where(app => !app.Secret).Select(app => app.Id.ToString()));
-        ApplyMotion();
+        ApplyLook();
 
         shell.Changed += OnShellChanged;
     }
@@ -65,7 +65,7 @@ public sealed class SettingsService
             _openTips.Clear();
         }
 
-        ApplyMotion();
+        ApplyLook();
         Save();
         Changed?.Invoke();
     }
@@ -132,11 +132,13 @@ public sealed class SettingsService
         }
     }
 
-    private void ApplyMotion()
+    /// <summary>The theme and "Reduce animations" are set on the page itself.</summary>
+    private void ApplyLook()
     {
         try
         {
             _js?.InvokeVoid("document.documentElement.classList.toggle", "reduce-motion", Settings.ReduceMotion);
+            _js?.InvokeVoid("hackdotTheme.set", Settings.ThemeName);
         }
         catch (JSException)
         {

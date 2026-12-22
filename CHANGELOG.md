@@ -5,6 +5,13 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.27.0 – 2026-12-22
+
+- **A new, classic look**: DotOS now looks like a Linux desktop from the good old days – real title bars, raised
+  buttons, a solid panel and coloured icons.
+- **Light and dark**: choose *Light*, *Dark* or *Same as device* under **Theme** in Settings. The terminal stays dark
+  in both, as it should.
+
 ## 1.26.0 – 2026-12-22
 
 - **A web browser**: a new app on your desktop. Visit the web sites in your mission, log in, follow links – and tap

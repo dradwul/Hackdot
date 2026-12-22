@@ -18,7 +18,7 @@
             <button type="button" data-menu="task" data-menu-id="@id" class="task @(Shell.ActiveApp == id ? "active" : Shell.PaneOf(id) != WindowPane.None ? "shown" : null)"
                     style="--app-accent: @app.Accent" title="@L[app.TitleKey]" aria-pressed="@Aria(Shell.ActiveApp == id)"
                     @onclick="() => Shell.ToggleFromDock(id)">
-                <AppIcon App="id" Size="20" />
+                <AppIcon App="id" Size="20" Filled="true" />
                 <span class="task-label">@L[app.TitleKey]</span>
             </button>
         }
@@ -46,7 +46,7 @@
                 <li>
                     <button type="button" role="menuitem" class="menu-item" style="--app-accent: @app.Accent"
                             @onclick="() => OpenFromMenu(app.Id)">
-                        <span class="menu-icon"><AppIcon App="app.Id" Size="20" /></span>
+                        <span class="menu-icon"><AppIcon App="app.Id" Size="24" Filled="true" /></span>
                         <span class="menu-text">
                             <span class="menu-title">@L[app.TitleKey]</span>
                             <span class="menu-description">@L[app.DescriptionKey]</span>

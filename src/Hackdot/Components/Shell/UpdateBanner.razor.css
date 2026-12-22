@@ -65,9 +65,10 @@
 }
 
 .reload {
-    border: 0;
-    background: var(--accent);
-    color: var(--bg);
+    border: 1px solid var(--edge);
+    background: var(--btn-primary);
+    color: var(--btn-primary-text);
+    box-shadow: var(--raised);
 }
 
 .update-actions button:active {

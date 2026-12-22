@@ -3,40 +3,82 @@
    Component styles live in *.razor.css (scoped CSS).
    ========================================================= */
 
+/* Two themes with the same classic Linux shapes. wwwroot/js/theme.js sets data-theme on <html>; without it, dark. */
 :root {
     color-scheme: dark;
 
-    --bg: #0b1016;
-    --bg-elev: #0f161e;
-    --surface: #151e28;
-    --surface-2: #1c2834;
-    --border: #243241;
-    --grid-line: rgb(148 163 184 / 0.05);
-    --terminal-bg: #070b10;
+    --bg: #2a2622;
+    --bg-elev: #33302c;
+    --surface: #3d3934;
+    --surface-2: #4a453f;
+    --border: #57514a;
+    --field: #1f1c19;          /* inputs, code and file contents */
 
-    --text: #e6edf3;
-    --text-muted: #8b9bab;
+    --text: #ece6dc;
+    --text-muted: #b8ae9f;
 
-    --accent: #22d3ee;   /* cyan */
-    --accent-2: #4ade80; /* green */
-    --danger: #f87171;
-    --warning: #fbbf24;
+    --accent: #e9b36c;         /* amber */
+    --accent-2: #a9c86c;       /* green */
+    --danger: #f5a699;
+    --warning: #eaba58;
+    --on-accent: #221a10;      /* text on a coloured background */
+    --brand: #e08a2e;          /* the dot in the logo */
 
-    --app-mission: #4ade80;
-    --app-terminal: #22d3ee;
-    --app-files: #60a5fa;
-    --app-guide: #c084fc;
-    --app-mail: #fb923c;
-    --app-notes: #facc15;
-    --app-settings: #94a3b8;
-    --app-snake: #a3e635;
-    --app-browser: #f472b6;
+    --app-mission: #a2c566;
+    --app-terminal: #c2b8aa;
+    --app-files: #dfae58;
+    --app-guide: #bfa3da;
+    --app-mail: #ea9560;
+    --app-notes: #dcc04a;
+    --app-settings: #b8ae9f;
+    --app-snake: #b3cf5e;
+    --app-browser: #86b4dc;
 
-    --radius: 6px;
-    --radius-sm: 4px;
-    --shadow-window: 0 16px 40px -20px rgb(0 0 0 / 0.85);
+    /* Frames, title bars, the panel and buttons: slightly raised, with a light upper edge. */
+    --edge: #1b1916;
+    --shine: rgb(255 255 255 / 0.12);
+    --raised: inset 0 1px 0 var(--shine);
+    --sunken: inset 0 1px 3px rgb(0 0 0 / 0.35);
+    --title: linear-gradient(#6b6258, #4b453e);
+    --title-text: #ffffff;
+    --title-off: linear-gradient(#45413b, #393530);
+    --title-off-text: #b8ae9f;
+    --control: rgb(255 255 255 / 0.08);
+    --control-edge: rgb(0 0 0 / 0.4);
+    --panel: linear-gradient(#4a453f, #35312d);
+    --btn: linear-gradient(#4f4942, #3d3833);
+    --btn-in: #2b2824;
+    --btn-primary: linear-gradient(#e6a75c, #c98234);
+    --btn-primary-text: #221200;
 
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --wall: radial-gradient(120% 90% at 30% 20%, #56636b, #39434a 55%, #22282c);
+
+    /* The terminal is dark in both themes. */
+    --term-bg: #1c1a17;
+    --term-text: #ece6dc;
+    --term-muted: #aaa091;
+    --term-accent: #8fb8de;
+    --term-accent-2: #a3c266;
+    --term-warning: #e9b44c;
+    --term-danger: #ef8a7d;
+
+    /* Filled icons on the desktop, in the panel and in the start menu: the same in both themes. */
+    --icon-line: #2b2118;
+    --icon-files: #e3b25a;
+    --icon-notes: #ead96f;
+    --icon-mail: #e98f5f;
+    --icon-mission: #97c65f;
+    --icon-terminal: #4a443d;
+    --icon-browser: #92bfe3;
+    --icon-guide: #bea2d8;
+    --icon-settings: #c0b6a8;
+    --icon-snake: #b3cf5e;
+
+    --radius: 4px;
+    --radius-sm: 3px;
+    --shadow-window: 2px 3px 12px rgb(0 0 0 / 0.45);
+
+    --font-sans: "DejaVu Sans", "Bitstream Vera Sans", Verdana, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
     --dock-h: 52px;
@@ -44,6 +86,53 @@
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #e9e2d7;
+    --bg-elev: #f3efe9;
+    --surface: #fbf9f5;
+    --surface-2: #e3dacd;
+    --border: #cdbfab;
+    --field: #fffdf8;
+
+    --text: #2b2118;
+    --text-muted: #65584a;
+
+    --accent: #8a4b08;
+    --accent-2: #396f19;
+    --danger: #a92319;
+    --warning: #845300;
+    --on-accent: #ffffff;
+    --brand: #d9730d;
+
+    --app-mission: #3b721c;
+    --app-terminal: #5c5248;
+    --app-files: #8c5a0c;
+    --app-guide: #6d4a91;
+    --app-mail: #a8430e;
+    --app-notes: #755d00;
+    --app-settings: #65584a;
+    --app-snake: #50690d;
+    --app-browser: #2b6496;
+
+    --edge: #8d7a63;
+    --shine: rgb(255 255 255 / 0.8);
+    --title: linear-gradient(#b06016, #954c0c);
+    --title-off: linear-gradient(#e6ded2, #d3c7b6);
+    --title-off-text: #5d5044;
+    --control: rgb(255 255 255 / 0.2);
+    --control-edge: rgb(0 0 0 / 0.28);
+    --panel: linear-gradient(#f1ece4, #d9cfc0);
+    --btn: linear-gradient(#fffdf9, #e2d9cb);
+    --btn-in: #d3c6b2;
+    --btn-primary: linear-gradient(#f0a458, #db8838);
+
+    --wall: radial-gradient(120% 90% at 30% 20%, #a8713a, #74471f 55%, #42260f);
+
+    --term-bg: #241c16;
 }
 
 *,
@@ -64,7 +153,7 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.4;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -93,7 +182,7 @@ select {
 }
 
 ::selection {
-    background: rgb(34 211 238 / 0.3);
+    background: color-mix(in srgb, var(--brand) 40%, transparent);
 }
 
 /* ---------- Logo: "hack." / "hackdot" ---------- */
@@ -109,7 +198,7 @@ select {
 }
 
 .logo-dot {
-    color: var(--accent);
+    color: var(--brand);
 }
 
 /* Animated logo: "hackdot" collapses to "hack." and expands again. The font is monospaced, so the
@@ -193,7 +282,7 @@ select {
     display: block;
     width: var(--blazor-load-percentage, 0%);
     height: 100%;
-    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    background: var(--brand);
     transition: width 0.1s ease-out;
 }
 
@@ -226,7 +315,7 @@ select {
     display: none;
     padding: 0.8rem 3rem calc(0.8rem + var(--safe-bottom)) 1.25rem;
     border-top: 1px solid var(--danger);
-    background: #2a1416;
+    background: color-mix(in srgb, var(--danger) 18%, var(--bg));
     color: var(--text);
 }
 
@@ -244,7 +333,7 @@ select {
 .blazor-error-boundary {
     padding: 1rem;
     border-left: 3px solid var(--danger);
-    background: #2a1416;
+    background: color-mix(in srgb, var(--danger) 18%, var(--bg));
     color: var(--text);
 }
 

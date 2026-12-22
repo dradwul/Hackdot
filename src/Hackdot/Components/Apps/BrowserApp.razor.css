@@ -51,7 +51,7 @@
     min-width: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--terminal-bg);
+    background: var(--field);
 }
 
 .address-form:focus-within {

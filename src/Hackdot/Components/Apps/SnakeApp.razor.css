@@ -30,12 +30,13 @@
 .bar-button {
     min-height: 36px;
     padding: 0 0.9rem;
-    border: 1px solid var(--snake-accent);
+    border: 1px solid var(--edge);
     border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--snake-accent);
+    background: var(--btn);
+    color: var(--text);
     font-weight: 600;
     cursor: pointer;
+    box-shadow: var(--raised);
 }
 
 /* The board keeps its square shape and fills what's left of the window. */
@@ -61,7 +62,7 @@
 }
 
 .field {
-    fill: var(--bg);
+    fill: var(--field);
     stroke: var(--border);
     stroke-width: 0.05;
 }
@@ -137,13 +138,14 @@
 }
 
 .pad-button {
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge);
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background: var(--btn);
     color: var(--text);
     font-size: 1rem;
     cursor: pointer;
     touch-action: manipulation;
+    box-shadow: var(--raised);
 }
 
 .pad-button:active {

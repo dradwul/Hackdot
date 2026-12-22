@@ -73,13 +73,14 @@ li ::deep strong {
 .ok {
     width: 100%;
     min-height: 48px;
-    border: 0;
+    border: 1px solid var(--edge);
     border-radius: var(--radius-sm);
-    background: var(--accent);
-    color: var(--bg);
+    background: var(--btn-primary);
+    color: var(--btn-primary-text);
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
+    box-shadow: var(--raised);
 }
 
 .ok:active {

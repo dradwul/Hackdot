@@ -116,15 +116,17 @@ h2 {
 }
 
 .secondary {
-    border: 1px solid var(--border);
-    background: transparent;
+    border: 1px solid var(--edge);
+    background: var(--btn);
     color: var(--text);
+    box-shadow: var(--raised);
 }
 
 .primary {
-    border: 1px solid transparent;
-    background: var(--warning);
-    color: var(--bg);
+    border: 1px solid var(--edge);
+    background: var(--btn-primary);
+    color: var(--btn-primary-text);
+    box-shadow: var(--raised);
 }
 
 .buttons button:focus-visible {

@@ -48,7 +48,7 @@ the GitHub Pages domain), a Play developer account (one-time USD 25), a privacy 
 
 ### Rewards
 
-- **Themes**: terminal colours (amber, retro green, light), wallpapers – unlocked by rank.
+- **More themes**: terminal colours (amber, retro green), wallpapers – unlocked by rank. (Light and dark are in.)
 - **Bonus missions**: harder challenges without hints, unlocked by rank or achievements.
 - **Fun commands**: easter eggs to unlock, like a `dotsay` mascot, `fortune` or a "matrix" screensaver.
 - **Employee badge**: a DotTech ID card with name, rank and achievements – to show or share as an image.

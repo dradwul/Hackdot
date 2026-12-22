@@ -41,7 +41,7 @@
   <data name="App.Notes.Title" xml:space="preserve"><value>dotNote</value></data>
   <data name="App.Notes.Description" xml:space="preserve"><value>Your notes, saved on this device</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Settings</value></data>
-  <data name="App.Settings.Description" xml:space="preserve"><value>Tips, terminal and more</value></data>
+  <data name="App.Settings.Description" xml:space="preserve"><value>Theme, tips, terminal and more</value></data>
   <data name="App.Snake.Title" xml:space="preserve"><value>dotSnake</value></data>
   <data name="App.Snake.Description" xml:space="preserve"><value>A tiny game. Shh.</value></data>
   <data name="Tip.Snake" xml:space="preserve"><value>You found the secret game! Steer **hack** with the arrow keys or WASD – or swipe on the board. Eat the dots to grow, and don't hit the walls or yourself.
@@ -66,6 +66,10 @@ Space pauses. It gets a little faster as you grow.</value></data>
   <data name="Settings.ShowTips" xml:space="preserve"><value>Show tips</value></data>
   <data name="Settings.ShowTips.Description" xml:space="preserve"><value>A short guide the first time you open an app, and a dot on apps you haven't tried yet.</value></data>
   <data name="Settings.RestartTour" xml:space="preserve"><value>Show the desktop tour again</value></data>
+  <data name="Settings.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings.Theme.Auto" xml:space="preserve"><value>Same as device</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Settings.Desktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="Settings.Done" xml:space="preserve"><value>Done.</value></data>
   <data name="Settings.Shortcuts" xml:space="preserve"><value>Command buttons</value></data>

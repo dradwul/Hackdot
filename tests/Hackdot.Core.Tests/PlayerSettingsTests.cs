@@ -16,6 +16,7 @@ public class PlayerSettingsTests
         Assert.True(settings.ShowTerminalShortcuts);
         Assert.True(settings.ShowMissionStrip);
         Assert.False(settings.ReduceMotion);
+        Assert.Equal(Theme.Auto, settings.Theme);
         Assert.Empty(settings.OpenedApps);
     }
 
@@ -47,6 +48,7 @@ public class PlayerSettingsTests
         settings.ShowTerminalShortcuts = false;
         settings.ShowMissionStrip = false;
         settings.ReduceMotion = true;
+        settings.Theme = Theme.Light;
         settings.MarkOpened("Terminal");
 
         var loaded = PlayerSettings.Load(settings.Serialize());
@@ -57,6 +59,8 @@ public class PlayerSettingsTests
         Assert.False(loaded.ShowTerminalShortcuts);
         Assert.False(loaded.ShowMissionStrip);
         Assert.True(loaded.ReduceMotion);
+        Assert.Equal(Theme.Light, loaded.Theme);
+        Assert.Contains("\"theme\":\"light\"", settings.Serialize());   // read by wwwroot/js/theme.js
         Assert.Equal(["Terminal"], loaded.OpenedApps);
     }
 

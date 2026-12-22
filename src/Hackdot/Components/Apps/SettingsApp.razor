@@ -23,6 +23,21 @@
     </section>
 
     <section>
+        <h2>@L["Settings.Theme"]</h2>
+        <div class="themes" role="radiogroup" aria-label="@L["Settings.Theme"]">
+            @foreach (var theme in Enum.GetValues<Theme>())
+            {
+                <label class="theme">
+                    <input type="radio" name="theme" value="@theme" checked="@(Settings.Settings.Theme == theme)"
+                           @onchange="() => Settings.Update(settings => settings.Theme = theme)" />
+                    <span class="preview preview-@theme.ToString().ToLowerInvariant()" aria-hidden="true"></span>
+                    @L[$"Settings.Theme.{theme}"]
+                </label>
+            }
+        </div>
+    </section>
+
+    <section>
         <h2>@L["Settings.Desktop"]</h2>
         <button type="button" class="setting-button" @onclick="ResetIcons">@L["Menu.ResetIcons"]</button>
         @if (_iconsReset)

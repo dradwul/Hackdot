@@ -37,14 +37,15 @@ code {
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid color-mix(in srgb, var(--app-terminal) 45%, var(--border));
+    border: 1px solid var(--edge);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--app-terminal) 10%, var(--surface));
-    color: var(--app-terminal);
+    background: var(--btn);
+    color: var(--text);
     cursor: pointer;
     touch-action: manipulation;
+    box-shadow: var(--raised);
 }
 
 .run:active {
-    background: color-mix(in srgb, var(--app-terminal) 22%, var(--surface));
+    background: var(--btn-in);
 }

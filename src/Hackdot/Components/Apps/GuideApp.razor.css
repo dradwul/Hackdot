@@ -196,7 +196,7 @@ h4 {
 /* A face-down card: nothing to open yet, just where to find it. */
 .card.locked {
     border-style: dashed;
-    opacity: 0.6;
+    opacity: 0.95;
 }
 
 .card.locked .card-category {

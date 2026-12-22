@@ -18,16 +18,14 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background:
-        linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px,
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px,
-        var(--bg);
+    background: var(--wall);
     pointer-events: none;
 }
 
 .wallpaper ::deep .wallpaper-logo {
     font-size: clamp(3.5rem, 18vw, 9rem);
-    opacity: 0.07;
+    color: #ffffff;
+    opacity: 0.1;
     transform: translateY(8vh);
 }
 
@@ -45,8 +43,7 @@
 
 /* The faint version line needs a little help on top of a picture. */
 .has-wallpaper .version {
-    opacity: 0.75;
-    color: var(--text);
+    opacity: 0.85;
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
 }
 
@@ -108,16 +105,14 @@
     place-items: center;
     width: 64px;
     height: 64px;
-    border: 1px solid color-mix(in srgb, var(--app-accent) 30%, var(--border));
+    border: 1px solid transparent;
     border-radius: var(--radius);
-    background: var(--surface);
     color: var(--app-accent);
-    transition: transform 120ms ease, border-color 120ms ease;
+    filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.35));
+    transition: transform 120ms ease, background 120ms ease;
 }
 
 .dragging .icon-tile {
-    border-color: var(--app-accent);
-    box-shadow: var(--shadow-window);
     transform: scale(1.06);
 }
 
@@ -134,7 +129,7 @@
     padding: 0 0.3rem;
     border-radius: var(--radius-sm);
     background: var(--app-mail);
-    color: var(--bg);
+    color: var(--on-accent);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 700;
@@ -148,9 +143,9 @@
     font-size: 0.85rem;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 500;
-    color: var(--text);
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+    font-weight: 400;
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgb(0 0 0 / 0.9);
 }
 
 .desktop-icon:active .icon-tile {
@@ -159,8 +154,8 @@
 
 @media (hover: hover) {
     .desktop-icon:hover .icon-tile {
-        border-color: var(--app-accent);
-        transform: translateY(-2px);
+        border-color: rgb(255 255 255 / 0.25);
+        background: rgb(255 255 255 / 0.14);
     }
 }
 
@@ -184,12 +179,11 @@
     gap: 0.5rem;
     min-height: 44px;
     padding: 0 1.1rem;
-    border: 1px solid color-mix(in srgb, var(--accent-2) 45%, var(--border));
+    border: 1px solid var(--edge);
     border-radius: var(--radius-sm);
-    background: rgb(18 26 35 / 0.75);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: var(--accent-2);
+    background: var(--btn);
+    box-shadow: var(--raised);
+    color: var(--text);
     font-size: 0.9rem;
     font-weight: 600;
     white-space: nowrap;
@@ -209,12 +203,11 @@
     min-height: 36px;
     padding: 0 0.75rem;
     border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
+    color: #ffffff;
     font-size: 0.7rem;
     text-decoration: none;
     white-space: nowrap;
-    opacity: 0.45;
+    opacity: 0.65;
     transition: opacity 120ms ease;
 }
 
@@ -242,9 +235,10 @@
     place-items: center;
     width: 48px;
     height: 48px;
-    border: 1px solid color-mix(in srgb, var(--app-guide) 45%, var(--border));
+    border: 1px solid var(--edge);
     border-radius: 50%;
-    background: var(--surface);
+    background: var(--btn);
+    box-shadow: var(--raised), var(--shadow-window);
     color: var(--app-guide);
     cursor: pointer;
     touch-action: manipulation;
@@ -339,9 +333,9 @@
     left: -4px;
     width: 10px;
     height: 10px;
-    border: 2px solid var(--bg);
+    border: 2px solid #ffffff;
     border-radius: 50%;
-    background: var(--app-accent);
+    background: var(--brand);
 }
 
 /* The tour's first step: the icons and the help button above the dimmed desktop, each with a short bubble. */

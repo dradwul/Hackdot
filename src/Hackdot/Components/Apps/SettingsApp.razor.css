@@ -15,7 +15,6 @@ section:last-child {
 
 h2 {
     margin: 0 0 0.5rem;
-    font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -101,11 +100,12 @@ input[role="switch"]:focus-visible {
     min-height: 44px;
     margin-top: 0.25rem;
     padding: 0 1rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge);
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background: var(--btn);
     font-weight: 600;
     cursor: pointer;
+    box-shadow: var(--raised);
 }
 
 .setting-button:hover:not(:disabled),
@@ -140,7 +140,7 @@ input[role="switch"]:focus-visible {
     padding: 0 0.75rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--bg);
+    background: var(--field);
     color: var(--text);
     font: inherit;
 }
@@ -181,3 +181,59 @@ input[role="switch"]:focus-visible {
 .setting-description.error {
     color: var(--danger);
 }
+
+/* ---------- Theme ---------- */
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-width: 30rem;
+}
+
+.theme {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.4rem;
+    padding: 0.5rem 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 0.85rem;
+    text-align: center;
+    cursor: pointer;
+}
+
+.theme:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    font-weight: 700;
+}
+
+.theme:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.theme input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* A tiny window with a title bar, in the theme's own colours (whatever theme is on). */
+.preview {
+    --light: linear-gradient(#a85a13 0 30%, #f3efe9 30%);
+    --dark: linear-gradient(#5b534a 0 30%, #2b2824 30%);
+
+    width: 64px;
+    height: 44px;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-sm);
+}
+
+.preview-light { background: var(--light); }
+.preview-dark { background: var(--dark); }
+.preview-auto { background: var(--light) left / 50% 100% no-repeat, var(--dark) right / 50% 100% no-repeat; }

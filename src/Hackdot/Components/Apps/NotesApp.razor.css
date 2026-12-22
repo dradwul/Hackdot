@@ -134,7 +134,7 @@
     border: 1px solid var(--notes-accent);
     border-radius: var(--radius-sm);
     outline: none;
-    background: var(--bg);
+    background: var(--field);
     color: var(--text);
     font-family: var(--font-mono);
     font-size: 0.85rem;
@@ -193,7 +193,7 @@ textarea {
     border-radius: var(--radius-sm);
     outline: none;
     resize: none;
-    background: var(--terminal-bg);
+    background: var(--field);
     color: var(--text);
     font-family: var(--font-mono);
     font-size: 0.85rem;

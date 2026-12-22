@@ -20,8 +20,9 @@
     gap: 0.5rem;
     min-height: 44px;
     padding: 0 0.25rem 0 max(0.75rem, var(--safe-left));
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    border-bottom: 1px solid var(--edge);
+    background: var(--title);
+    color: var(--title-text);
 }
 
 .title {
@@ -29,14 +30,12 @@
     align-items: center;
     gap: 0.55rem;
     min-width: 0;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.88rem;
+    font-weight: 700;
 }
 
 .title-icon {
     display: grid;
-    color: var(--app-accent);
 }
 
 .controls {
@@ -44,29 +43,45 @@
     padding-right: var(--safe-right);
 }
 
+/* The tap area is 44px on a phone; the raised button drawn inside it is smaller. */
 .control {
+    position: relative;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     border: 0;
-    border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--text-muted);
+    color: inherit;
     cursor: pointer;
+    isolation: isolate;
     touch-action: manipulation;
 }
 
-.control:hover,
-.control:active {
-    background: var(--surface-2);
-    color: var(--text);
+.control::before {
+    content: "";
+    position: absolute;
+    inset: 7px 6px;
+    z-index: -1;
+    border: 1px solid var(--control-edge);
+    border-radius: var(--radius-sm);
+    background: var(--control);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+}
+
+.control:hover::before,
+.control:active::before {
+    background: rgb(255 255 255 / 0.3);
 }
 
 .control.close:hover,
 .control.close:active {
-    background: color-mix(in srgb, var(--danger) 22%, transparent);
-    color: var(--danger);
+    color: #ffffff;
+}
+
+.control.close:hover::before,
+.control.close:active::before {
+    background: #b3372a;
 }
 
 .window-body {
@@ -86,7 +101,7 @@
         min-width: min(360px, calc(100% - 3rem));
         min-height: min(320px, calc(100% - 3rem));
         transform: translate(-50%, -50%);
-        border: 1px solid var(--border);
+        border: 1px solid var(--edge);
         border-radius: var(--radius);
         overflow: hidden;
         box-shadow: var(--shadow-window);
@@ -159,13 +174,27 @@
         width: calc((100% - 2rem) * (1 - var(--split, 0.5)) - 0.3rem);
     }
 
-    /* The focused half has a coloured frame; the other one is slightly dimmed. */
+    /* The focused half has a coloured title bar; the other one is grey. */
     .window.pane.focused {
-        border-color: color-mix(in srgb, var(--app-accent) 55%, var(--border));
+        border-color: var(--edge);
     }
 
     .window.pane.background .titlebar {
-        opacity: 0.7;
+        background: var(--title-off);
+        color: var(--title-off-text);
+    }
+
+    .titlebar {
+        min-height: 36px;
+    }
+
+    .control {
+        width: 34px;
+        height: 34px;
+    }
+
+    .control::before {
+        inset: 4px 3px;
     }
 }
 
@@ -193,8 +222,8 @@
 }
 
 /* The ⓘ while its "how to use" card is open. */
-.control.info.on {
-    color: var(--app-accent);
+.control.info.on::before {
+    background: rgb(0 0 0 / 0.25);
 }
 
 /* Phones: windows fill the screen, so there is nothing to resize. */

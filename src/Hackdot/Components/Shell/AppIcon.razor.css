@@ -1,0 +1,48 @@
+/* Only the outline, in the colour of the text around it. */
+.app-icon {
+    flex: none;
+}
+
+.app-icon:not(.filled) .detail {
+    display: none;
+}
+
+/* Coloured, with a dark outline. */
+.filled {
+    stroke: var(--icon-line);
+    stroke-width: 1.3;
+}
+
+.filled .body {
+    fill: var(--icon);
+}
+
+.filled .fold {
+    fill: #ffffff;
+}
+
+.filled .detail {
+    opacity: 0.55;
+}
+
+.filled .light {
+    stroke: #d9efb4;
+    stroke-width: 1.8;
+}
+
+/* A pale flagpole shows up on any background. */
+.filled .pole {
+    stroke: #d8cdbd;
+    stroke-width: 2.2;
+}
+
+.filled .tinted {
+    stroke: var(--icon);
+    stroke-width: 2.2;
+}
+
+/* Mid grey, so the spokes of the cog show on a light and a dark panel. */
+.filled .rays {
+    stroke: #948a7d;
+    stroke-width: 2.4;
+}

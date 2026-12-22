@@ -35,16 +35,17 @@ code {
     gap: 0.35rem;
     min-height: 40px;
     padding: 0 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--app-terminal) 45%, var(--border));
+    border: 1px solid var(--edge);
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--app-terminal) 10%, var(--surface));
-    color: var(--app-terminal);
+    background: var(--btn);
+    color: var(--text);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     touch-action: manipulation;
+    box-shadow: var(--raised);
 }
 
 .run:active {
-    background: color-mix(in srgb, var(--app-terminal) 20%, var(--surface));
+    background: var(--btn-in);
 }

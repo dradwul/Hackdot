@@ -256,7 +256,7 @@
     border: 2px solid var(--bg-elev);
     border-radius: 50%;
     background: var(--danger);
-    color: var(--bg);
+    color: var(--on-accent);
 }
 
 .entry-text {
@@ -341,7 +341,7 @@
     padding: 1rem max(1rem, var(--safe-left));
     overflow: auto;
     overscroll-behavior: contain;
-    background: var(--terminal-bg);
+    background: var(--field);
     color: var(--text);
     font-family: var(--font-mono);
     font-size: 0.82rem;

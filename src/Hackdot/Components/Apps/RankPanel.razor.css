@@ -94,7 +94,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
-    opacity: 0.55;
+    opacity: 0.95;
 }
 
 .achievement.unlocked {
