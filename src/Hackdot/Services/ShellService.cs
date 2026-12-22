@@ -60,6 +60,27 @@ public sealed class ShellService
 
     public event Action? Changed;
 
+    /// <summary>A mail to show as soon as the Mail app is there (see <see cref="OpenMail"/>).</summary>
+    private string? _requestedMail;
+
+    public event Action? MailRequested;
+
+    /// <summary>Opens the Mail app on one particular mail.</summary>
+    public void OpenMail(string messageId)
+    {
+        _requestedMail = messageId;
+        Open(AppId.Mail);
+        MailRequested?.Invoke();
+    }
+
+    /// <summary>The mail asked for with <see cref="OpenMail"/>, once.</summary>
+    public string? TakeRequestedMail()
+    {
+        var id = _requestedMail;
+        _requestedMail = null;
+        return id;
+    }
+
     public AppInfo Get(AppId id) => Apps.First(app => app.Id == id);
 
     public WindowPane PaneOf(AppId id) => Split switch

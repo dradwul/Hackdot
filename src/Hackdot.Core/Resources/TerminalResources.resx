@@ -429,6 +429,36 @@ A web server only hands out what is in its web folder (often /var/www/html) – 
   <data name="Curl.NotHttp" xml:space="preserve"><value>curl: (1) Received HTTP/0.9 when not allowed</value></data>
   <data name="Curl.NotWeb" xml:space="preserve"><value>Port {0} runs {1}, not a web server.</value></data>
 
+  <!-- Hashes: sha256sum, john -->
+  <data name="Cmd.sha256sum.Summary" xml:space="preserve"><value>Calculate the SHA-256 hash of text or a file</value></data>
+  <data name="Cmd.sha256sum.Details" xml:space="preserve"><value>A hash is a fingerprint: any text becomes 64 letters and digits, always the same for the same text – and there is no way to calculate it backwards.
+
+  echo -n sunshine | sha256sum   the hash of a word
+  sha256sum notes.txt            the hash of a file
+
+Use echo -n: without it, echo adds a line break, and the hash becomes a completely different one.</value></data>
+  <data name="Cmd.sha256sum.Example1" xml:space="preserve"><value>The hash of the word sunshine</value></data>
+  <data name="Cmd.sha256sum.Example2" xml:space="preserve"><value>The fingerprint of a file</value></data>
+  <data name="Cmd.john.Summary" xml:space="preserve"><value>Guess the passwords behind hashes</value></data>
+  <data name="Cmd.john.Details" xml:space="preserve"><value>John the Ripper, a password cracker. A hash can't be turned back into a password – so john guesses: it hashes every word in a wordlist and checks if the result matches.
+
+  john hashes.txt                        try the most common passwords
+  john --rules hashes.txt                also Word, word1, word!, word2026, Word2026! …
+  john --wordlist=words.txt hashes.txt   use your own list, one word per line
+  john --show hashes.txt                 the passwords cracked so far
+
+The hash file has one hash per line, like kim:5e88… The standard list is /usr/share/wordlists/common.txt.
+
+Only crack passwords you have permission to test.</value></data>
+  <data name="Cmd.john.Example1" xml:space="preserve"><value>Try the most common passwords</value></data>
+  <data name="Cmd.john.Example2" xml:space="preserve"><value>Also try variations of every word</value></data>
+  <data name="Cmd.john.Example3" xml:space="preserve"><value>Try your own list of words</value></data>
+  <data name="Cmd.john.Example4" xml:space="preserve"><value>Show the passwords already cracked</value></data>
+  <data name="John.NoHashes" xml:space="preserve"><value>john: No password hashes loaded. The file needs SHA-256 hashes: 64 letters and digits on a line.</value></data>
+  <data name="John.Format" xml:space="preserve"><value>john: only --format=raw-sha256 is supported here</value></data>
+  <data name="John.TipRules" xml:space="preserve"><value>Tip: add --rules to also try each word with a capital letter, a year or a !</value></data>
+  <data name="John.TipWordlist" xml:space="preserve"><value>Tip: long, random passwords don't crack. But if you can guess what someone would choose, make your own list: echo word &gt; words.txt, then john --wordlist=words.txt --rules …</value></data>
+
   <!-- clear -->
   <data name="Cmd.clear.Summary" xml:space="preserve"><value>Clear the screen</value></data>
   <data name="Cmd.clear.Details" xml:space="preserve"><value>Removes everything from the terminal window. Your files are not affected.</value></data>

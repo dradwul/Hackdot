@@ -1,8 +1,9 @@
 @* Renders mission and guide text: blank lines separate paragraphs, `backticks` mark commands and paths,
-   and **double asterisks** mark important words. *@
+   **double asterisks** mark important words and *single ones* give a word stress. *@
+@using System.Text.RegularExpressions
 @foreach (var paragraph in Paragraphs)
 {
-    <p class="rich-text">@foreach (var segment in Segments(paragraph)){@switch (segment.Kind){case SegmentKind.Code:<code>@segment.Text</code>break;case SegmentKind.Bold:<strong>@segment.Text</strong>break;default:@segment.Text break;}}</p>
+    <p class="rich-text">@foreach (var segment in Segments(paragraph)){@switch (segment.Kind){case SegmentKind.Code:<code>@segment.Text</code>break;case SegmentKind.Bold:<strong>@segment.Text</strong>break;case SegmentKind.Italic:<em>@segment.Text</em>break;default:@segment.Text break;}}</p>
 }
 
 @code {
@@ -13,7 +14,11 @@
         Text,
         Code,
         Bold,
+        Italic,
     }
+
+    // Only around words, so a lone * (as in "the * matches anything") stays an asterisk.
+    private static readonly Regex ItalicPattern = new(@"(?<![\w*])\*(\w(?:[^*\n]*\w)?)\*(?![\w*])");
 
     private readonly record struct Segment(string Text, SegmentKind Kind);
 
@@ -38,9 +43,21 @@
 
             for (var j = 0; j < boldParts.Length; j++)
             {
-                if (boldParts[j].Length > 0)
+                if (j % 2 == 1)
                 {
-                    yield return new Segment(boldParts[j], j % 2 == 1 ? SegmentKind.Bold : SegmentKind.Text);
+                    yield return new Segment(boldParts[j], SegmentKind.Bold);
+                    continue;
+                }
+
+                // Splitting on a pattern with a group keeps the group: odd parts are the stressed words.
+                var italicParts = ItalicPattern.Split(boldParts[j]);
+
+                for (var k = 0; k < italicParts.Length; k++)
+                {
+                    if (italicParts[k].Length > 0)
+                    {
+                        yield return new Segment(italicParts[k], k % 2 == 1 ? SegmentKind.Italic : SegmentKind.Text);
+                    }
                 }
             }
         }

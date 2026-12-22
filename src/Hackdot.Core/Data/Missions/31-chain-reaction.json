@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "id": "chain-reaction",
+  "order": 31,
+  "chapter": 8,
+  "difficulty": "hard",
+  "points": 5000,
+  "title": "Chain Reaction",
+  "summary": "One web page. Two machines. No password to start with. Get root on the database server.",
+  "briefing": "This is the real thing: a full penetration test, the way DotTech's customers order them. You start with nothing but an address – the new project site on `dev-web`, `192.0.2.60` – and the goal is **root** on the database server, `dev-db`.\n\nNo single mistake gets you there. You'll need small ones that fit together: something on the web site, a password somebody could have guessed, a note that shouldn't be there, a rule that's a little too kind. Everything you need you have done before.\n\nTake notes as you go (dotNote is your friend), and save what you download: `curl <address> > file.txt` puts a page in a file. Vera's proof is in root's home folder on dev-db.",
+  "objective": "Get from the project web site to root on dev-db, and read the proof in /root.",
+  "debrief": "Look at the whole chain: a script on the web site pointed to an **export** with password hashes. The team page told you how people at the project think, so your own **wordlist** cracked Robin's password. Robin's account held a **note** with the database login – and there, a sudo rule for `find` gave you **root**.\n\nNone of those mistakes looks like a disaster on its own. Together they gave away the database. That's why testers describe the chain in their reports: break **any** link, and the attack stops.\n\nThe lessons: keep exports out of the web folder, don't build passwords from things everybody knows, never write logins in notes, and allow sudo only for commands that can't start others. Chapter 8 done – and your first **Hard** mission. That's real pentesting.",
+  "flag": "FLAG{4_ch41n_0f_sm4ll_m1st4k3s}",
+  "hints": [
+    "Work link by link: read the **source** of the web pages and everything they load, crack what you find with words that mean something to this team, and search each account you get into for the way to the next. On the last machine, ask what you may run as root.",
+    "Start with `curl http://192.0.2.60/` and `curl http://192.0.2.60/app.js`. Save the export with `curl … > users.txt`, make a list with `echo <project name> > words.txt` and run `john --wordlist=words.txt --rules users.txt`. Then `ssh`, look around, `ssh` again – and `sudo -l`.",
+    "The word is `kingfisher`, which gives `ssh robin@192.0.2.60` with `Kingfisher2026!`. `cat ~/notes/database.txt` has the login for `ssh dbadmin@192.0.2.61`. There, run `sudo find . -exec /bin/sh \\; -quit` and `cat /root/proof.txt`."
+  ],
+  "skills": [
+    "curl",
+    "john",
+    "ssh",
+    "sudo",
+    "find",
+    "hashes"
+  ],
+  "techniques": [
+    "custom-wordlists",
+    "attack-chains"
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "The full test",
+      "body": "Hi {player},\n\nNo more warm-ups. The Kingfisher project goes live next month, and I want it tested like a real attacker would do it: from the outside, all the way in.\n\nYou get one address: 192.0.2.60. The target is root on dev-db. In scope: those two machines, and nothing else. The whole team knows and has agreed.\n\nIt's the hardest job I've given you. Take your time.\n\nMission: **Chain Reaction**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Robin Holm",
+      "role": "Developer",
+      "subject": "Re: The full test",
+      "body": "Hi {player},\n\nI read your report. Twice. The worst part is that I would have said every one of those things was \"probably fine\".\n\nThe export is gone, the note is gone, the sudo rule is gone, and my password no longer has a bird in it. Vera has booked an hour with the whole team, and she wants YOU to walk us through the chain.\n\nI'll bring cake. It seems only fair.\n\nRobin"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "PENETRATION TEST – PROJECT KINGFISHER",
+          "",
+          "Start:       http://192.0.2.60/ (dev-web)",
+          "Goal:        root on dev-db (192.0.2.61), proof in /root",
+          "In scope:    dev-web and dev-db",
+          "Not allowed: other machines, deleting or changing data",
+          "",
+          "Approved by: Vera Lind and the Kingfisher team"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "dev-web",
+        "address": "192.0.2.60",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)"
+          }
+        ],
+        "fileSystem": {
+          "users": [
+            {
+              "name": "robin",
+              "password": "Kingfisher2026!"
+            }
+          ],
+          "directories": [
+            {
+              "path": "/home/robin",
+              "owner": "robin",
+              "mode": "700"
+            }
+          ],
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Project Kingfisher</title>",
+                "  <script src=\"/app.js\"></script>",
+                "</head>",
+                "<body>",
+                "  <h1>Project Kingfisher</h1>",
+                "  <p>Faster than you think. Launching soon!</p>",
+                "  <a href=\"/team.html\">Meet the team</a>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/team.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head><title>The Kingfisher team</title></head>",
+                "<body>",
+                "  <h1>The team</h1>",
+                "  <p><b>Robin</b>, developer: \"We name EVERYTHING Kingfisher. The servers, the cake, even our passwords. Just kidding!\"</p>",
+                "  <p><b>Sam</b>, admin: \"I keep the database happy.\"</p>",
+                "  <p>New here? Your password needs a capital letter, a number and a symbol.</p>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/app.js",
+              "lines": [
+                "// Kingfisher front page",
+                "const launch = new Date(\"2027-01-15\");",
+                "",
+                "// TODO (Robin): remove before launch, only for testing the import",
+                "// fetch(\"/export/users.csv\").then(showUsers);",
+                "",
+                "document.title += \" – \" + daysUntil(launch) + \" days left\";"
+              ]
+            },
+            {
+              "path": "/var/www/html/export/users.csv",
+              "lines": [
+                "user,password_sha256,role",
+                "robin,2e163a6ee75fbea3bdfb72bf425d95ff0dbf232157e6dd321dd442c59a940528,developer",
+                "sam,b4d3236dc53e3ec8eebe731aaef607e667c227e086358f51c126f7f6f1f6854c,admin",
+                "priya,a6899ced1c1911aace895362b92823925254a357252e0fdd4b8f8f2804fbaed1,hr"
+              ]
+            },
+            {
+              "path": "/home/robin/notes/ideas.txt",
+              "owner": "robin",
+              "lines": [
+                "- a kingfisher that dives when you click it?",
+                "- dark mode",
+                "- cake at launch"
+              ]
+            },
+            {
+              "path": "/home/robin/notes/database.txt",
+              "owner": "robin",
+              "mode": "600",
+              "lines": [
+                "Database server (dev-db, 192.0.2.61)",
+                "",
+                "  user:     dbadmin",
+                "  password: st0re-All-the-F1sh",
+                "",
+                "Sam says I shouldn't write this down. I'll remove it after launch."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "hostname": "dev-db",
+        "address": "192.0.2.61",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 5432,
+            "name": "postgresql",
+            "version": "PostgreSQL 16.4"
+          }
+        ],
+        "fileSystem": {
+          "users": [
+            {
+              "name": "dbadmin",
+              "password": "st0re-All-the-F1sh"
+            }
+          ],
+          "directories": [
+            {
+              "path": "/home/dbadmin",
+              "owner": "dbadmin",
+              "mode": "700"
+            }
+          ],
+          "files": [
+            {
+              "path": "/etc/sudoers",
+              "owner": "root",
+              "mode": "440",
+              "lines": [
+                "# /etc/sudoers",
+                "Defaults        env_reset",
+                "root     ALL=(ALL) ALL",
+                "# dbadmin cleans up old backups in folders owned by root – Sam",
+                "dbadmin  ALL=(root) NOPASSWD: /usr/bin/find"
+              ]
+            },
+            {
+              "path": "/home/dbadmin/README.txt",
+              "owner": "dbadmin",
+              "lines": [
+                "Old backups: use sudo find to list and clean them.",
+                "Don't touch anything else. – Sam"
+              ]
+            },
+            {
+              "path": "/root/proof.txt",
+              "owner": "root",
+              "mode": "600",
+              "lines": [
+                "You made it all the way. Now write the report!",
+                "",
+                "FLAG{4_ch41n_0f_sm4ll_m1st4k3s}",
+                "",
+                "– Vera"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

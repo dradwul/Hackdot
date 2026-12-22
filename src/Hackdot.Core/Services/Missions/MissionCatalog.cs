@@ -240,7 +240,7 @@ public sealed partial class MissionCatalog
                 {
                     // su works without a password for accounts that have none; ssh never logs in without one.
                     var passwordKnown = user.CanLogIn && (user.RequiresPassword
-                        ? readableText.Any(text => ContainsSecret(text, user.Password ?? ""))
+                        ? readableText.Any(text => ContainsSecret(text, user.Password ?? "")) || CanCrack(readableText, user.Password)
                         : here.Count > 0);
 
                     if (passwordKnown || sudoRules.Any(rule => rule.CanRunAs(user.Name)) || setUidOwners.Contains(user.Name) || cronUsers.Contains(user.Name))
@@ -254,6 +254,19 @@ public sealed partial class MissionCatalog
         while (foundMore);
 
         return reachable;
+    }
+
+    /// <summary>The password's hash can be read, and it is a word the player can read too – maybe with a year or a <c>!</c> (<c>john --rules</c>).</summary>
+    private static bool CanCrack(List<string> readableText, string? password)
+    {
+        if (string.IsNullOrEmpty(password))
+        {
+            return false;
+        }
+
+        var hash = PasswordHash.Sha256(password);
+        return readableText.Any(text => text.Contains(hash, StringComparison.OrdinalIgnoreCase))
+            && readableText.Any(text => PasswordHash.IsGuessableFrom(text, password));
     }
 
     private static bool CanReadFile(ShellSession session, HostFile file) =>

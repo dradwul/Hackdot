@@ -252,6 +252,33 @@
       "realWorld": "Testers read robots.txt, page source, old backups and forgotten folders before anything else. Admin pages and backup files found this way are a classic way in.",
       "defense": "Never list secret paths in robots.txt, strip comments before going live, keep backups out of the web folder and put a real login in front of admin pages.",
       "attack": "T1594"
+    },
+    {
+      "id": "password-cracking",
+      "title": "Cracking password hashes",
+      "category": "Credential access",
+      "summary": "A hash can't be reversed, but it can be guessed: `john` hashes every word in a list and looks for a match. Common passwords fall in less than a second.",
+      "realWorld": "Leaked password databases are cracked within hours. Graphics cards try billions of SHA-256 guesses per second, so weak passwords don't stand a chance.",
+      "defense": "Long, unique passwords for people; slow and salted hashes (Argon2, bcrypt) for apps – and never leave a user table where others can read it.",
+      "attack": "T1110.002"
+    },
+    {
+      "id": "credential-stuffing",
+      "title": "Credential stuffing",
+      "category": "Credential access",
+      "summary": "Trying a leaked user name and password on many other systems. One forgotten account with the old password is enough.",
+      "realWorld": "Attackers run lists with millions of leaked logins against shops, mail and company networks – automatically, all day long.",
+      "defense": "Never reuse passwords, use two-factor login, check new passwords against known leaks and change a leaked one everywhere.",
+      "attack": "T1110.004"
+    },
+    {
+      "id": "custom-wordlists",
+      "title": "Custom wordlists",
+      "category": "Reconnaissance",
+      "summary": "People build passwords from things around them. With project names, pets and places from a web site, a very short wordlist can crack what a huge one can't.",
+      "realWorld": "Testers collect words from a company's own pages before they crack its hashes. Company name plus year is one of the first guesses – and it often works.",
+      "defense": "Don't use words connected to your work or your life. Block company and project names in the password policy, and prefer random passwords from a password manager.",
+      "attack": null
     }
   ]
 }

@@ -67,6 +67,19 @@ public sealed class CommandInterpreter
         return closed;
     }
 
+    private readonly List<VirtualHost> _foundHosts = [];
+
+    /// <summary>The machines the player has reached or scanned so far – what Tab may complete without spoiling anything.</summary>
+    public IReadOnlyList<VirtualHost> FoundHosts => _foundHosts;
+
+    internal void AddFoundHost(VirtualHost host)
+    {
+        if (!_foundHosts.Contains(host))
+        {
+            _foundHosts.Add(host);
+        }
+    }
+
     /// <summary>Remembers a machine like <c>~/.ssh/known_hosts</c>. Returns <c>true</c> the first time.</summary>
     internal bool AddKnownHost(string address) => _knownHosts.Add(address);
 
@@ -94,6 +107,8 @@ public sealed class CommandInterpreter
         new CutCommand(),
         new EchoCommand(),
         new Base64Command(),
+        new Sha256SumCommand(),
+        new JohnCommand(),
         new FileCommand(),
         new StringsCommand(),
         new DateCommand(),

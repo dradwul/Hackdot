@@ -180,6 +180,29 @@
       ]
     },
     {
+      "id": "hashes",
+      "title": "Hashes and password cracking",
+      "body": "A **hash** is a fingerprint of a text: a fixed number of letters and digits, always the same for the same text and completely different if a single letter changes. You can't calculate it backwards. Good systems store the hash of your password instead of the password itself, and compare hashes when you log in.\n\nBut if someone steals the hashes they can **guess**: hash a word, compare, try the next. A tool like `john` (John the Ripper) does this with a **wordlist**. Yours is in `/usr/share/wordlists/common.txt`.\n\nWith `--rules`, john also tries what people usually do to a word: a capital letter, a year, a `!` at the end. So `Summer2026!` is a weak password, even though it has everything a password policy asks for. For a special target, testers make **their own list** with words that mean something there: `echo dottech > words.txt` starts one, and `echo lunch >> words.txt` adds a line.\n\nWhat helps: **long** passwords (four or five random words), a different one everywhere, and two-factor login. Apps should use a slow, salted hash made for passwords, like Argon2 or bcrypt – not plain SHA-256.",
+      "examples": [
+        {
+          "command": "echo -n sunshine | sha256sum",
+          "description": "The hash of the word sunshine"
+        },
+        {
+          "command": "echo -n Sunshine | sha256sum",
+          "description": "One capital letter – a completely different hash"
+        },
+        {
+          "command": "echo -n sunshine | sha256sum | john",
+          "description": "Let john guess the word again"
+        },
+        {
+          "command": "head /usr/share/wordlists/common.txt",
+          "description": "The passwords john tries first"
+        }
+      ]
+    },
+    {
       "id": "flags",
       "title": "What is a flag?",
       "body": "In Capture The Flag (CTF) games, a flag is a piece of text that proves you solved a challenge. In Hackdot every flag looks like `FLAG{some_secret_text}`.\n\nFlags often swap letters for numbers, like `p4ssw0rd`, so copy them carefully. Upper and lower case don't matter in Hackdot, but the `FLAG{` and `}` parts do.\n\nTip: keep track of anything interesting – passwords, file paths, ideas – in **dotNote**, the notebook on the desktop. Real hackers take notes all the time.",

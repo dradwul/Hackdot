@@ -14,8 +14,17 @@ internal static class NetworkHelp
         return address[..(address.LastIndexOf('.') + 1)] + "0/24";
     }
 
-    public static HostLookup? Resolve(CommandContext context, string target) =>
-        context.Session.FileSystem.Network.Resolve(target, context.Session.FileSystem);
+    public static HostLookup? Resolve(CommandContext context, string target)
+    {
+        var lookup = context.Session.FileSystem.Network.Resolve(target, context.Session.FileSystem);
+
+        if (lookup is not null)
+        {
+            context.Interpreter.AddFoundHost(lookup.Host);
+        }
+
+        return lookup;
+    }
 
     /// <summary>"Check the name – or find the machines first", after a name that doesn't exist.</summary>
     public static void HintFindHosts(CommandContext context) =>
@@ -239,6 +248,7 @@ public sealed class NmapCommand : ICommand
 
             foreach (var lookup in hosts)
             {
+                context.Interpreter.AddFoundHost(lookup.Host);
                 output.WriteLine($"Nmap scan report for {lookup.Name} ({lookup.Address})");
                 output.WriteLine($"Host is up ({NetworkHelp.Format(NetworkHelp.Latency(lookup.Address) / 1000, "0.00000")}s latency).");
 

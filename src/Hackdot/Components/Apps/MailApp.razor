@@ -174,6 +174,23 @@
     {
         Game.Changed += OnGameChanged;
         Menu.Register("mail", MailMenu);
+        Shell.MailRequested += OnMailRequested;
+        ReadRequested();
+    }
+
+    private void OnMailRequested() => InvokeAsync(() =>
+    {
+        ReadRequested();
+        StateHasChanged();
+    });
+
+    /// <summary>Someone asked for one particular mail, e.g. "Read Vera's mail" on the promotion card.</summary>
+    private void ReadRequested()
+    {
+        if (Shell.TakeRequestedMail() is { } id && Game.State.Inbox.FirstOrDefault(message => message.Id == id) is { } message)
+        {
+            Read(message);
+        }
     }
 
     /// <summary>Right-click (or long press) on a mail in the inbox, or inside an open one.</summary>
@@ -236,6 +253,7 @@
     public void Dispose()
     {
         Game.Changed -= OnGameChanged;
+        Shell.MailRequested -= OnMailRequested;
         Menu.Unregister("mail", MailMenu);
     }
 }

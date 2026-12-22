@@ -85,8 +85,12 @@
 
     private void OpenMail()
     {
+        if (_rank is { } rank)
+        {
+            Shell.OpenMail(Mailbox.IdOf(rank));
+        }
+
         _rank = null;
-        Shell.Open(AppId.Mail);
     }
 
     public void Dispose() => Game.Rewarded -= OnRewarded;

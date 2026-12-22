@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "one-key-many-doors",
+  "order": 30,
+  "chapter": 8,
+  "difficulty": "medium",
+  "points": 4400,
+  "title": "One Key, Many Doors",
+  "summary": "An old gaming forum was hacked. Does Max's password from there still open anything at DotTech?",
+  "briefing": "Remember how gh0st got in with Max's password from a hacked gaming forum? Max swears that every password has been changed since. Vera wants proof.\n\nThe forum's leaked list is in `~/evidence/forum-leak.txt`, and Max has agreed to the test. This time the password isn't a plain word: the forum demanded a capital letter, a number and a symbol. People solve that in very predictable ways – and `john --rules` knows them.\n\nThen comes the second half. Attackers try a leaked password on **every** machine they can find. DotTech's development network is `192.0.2.0/24`, and `max` is the user name everywhere.",
+  "objective": "Crack Max's old forum password, find the machine where it still works and read what's in that account.",
+  "debrief": "The rules did it: **Dragon2019!** is just dragon with a capital letter, a year and an exclamation mark. It ticks every box in a password policy, and still falls in a moment.\n\nTwo machines said no, the third – `dev-build` – said yes. Trying leaked passwords in many places is called **credential stuffing**, and it works because one forgotten account is enough.\n\nThe lessons: length beats symbols, never reuse a password, and after a leak change it everywhere – a list of all your machines helps. Two-factor login would have stopped this completely.",
+  "flag": "FLAG{r3us3d_1s_4bus3d}",
+  "hints": [
+    "When a password must have a capital letter, a number and a symbol, people take a normal word and add a year and a `!`. Crackers have **rules** for that. And a cracked password is worth trying on more than one machine.",
+    "Run `john --rules ~/evidence/forum-leak.txt`. Then find the machines with `nmap 192.0.2.0/24` and try `ssh max@…` on each one that has port 22 open.",
+    "Run `ssh max@192.0.2.62`, type the password `Dragon2019!`, then `cat ~/todo.txt`."
+  ],
+  "skills": [
+    "john",
+    "nmap",
+    "ssh",
+    "hashes"
+  ],
+  "techniques": [
+    "credential-stuffing"
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Did Max change ALL of them?",
+      "body": "Hi {player},\n\nMax says the old forum password is gone from every system. I believe that Max believes it.\n\nThe forum's leaked list is in ~/evidence, and Max has said yes to the test – a little nervously. Crack it, then try it on our development network, 192.0.2.0/24. Nowhere else.\n\nMission: **One Key, Many Doors**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Max Ek",
+      "role": "Intern",
+      "subject": "Re: Did Max change ALL of them?",
+      "body": "Hi {player},\n\ndev-build. I logged in there ONCE. On my second day. To see what it was.\n\nIt's changed now, and I went through the whole machine list with Jonas to be sure. He made me tick boxes.\n\nAlso: I would like everyone to stop calling me Dragon.\n\nMax"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/evidence/forum-leak.txt",
+        "lines": [
+          "# pixelquest-forum.example – leaked member list (user:sha256:joined)",
+          "xX_knight_Xx:74fca0325b5fdb3a34badb40a2581cfbd5344187e8d3432952a5abc0929c1246:2017",
+          "max_ek:0f8d0d8ee12907c109e14c2225acc2fb86ddddbe969e3a0a5cbbf1cc0883c838:2019",
+          "loot_goblin:e48443929f57ec4cb965d358a825849155b2828873c4ed2929fd711bc9f01347:2018",
+          "healer4life:e21b10a4f4ca873cce0e1af1429cd0f7dcaa4a223355b409bcfa140f6f7865d8:2020"
+        ]
+      },
+      {
+        "path": "/home/user/evidence/scope.txt",
+        "lines": [
+          "Test:        does Max's old forum password still work at DotTech?",
+          "In scope:    the development network 192.0.2.0/24, user name max",
+          "Not allowed: the forum itself, other people's accounts, changing anything",
+          "",
+          "Approved by: Vera Lind – and Max Ek (\"ok but please be nice\")"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "dev-web",
+        "address": "192.0.2.60",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)"
+          }
+        ],
+        "fileSystem": {
+          "users": [
+            {
+              "name": "max",
+              "password": "tr4mpoline-Sunday-lamp-88"
+            }
+          ],
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<html><body><h1>DotTech dev</h1><p>Work in progress.</p></body></html>"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "hostname": "dev-db",
+        "address": "192.0.2.61",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 5432,
+            "name": "postgresql",
+            "version": "PostgreSQL 16.4"
+          }
+        ],
+        "fileSystem": {
+          "users": [
+            {
+              "name": "max",
+              "password": "0rbit-teacup-marble-41"
+            }
+          ]
+        }
+      },
+      {
+        "hostname": "dev-build",
+        "address": "192.0.2.62",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 9418,
+            "name": "git",
+            "version": "git daemon 2.43"
+          }
+        ],
+        "fileSystem": {
+          "users": [
+            {
+              "name": "max",
+              "password": "Dragon2019!"
+            }
+          ],
+          "directories": [
+            {
+              "path": "/home/max",
+              "owner": "max",
+              "mode": "700"
+            }
+          ],
+          "files": [
+            {
+              "path": "/home/max/todo.txt",
+              "owner": "max",
+              "mode": "600",
+              "lines": [
+                "Day 2 at DotTech!",
+                "[x] find the coffee machine",
+                "[x] log in to dev-build",
+                "[ ] change my password here (later)",
+                "",
+                "Proof for Vera: FLAG{r3us3d_1s_4bus3d}"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

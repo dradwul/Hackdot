@@ -32,24 +32,24 @@ public class AchievementTests
     }
 
     [Fact]
-    public void TodaysMissions_ReachSeniorPentester_ButTheLadderGoesHigher()
+    public void TodaysMissions_JustReachRedTeamLead_ButTheLadderGoesHigher()
     {
         // Everything the game hands out today: every mission without hints, and every phishing mail reported.
         var everything = Catalog.Missions.Sum(mission => mission.Points) + Catalog.Phishing.Sum(phish => phish.Points);
 
-        Assert.Equal("senior", Ranks.For(everything).Id);
+        Assert.Equal("lead", Ranks.For(everything).Id);
         Assert.Equal("senior", Ranks.For((int)(everything * 0.7)).Id);   // even with quite a few hints
         Assert.True(Ranks.All.Count(rank => rank.MinimumScore > everything) >= 3, "There should be ranks left for new chapters.");
     }
 
     [Fact]
-    public void EveryChapter_BringsAPromotion_UntilSenior()
+    public void EveryChapterOrTwo_BringsAPromotion()
     {
         // Roughly one promotion per chapter or two, so the ladder never goes quiet for long.
         var score = 0;
         var chaptersWithout = 0;
 
-        foreach (var chapter in Catalog.Missions.GroupBy(mission => mission.Chapter).TakeWhile(_ => Ranks.For(score).Id != "senior"))
+        foreach (var chapter in Catalog.Missions.GroupBy(mission => mission.Chapter))
         {
             var before = score;
             score += chapter.Sum(mission => mission.Points);
@@ -63,7 +63,7 @@ public class AchievementTests
     {
         var tracker = new GameState(Catalog).Achievements;
 
-        Assert.Equal(["chapter-1", "chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6", "chapter-7"], tracker.All.Where(a => a.Chapter is not null).Select(a => a.Id));
+        Assert.Equal(["chapter-1", "chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6", "chapter-7", "chapter-8"], tracker.All.Where(a => a.Chapter is not null).Select(a => a.Id));
         Assert.Equal(3, tracker.All.First(a => a.Id == "chapter-3").Chapter);
     }
 

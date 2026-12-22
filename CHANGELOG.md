@@ -5,6 +5,19 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.25.0 – 2026-12-22
+
+- **Cracking passwords – chapter 8**: three new missions. *Hash Browns* (the lunch app leaked its hashed
+  passwords), *One Key, Many Doors* (does a password from a hacked forum still work somewhere?) and *Chain
+  Reaction* – the first **Hard** mission: from a web page to root, across two machines.
+- **Two new commands**: `john` (guess the passwords behind hashes, with a wordlist and `--rules`) and
+  `sha256sum` (calculate a hash yourself).
+- A new Guide topic, *Hashes and password cracking*, and three new technique cards.
+- The next promotion, **Red Team Lead**, is now within reach.
+- **Tab knows machines**: after `ssh`, `ping`, `nmap` and `curl`, Tab completes the machines you have found.
+- *Read Vera's mail* and mail notices now open that very mail instead of the inbox.
+- Fixed: stressed words in mission texts showed their asterisks instead of italics.
+
 ## 1.24.0 – 2026-12-14
 
 - **Promotions**: a new rank now gets a proper moment – a card in the middle of the screen with your new title,

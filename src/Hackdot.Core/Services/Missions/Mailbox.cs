@@ -48,6 +48,9 @@ public static class Mailbox
 
     public static string IdOf(PromotionMail mail) => $"rank/{mail.Rank}";
 
+    /// <summary>The promotion mail for a rank.</summary>
+    public static string IdOf(Rank rank) => $"rank/{rank.Id}";
+
     /// <summary>
     /// The mails that have arrived, newest first: a mission's "assigned" mail once it is unlocked, its "solved" mail
     /// once it is solved, phishing mails right after the reply of the mission they follow, and a promotion from Vera

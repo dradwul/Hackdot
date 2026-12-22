@@ -88,7 +88,11 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   `fileSystem` ovanpå `Data/FileSystems/server.json`. `ssh` kräver en tjänst `ssh` och ett konto med lösenord; `curl`
   läser webbmappen (`/var/www/html`) och visar bara filer som alla får läsa. Validering följer lösenord mellan maskiner
   och räknar webbsidor och `version`-texter som publika. Använd RFC 5737-adresser (`192.0.2.0/24` är labbnätet).
-- Texter får innehålla `` `backticks` `` för kommandon/sökvägar, `**fetstil**` och tomrad för nytt stycke.
+- **Lösenordsknäckning:** `john` och `sha256sum` räknar riktig SHA-256 (`PasswordHash` i Core). Lägg hashen i en fil
+  (`namn:hash`) – valideringen godtar ett konto om spelaren kan läsa både hashen och ordet bakom lösenordet, ev. med
+  versal, `1`, `123`, `!`, år 2018–2026 eller år + `!` (`--rules`). Standardlistan ligger i `base.json`
+  (`/usr/share/wordlists/common.txt`).
+- Texter får innehålla `` `backticks` `` för kommandon/sökvägar, `**fetstil**`, `*kursiv*` och tomrad för nytt stycke.
 - Uppdragets `skills` länkar till Guide-appen: ett kommandonamn (`ls -a` → `ls`) eller ett ämnes-`id` i
   `Data/Guide/topics.json` (t.ex. `pipes`). `GuideTests` kontrollerar att varje skill har en guide-post.
 - Uppdragets `techniques` är id:n på teknikkort i `Data/Guide/cards.json` (minst ett per uppdrag) – kortet samlas när
@@ -100,8 +104,8 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   Riktiga mejl kommer alltid från `@dottech.example` (`address` behövs bara om namnet inte ger rätt adress) och får ha
   en länk (`linkText`, ev. `linkUrl`). `subject`/`body` får innehålla `{player}` = spelarens förnamn (från
   inloggningen; `MailTests` stoppar andra `{…}`).
-- **Ranker och befordringar:** `Ranks.All` i Core. Stegen ska vara längre än spelet: dagens uppdrag räcker till
-  Senior Pentester, och det ska komma en befordran ungefär varje eller vartannat kapitel (`AchievementTests`). Varje
+- **Ranker och befordringar:** `Ranks.All` i Core. Stegen ska vara längre än spelet: dagens uppdrag räcker nätt
+  och jämnt till Red Team Lead, och det ska komma en befordran ungefär varje eller vartannat kapitel (`AchievementTests`). Varje
   rank över Intern har ett mejl i `Data/Mail/promotions.json` och `Rank.{id}`/`Rank.{id}.Description` i
   `SharedResource.resx`. En ny rank visas med `PromotionCard` (inte som notis).
 - **Phishing-mejl** ligger i `Data/Mail/phishing.json`: varje mejl kommer efter att uppdraget i `arrivesAfter` klarats,

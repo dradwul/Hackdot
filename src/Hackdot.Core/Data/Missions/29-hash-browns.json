@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "hash-browns",
+  "order": 29,
+  "chapter": 8,
+  "difficulty": "medium",
+  "points": 4200,
+  "title": "Hash Browns",
+  "summary": "The lunch app leaked its user table. The passwords are hashed – is that enough?",
+  "briefing": "DotTech's lunch app was built in a weekend, and a copy of its user table has turned up in a public folder. Luckily it doesn't store the passwords themselves, only **hashes**: a fingerprint of each password, 64 letters and digits long.\n\nA hash can't be calculated backwards. But the same password always gives the same hash – so you can **guess**: hash a word, compare, try the next. That's what `john` does, thousands of times a second.\n\nThe leaked table is `~/evidence/lunch-users.txt`. Vera wants to know if anyone used a weak password, and whether it also opens their account on this computer. Kim has given written permission to test theirs.",
+  "objective": "Crack Kim's password, become kim with su and read the note in Kim's home folder.",
+  "debrief": "`john` needed less than a second: Kim's password was **butterfly**, a word on every list of common passwords. And because Kim used the same password on this computer, a leaked lunch app opened the whole account.\n\nThe other hashes didn't crack. Long, unusual passwords aren't on any list – hashing only protects passwords that are hard to guess.\n\nThe lessons: use long, unique passwords (a password manager helps). And if you build an app: plain SHA-256 is far too **fast** for passwords. Use a slow, salted method made for the job, like Argon2 or bcrypt.",
+  "flag": "FLAG{h4sh3d_1s_n0t_h1dd3n}",
+  "hints": [
+    "You can't turn a hash back into a password, but you can hash lots of common passwords and look for a match. A **password cracker** does exactly that, using a **wordlist**.",
+    "Run `john ~/evidence/lunch-users.txt` – it uses a list of common passwords by itself. Then log in as the user it cracked with `su kim`.",
+    "Kim's password is `butterfly`. Run `su kim`, type the password, then `cat /home/kim/note-to-self.txt`."
+  ],
+  "skills": [
+    "john",
+    "sha256sum",
+    "hashes",
+    "su"
+  ],
+  "techniques": [
+    "password-cracking"
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "The lunch app leaked",
+      "body": "Hi {player},\n\nYes, the lunch app. Its user table was lying in a public folder. Robin says \"it's fine, they're hashed\".\n\nLet's find out how fine it is. The table is in ~/evidence. Kim has signed a permission slip, so start there – and see if the password works on the computer too.\n\nMission: **Hash Browns**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Kim",
+      "role": "Intern",
+      "subject": "Re: The lunch app leaked",
+      "body": "Hi {player},\n\nLess than a SECOND? I thought butterfly was a good one. Nobody knows I like butterflies!\n\nVera explained that nobody has to know. It's just on the list.\n\nI've changed it everywhere now. The new one has five random words in it, and none of them is an insect.\n\nKim"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-apps",
+    "users": [
+      {
+        "name": "kim",
+        "password": "butterfly"
+      }
+    ],
+    "directories": [
+      {
+        "path": "/home/kim",
+        "owner": "kim",
+        "mode": "700"
+      }
+    ],
+    "files": [
+      {
+        "path": "/home/user/evidence/lunch-users.txt",
+        "lines": [
+          "# lunch-app user table (name:sha256 of password)",
+          "robin:59af76e1c9529f37c6977b7a52d2c07b5c063a32263126c6985300f9bdb94395",
+          "kim:fcfd075cbe367c158d5cfaa31fa06656a3e68f626388d96ee81b35dda4310b58",
+          "priya:d6322003fc5ca1892987b444cabbaf2e4e5698764cab3eebe06f145c300423da",
+          "sam:581b50b3c5c59803675c6d3d771d8ba99732fa9ab21dc2c416780d1019b256af"
+        ]
+      },
+      {
+        "path": "/home/user/evidence/permission.txt",
+        "lines": [
+          "I, Kim, allow the security team to try to crack my lunch app password",
+          "and to test it on dottech-apps. Good luck, it's a really good one!",
+          "",
+          "Kim"
+        ]
+      },
+      {
+        "path": "/home/kim/note-to-self.txt",
+        "owner": "kim",
+        "mode": "600",
+        "lines": [
+          "Note to self:",
+          "- order veggie on Thursday",
+          "- STOP using the same password everywhere",
+          "",
+          "Proof for Vera: FLAG{h4sh3d_1s_n0t_h1dd3n}"
+        ]
+      }
+    ]
+  }
+}

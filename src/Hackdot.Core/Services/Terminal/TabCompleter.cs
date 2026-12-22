@@ -16,6 +16,7 @@ public sealed record Completion(string Input, IReadOnlyList<CompletionOption> Op
 /// Tab completion like bash: the first word of a command (and the word after <c>sudo</c>) completes to a
 /// command name, every other word to a file or folder name. Names are only completed in folders the player
 /// is allowed to list, so Tab never reveals what <c>ls</c> wouldn't. Hidden names need a leading dot.
+/// After <c>ssh</c>, <c>ping</c>, <c>nmap</c> and <c>curl</c> it completes machines – only ones already found.
 /// </summary>
 public static class TabCompleter
 {
@@ -33,7 +34,9 @@ public static class TabCompleter
 
         var matches = commandPosition && !line.Word.Contains('/')
             ? CommandMatches(interpreter, line.Word)
-            : PathMatches(interpreter.Session, line.Word, directoriesOnly: line.PreviousWords is ["cd", ..]);
+            : HostMatches(interpreter, line) is { Count: > 0 } hosts
+                ? hosts
+                : PathMatches(interpreter.Session, line.Word, directoriesOnly: line.PreviousWords is ["cd", ..]);
 
         if (matches.Count == 0)
         {
@@ -70,8 +73,47 @@ public static class TabCompleter
             .Select(name => new Match(name, name, IsDirectory: false))
             .ToList();
 
+    /// <summary>The machine in <c>ssh deploy@lab…</c> or <c>curl http://lab…</c>, by name – or by address if a digit was typed.</summary>
+    private static List<Match> HostMatches(CommandInterpreter interpreter, Line line)
+    {
+        // Only the first argument is a machine: after that comes e.g. the file in 'curl … > page.html'.
+        if (line.PreviousWords is not [("ssh" or "ping" or "nmap" or "curl") and var command, ..]
+            || line.PreviousWords.Skip(1).Any(word => !word.StartsWith('-'))
+            || line.Word.StartsWith('-'))
+        {
+            return [];
+        }
+
+        var start = command switch
+        {
+            "ssh" => line.Word.LastIndexOf('@') + 1,
+            "curl" when line.Word.IndexOf("://", StringComparison.Ordinal) is var scheme and >= 0 => scheme + 3,
+            _ => 0,
+        };
+        var before = line.Word[..start];
+        var typed = line.Word[start..];
+        var byAddress = typed.Length > 0 && char.IsAsciiDigit(typed[0]);
+
+        // A web address goes on after the machine, so curl gets a / instead of a space.
+        var isUrl = command == "curl";
+
+        return interpreter.FoundHosts
+            .Select(host => byAddress ? host.Address : host.Hostname)
+            .Where(name => name.StartsWith(typed, StringComparison.OrdinalIgnoreCase))
+            .Order(StringComparer.Ordinal)
+            .Select(name => new Match(before + name + (isUrl ? "/" : ""), name, IsDirectory: isUrl))
+            .ToList();
+    }
+
     private static List<Match> PathMatches(ShellSession session, string word, bool directoriesOnly)
     {
+        // '--wordlist=/usr/sh' completes the path after the '='.
+        if (word.StartsWith("--", StringComparison.Ordinal) && word.IndexOf('=') is var equals and > 0)
+        {
+            return [.. PathMatches(session, word[(equals + 1)..], directoriesOnly)
+                .Select(match => match with { Text = word[..(equals + 1)] + match.Text })];
+        }
+
         // '~' on its own becomes the home folder, like in bash.
         if (word == "~")
         {

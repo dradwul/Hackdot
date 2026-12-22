@@ -24,20 +24,20 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 
 ### More missions, at every level
 
-Today's 29 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
+Today's 32 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
 level, then further up:
 
 - **Easy**: hex decoding, hidden metadata (steganography light), world-readable backups.
-- **Medium**: cracking a weak hash with a wordlist (`john`), PATH hijacking of a SUID program, a cron wildcard
-  trick, finding a web login in `robots.txt` and page source, multi-step chains (user → admin → root), more
+- **Medium**: PATH hijacking of a SUID program, a cron wildcard
+  trick, finding a web login in `robots.txt` and page source, more
   shell escapes (`less`, `vim`, `awk`).
 - **Hard / bonus**: the same ideas with no hints, across several machines of a network.
 
 ### Pentest tools to simulate
 
-In order of usefulness: `nc` (netcat), `john`/`hashcat`, `hydra` (password guessing against a fake login),
-`gobuster` (hidden web folders), `wget`, `scp`. (`file`, `strings`, `ps`, `find -exec`, `ping`, `nmap`, `ssh` and
-`curl` are in.) All against fictional DotTech machines (RFC 5737 addresses), always with permission in the
+In order of usefulness: `nc` (netcat), `hydra` (password guessing against a fake login),
+`gobuster` (hidden web folders), `wget`, `scp`. (`file`, `strings`, `ps`, `find -exec`, `ping`, `nmap`, `ssh`,
+`curl` and `john` are in.) All against fictional DotTech machines (RFC 5737 addresses), always with permission in the
 story.
 
 ### Google Play
