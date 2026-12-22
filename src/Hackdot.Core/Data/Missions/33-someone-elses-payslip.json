@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "id": "someone-elses-payslip",
+  "order": 33,
+  "chapter": 9,
+  "difficulty": "medium",
+  "points": 5400,
+  "title": "Someone Else's Payslip",
+  "summary": "The portal knows who you are. Does it check what you're allowed to see?",
+  "briefing": "The demo login is gone, and MyDotTech has got its most sensitive page: **payslips**. This time you have an account of your own. It's in `~/Documents/portal-account.txt`, and it belongs to a made-up colleague, Pat Tester.\n\nLogging in answers the question *who are you?* But a site must also ask *are you allowed to see this?* – on every page, every time. Forgetting the second question is one of the most common mistakes on real web sites.\n\nLook at the **address** when you open one of Pat's payslips in the Browser. HR has put a payslip in the system for someone who doesn't exist: **Testa Testsson**. Pat should never be able to see it. All names and amounts on this copy are part of the test.",
+  "objective": "Log in as Pat, and find out if you can open Testa Testsson's payslip.",
+  "debrief": "The address said `/payslip?id=1008`. You changed the number, and the server handed over a colleague's payslip. No tools, no password – just a different number.\n\nThis is called an **IDOR** (*insecure direct object reference*), a kind of **broken access control** – number one on the OWASP list of the biggest risks for web sites. The server checked that you were logged in, but not that the payslip was *yours*.\n\nThe lessons: check on the server, for every request, that this user may see this item. Numbers that are hard to guess help a little, but they don't replace the check. And as a tester: stop when you have proof. You don't need to read everybody's payslip to show that you could.",
+  "flag": "FLAG{ch4ng3_0n3_numb3r}",
+  "hints": [
+    "Logging in shows who you are – but the site must also check what you may see. Is there anything in the **address** of a payslip that you could change?",
+    "Log in at `http://192.0.2.70/` with the account in `~/Documents/portal-account.txt` and open a payslip. The address ends with `?id=` and a number. Change the number in the address bar and press Go.",
+    "Pat's payslips are 1007 and 1008. Open `http://192.0.2.70/payslip?id=1011` while you are logged in: that's Testa Testsson's."
+  ],
+  "skills": [
+    "web-apps",
+    "cat"
+  ],
+  "techniques": [
+    "idor"
+  ],
+  "bookmarks": [
+    {
+      "title": "MyDotTech – staff portal",
+      "url": "http://192.0.2.70/"
+    }
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Priya Shah",
+      "role": "HR",
+      "subject": "Please check the payslips",
+      "body": "Hi {player},\n\nPayslips are moving into MyDotTech. Robin says they are safe, because you have to log in. Vera said \"hm\". So here I am.\n\nI've made a payslip for Testa Testsson, who doesn't exist, and an account for you as Pat Tester, who doesn't either. The account is in your Documents folder. If Pat can read Testa's payslip, I'm not launching this.\n\nMission: **Someone Else's Payslip**.\n\nPriya"
+    },
+    {
+      "trigger": "solved",
+      "from": "Priya Shah",
+      "role": "HR",
+      "subject": "Re: Please check the payslips",
+      "body": "Hi {player},\n\nYou changed ONE NUMBER? I could have done that by accident. With my elbow.\n\nThe launch is on hold until Robin's fix is in: the server now checks whose payslip it is, every time. I tested it myself, elbow and all.\n\nThank you for stopping at Testa. That's exactly the kind of tester I want near our payslips.\n\nPriya"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/Documents/portal-account.txt",
+        "lines": [
+          "Your account for the MyDotTech test",
+          "",
+          "Address:   http://192.0.2.70/",
+          "User name: pat",
+          "Password:  p4y-day-tester",
+          "",
+          "Pat Tester doesn't exist, so you can't break anything.",
+          "/Priya, HR"
+        ]
+      },
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "SECURITY TEST – MYDOTTECH, PART 2",
+          "",
+          "Question:    can one employee read another employee's payslip?",
+          "In scope:    the web site on 192.0.2.70, logged in as pat",
+          "Proof:       the payslip of Testa Testsson (not a real person)",
+          "Not allowed: changing anything",
+          "",
+          "Approved by: Vera Lind, Priya Shah and Robin Holm"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "portal",
+        "address": "192.0.2.70",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)",
+            "site": {
+              "loginPage": "/",
+              "homePage": "/home/",
+              "protected": [
+                "/home",
+                "/payslip"
+              ],
+              "accounts": [
+                {
+                  "name": "pat",
+                  "password": "p4y-day-tester"
+                }
+              ],
+              "records": [
+                {
+                  "path": "/payslip",
+                  "parameter": "id",
+                  "folder": "/srv/portal/payslips"
+                }
+              ]
+            }
+          }
+        ],
+        "fileSystem": {
+          "directories": [
+            {
+              "path": "/srv/portal/payslips",
+              "owner": "root",
+              "mode": "700"
+            }
+          ],
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>MyDotTech – Log in</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech</div>",
+                "  <div class=\"card\">",
+                "    <h1>Log in</h1>",
+                "    <form action=\"/login\" method=\"post\">",
+                "      <label>User name</label>",
+                "      <input name=\"username\" placeholder=\"User name\">",
+                "      <label>Password</label>",
+                "      <input name=\"password\" type=\"password\" placeholder=\"Password\">",
+                "      <button>Log in</button>",
+                "    </form>",
+                "    <p class=\"muted\">Test version. No demo logins here any more. We looked.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/home/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>MyDotTech – Home</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Hi, Pat!</h1>",
+                "    <h2>Your payslips</h2>",
+                "    <ul>",
+                "      <li><a href=\"/payslip?id=1007\">October</a></li>",
+                "      <li><a href=\"/payslip?id=1008\">November</a></li>",
+                "    </ul>",
+                "    <p class=\"muted\">Only you can see your payslips.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1005.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1005</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1005</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Sam Nilsson</td></tr>",
+                "      <tr><th>Month</th><td>November</td></tr>",
+                "      <tr><th>Salary</th><td>1 005 test kronor</td></tr>",
+                "    </table>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1006.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1006</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1006</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Jonas Berg</td></tr>",
+                "      <tr><th>Month</th><td>November</td></tr>",
+                "      <tr><th>Salary</th><td>1 006 test kronor</td></tr>",
+                "    </table>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1007.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1007</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1007</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Pat Tester</td></tr>",
+                "      <tr><th>Month</th><td>October</td></tr>",
+                "      <tr><th>Salary</th><td>1 007 test kronor</td></tr>",
+                "    </table>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1008.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1008</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1008</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Pat Tester</td></tr>",
+                "      <tr><th>Month</th><td>November</td></tr>",
+                "      <tr><th>Salary</th><td>1 008 test kronor</td></tr>",
+                "    </table>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1009.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1009</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1009</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Max Ek</td></tr>",
+                "      <tr><th>Month</th><td>November</td></tr>",
+                "      <tr><th>Salary</th><td>1 009 test kronor</td></tr>",
+                "      <tr><th>Coffee deduction</th><td>-12 test kronor</td></tr>",
+                "    </table>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1010.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1010</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1010</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Kim</td></tr>",
+                "      <tr><th>Month</th><td>November</td></tr>",
+                "      <tr><th>Salary</th><td>1 010 test kronor</td></tr>",
+                "    </table>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/portal/payslips/1011.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Payslip 1011</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/home/\">Home</a> <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Payslip 1011</h1>",
+                "    <table>",
+                "      <tr><th>Name</th><td>Testa Testsson</td></tr>",
+                "      <tr><th>Month</th><td>November</td></tr>",
+                "      <tr><th>Salary</th><td>1 011 test kronor</td></tr>",
+                "    </table>",
+                "    <p>If you can read this and you are not Testa, HR has a problem.</p>",
+                "    <p class=\"proof\">FLAG{ch4ng3_0n3_numb3r}</p>",
+                "    <p class=\"muted\">Test copy. All amounts are made up.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -182,8 +182,33 @@ public sealed partial class MissionCatalog
     /// <summary>A file and the machine it is on.</summary>
     private sealed record HostFile(VirtualFileSystem FileSystem, VirtualFile File);
 
-    /// <summary>What anyone on the network can read without logging in: web pages and the versions services announce.</summary>
-    private static List<string> PublicText(VirtualNetwork network) =>
+    /// <summary>
+    /// What the player can read over the network: web pages, the versions services announce, and – when a site's password
+    /// is on one of those pages or in a file the player starts with – the pages behind that site's login.
+    /// </summary>
+    private static List<string> PublicText(VirtualNetwork network)
+    {
+        var text = OpenText(network);
+        var player = new ShellSession(network.Local.FileSystem);
+        var clues = VirtualFileSystem.Descendants(network.Local.FileSystem.Root).OfType<VirtualFile>()
+            .Where(file => CanReadFile(player, file))
+            .Select(file => file.Content)
+            .Concat(text)
+            .ToList();
+
+        foreach (var host in network.Hosts)
+        {
+            foreach (var service in host.Services.Where(service => service.Site is { } site
+                && (site.Records.Count > 0 && site.Accounts.Count == 0 || site.Accounts.Any(account => clues.Any(clue => ContainsSecret(clue, account.Password))))))
+            {
+                text.AddRange(WebServer.MemberFiles(host.FileSystem, service).Select(file => file.Content));
+            }
+        }
+
+        return text;
+    }
+
+    private static List<string> OpenText(VirtualNetwork network) =>
     [
         .. network.Hosts.SelectMany(host => host.Services
             .Where(service => service.IsWeb)

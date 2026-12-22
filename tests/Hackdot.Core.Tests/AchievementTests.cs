@@ -32,7 +32,7 @@ public class AchievementTests
     }
 
     [Fact]
-    public void TodaysMissions_JustReachRedTeamLead_ButTheLadderGoesHigher()
+    public void TodaysMissions_ReachRedTeamLead_ButTheLadderGoesHigher()
     {
         // Everything the game hands out today: every mission without hints, and every phishing mail reported.
         var everything = Catalog.Missions.Sum(mission => mission.Points) + Catalog.Phishing.Sum(phish => phish.Points);
@@ -63,7 +63,7 @@ public class AchievementTests
     {
         var tracker = new GameState(Catalog).Achievements;
 
-        Assert.Equal(["chapter-1", "chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6", "chapter-7", "chapter-8"], tracker.All.Where(a => a.Chapter is not null).Select(a => a.Id));
+        Assert.Equal(["chapter-1", "chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6", "chapter-7", "chapter-8", "chapter-9"], tracker.All.Where(a => a.Chapter is not null).Select(a => a.Id));
         Assert.Equal(3, tracker.All.First(a => a.Id == "chapter-3").Chapter);
     }
 

@@ -14,6 +14,30 @@
   </resheader>
 
   <!-- Apps -->
+  <data name="App.Browser.Title" xml:space="preserve"><value>Browser</value></data>
+  <data name="App.Browser.Description" xml:space="preserve"><value>Visit DotTech's web sites</value></data>
+  <data name="Tour.Icon.Browser" xml:space="preserve"><value>Look at web sites</value></data>
+  <data name="Tip.Browser" xml:space="preserve"><value>Type an address, or tap a link on the start page. Only the machines in your mission exist here – never the real internet.
+
+**Source** shows what the server really sent: the HTML, with comments the page doesn't show. Addresses in the source can be opened too.</value></data>
+  <data name="Mission.OpenBrowser" xml:space="preserve"><value>Open Browser</value></data>
+  <data name="Browser.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Browser.Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="Browser.Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Browser.Go" xml:space="preserve"><value>Go</value></data>
+  <data name="Browser.Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Browser.AddressPlaceholder" xml:space="preserve"><value>http://…</value></data>
+  <data name="Browser.View" xml:space="preserve"><value>Show</value></data>
+  <data name="Browser.PageView" xml:space="preserve"><value>Page</value></data>
+  <data name="Browser.SourceView" xml:space="preserve"><value>Source</value></data>
+  <data name="Browser.StartTitle" xml:space="preserve"><value>Where to?</value></data>
+  <data name="Browser.NoBookmarks" xml:space="preserve"><value>This mission has no saved links. If you found a web server, type its address above.</value></data>
+  <data name="Browser.StartNote" xml:space="preserve"><value>This browser only reaches the machines in your mission – everything here is pretend.</value></data>
+  <data name="Browser.ProblemTitle" xml:space="preserve"><value>Can't open this page</value></data>
+  <data name="Browser.Problem.BadAddress" xml:space="preserve"><value>“{0}” doesn't look like a web address. Try something like http://192.0.2.10/.</value></data>
+  <data name="Browser.Problem.UnknownHost" xml:space="preserve"><value>No machine answers at {0}. Check the spelling – or look for machines with nmap in the terminal.</value></data>
+  <data name="Browser.Problem.Refused" xml:space="preserve"><value>The machine is there, but nothing answers on that port: {0}. nmap shows which ports are open.</value></data>
+  <data name="Browser.Problem.NotWeb" xml:space="preserve"><value>Something answers at {0}, but it isn't a web server.</value></data>
   <data name="App.Notes.Title" xml:space="preserve"><value>dotNote</value></data>
   <data name="App.Notes.Description" xml:space="preserve"><value>Your notes, saved on this device</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Settings</value></data>

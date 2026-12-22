@@ -1,15 +1,16 @@
 using System.Net;
 using System.Net.Sockets;
+using Hackdot.Core.Models.Definitions;
 
 namespace Hackdot.Core.Models;
 
 /// <summary>A program answering on a port of a <see cref="VirtualHost"/>.</summary>
-public sealed record NetworkService(int Port, string Name, string? Version = null, string? Root = null)
+public sealed record NetworkService(int Port, string Name, string? Version = null, string? Root = null, SiteDefinition? Site = null)
 {
     public const string DefaultWebRoot = "/var/www/html";
 
     /// <summary>Serves web pages that <c>curl</c> can fetch.</summary>
-    public bool IsWeb => Name is "http" or "https" or "http-alt" or "http-proxy" || Root is not null;
+    public bool IsWeb => Name is "http" or "https" or "http-alt" or "http-proxy" || Root is not null || Site is not null;
 
     /// <summary>Lets you log in with <c>ssh</c>.</summary>
     public bool IsSsh => Name == "ssh";

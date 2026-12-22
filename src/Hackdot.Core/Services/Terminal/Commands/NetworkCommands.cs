@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Hackdot.Core.Models;
+using Hackdot.Core.Services.Web;
 
 namespace Hackdot.Core.Services.Terminal.Commands;
 
@@ -491,46 +492,25 @@ public sealed class CurlCommand : ICommand
 
     private static void Fetch(CommandContext context, string url, bool includeHeaders, bool bodyToo)
     {
-        var rest = url;
-        var scheme = "http";
-        var schemeEnd = rest.IndexOf("://", StringComparison.Ordinal);
-
-        if (schemeEnd >= 0)
+        if (WebAddress.Parse(url, out var problem) is not { } address)
         {
-            scheme = rest[..schemeEnd].ToLowerInvariant();
-            rest = rest[(schemeEnd + 3)..];
-        }
-
-        if (scheme is not ("http" or "https"))
-        {
-            context.Error("Curl.Protocol", scheme);
-            return;
-        }
-
-        var pathStart = rest.IndexOfAny(['/', '?', '#']);
-        var authority = pathStart < 0 ? rest : rest[..pathStart];
-        var path = pathStart < 0 ? "/" : rest[pathStart..];
-        authority = authority[(authority.LastIndexOf('@') + 1)..];
-
-        var port = scheme == "https" ? 443 : 80;
-        var colon = authority.IndexOf(':');
-
-        if (colon >= 0)
-        {
-            if (!int.TryParse(authority[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
+            switch (problem)
             {
-                context.Error("Curl.BadPort", url);
-                return;
+                case WebAddressError.Protocol:
+                    context.Error("Curl.Protocol", url[..url.IndexOf("://", StringComparison.Ordinal)].ToLowerInvariant());
+                    break;
+                case WebAddressError.BadPort:
+                    context.Error("Curl.BadPort", url);
+                    break;
+                default:
+                    context.Error("Curl.BadUrl", url);
+                    break;
             }
 
-            authority = authority[..colon];
-        }
-
-        if (authority.Length == 0)
-        {
-            context.Error("Curl.BadUrl", url);
             return;
         }
+
+        var (_, authority, port, path) = address;
 
         if (NetworkHelp.Resolve(context, authority) is not { } lookup)
         {
@@ -577,6 +557,12 @@ public sealed class CurlCommand : ICommand
             output.WriteLine($"HTTP/1.1 {response.Status} {response.Reason}", OutputStyle.Muted);
             output.WriteLine($"Server: {response.Server}", OutputStyle.Muted);
             output.WriteLine($"Content-Type: {response.ContentType}", OutputStyle.Muted);
+
+            if (response.Location is { } location)
+            {
+                output.WriteLine($"Location: {location}", OutputStyle.Muted);
+            }
+
             output.WriteLine($"Content-Length: {Encoding.UTF8.GetByteCount(response.Body)}", OutputStyle.Muted);
             output.WriteLine();
         }

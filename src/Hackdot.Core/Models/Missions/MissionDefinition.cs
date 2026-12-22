@@ -72,4 +72,15 @@ public sealed class MissionDefinition
 
     /// <summary>Other machines the player can reach with <c>ping</c>, <c>nmap</c>, <c>ssh</c> and <c>curl</c>.</summary>
     public NetworkDefinition? Network { get; set; }
+
+    /// <summary>Links on the Browser's start page, so nobody has to type a long address on a phone.</summary>
+    public List<BookmarkDefinition> Bookmarks { get; set; } = [];
+}
+
+/// <summary>A link on the Browser's start page.</summary>
+public sealed class BookmarkDefinition
+{
+    public required LocalizedText Title { get; set; }
+
+    public required string Url { get; set; }
 }

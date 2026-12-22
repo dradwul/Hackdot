@@ -203,6 +203,25 @@
       ]
     },
     {
+      "id": "web-apps",
+      "title": "Web pages and what's behind them",
+      "body": "When you open a web page, your browser asks a **server** for it, and the server sends text: **HTML**. The browser turns it into something nice to look at – but the text can say more than the page shows. Comments (`<!-- like this -->`) and the addresses of scripts are all there. In the **Browser** app, tap **Source** to read it. In the terminal, `curl` shows the same thing.\n\nEverything that is sent to the browser can be read by the visitor. That goes for **JavaScript** files too, so a password in a script is a password for everyone. `atob(\"…\")` in JavaScript only decodes base64.\n\nAn address can carry values after a `?`, like `/payslip?id=1008`. They are sent by *you*, and you can change them. A good server never trusts them: it checks **who** you are (your login), and then whether you **may** see that very thing. When the second check is missing, changing a number is enough to see somebody else's data. It's called an **IDOR**.\n\nTrying this on real sites without permission is illegal, even if it's only a number. In Hackdot every site is pretend.",
+      "examples": [
+        {
+          "command": "curl http://localhost/",
+          "description": "The source of a page, in the terminal"
+        },
+        {
+          "command": "curl -i http://localhost/",
+          "description": "Also show what the server says about itself"
+        },
+        {
+          "command": "echo aGVsbG8= | base64 -d",
+          "description": "What atob(\"aGVsbG8=\") does in JavaScript"
+        }
+      ]
+    },
+    {
       "id": "flags",
       "title": "What is a flag?",
       "body": "In Capture The Flag (CTF) games, a flag is a piece of text that proves you solved a challenge. In Hackdot every flag looks like `FLAG{some_secret_text}`.\n\nFlags often swap letters for numbers, like `p4ssw0rd`, so copy them carefully. Upper and lower case don't matter in Hackdot, but the `FLAG{` and `}` parts do.\n\nTip: keep track of anything interesting – passwords, file paths, ideas – in **dotNote**, the notebook on the desktop. Real hackers take notes all the time.",

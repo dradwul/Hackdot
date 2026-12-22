@@ -18,7 +18,7 @@
     }
 
     // Only around words, so a lone * (as in "the * matches anything") stays an asterisk.
-    private static readonly Regex ItalicPattern = new(@"(?<![\w*])\*(\w(?:[^*\n]*\w)?)\*(?![\w*])");
+    private static readonly Regex ItalicPattern = new(@"(?<![\w*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\w*])");
 
     private readonly record struct Segment(string Text, SegmentKind Kind);
 

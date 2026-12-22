@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "id": "behind-the-page",
+  "order": 32,
+  "chapter": 9,
+  "difficulty": "medium",
+  "points": 5200,
+  "title": "Behind the Page",
+  "summary": "The new staff portal has a login. But a web page always tells you more than it shows.",
+  "briefing": "DotTech is getting a staff portal, **MyDotTech**, and Robin wants it tested before everyone gets an account in January. You get no login – just the address `http://192.0.2.70/`.\n\nThis time you have a real tool for it: the **Browser** app. It shows a page the way staff will see it, and with **Source** you see what the server *really* sent – the HTML, the comments, and the addresses of the scripts the page loads.\n\nEverything in the source has already been sent to your computer. If there is a secret in it, it isn't a secret any more. Find a way in, with permission from Vera and Robin.",
+  "objective": "Find a login in what the web page sends you, log in to the portal and read the welcome page.",
+  "debrief": "The page looked closed. But its source had a comment about a demo login, and the script `/js/login.js` held the password – hidden with `atob`, which is just JavaScript's name for *decode base64*. Encoded, not encrypted.\n\nEverything a web page needs is **sent to the visitor**: HTML, comments, scripts. Hiding something on the page only hides it from people who don't look.\n\nThe lessons: never put passwords or keys in code that runs in the browser. Check logins on the server. Delete demo accounts before launch – and search your own pages for forgotten comments, because somebody else will.",
+  "flag": "FLAG{v13w_s0urc3_s33s_4ll}",
+  "hints": [
+    "The browser gets more than it shows. Read the **source** of the login page: is there a comment, or a script with a story to tell?",
+    "Open `http://192.0.2.70/` in the **Browser** app and tap **Source**. Open the script the page loads. `atob(\"…\")` in JavaScript decodes base64 – in the terminal, `echo <text> | base64 -d` does the same.",
+    "Run `echo c2gwdy1hbmQtdDNsbA== | base64 -d`, which gives `sh0w-and-t3ll`. Log in at `http://192.0.2.70/` as `demo` with that password. The flag is on the welcome page."
+  ],
+  "skills": [
+    "web-apps",
+    "base64"
+  ],
+  "techniques": [
+    "client-side-secrets"
+  ],
+  "bookmarks": [
+    {
+      "title": "MyDotTech – staff portal",
+      "url": "http://192.0.2.70/"
+    }
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "The new staff portal",
+      "body": "Hi {player},\n\nHoliday requests, payslips, the lunch menu: from January it will all be in one place, MyDotTech. That makes it interesting – for staff, and for attackers.\n\nYou'll find a **Browser** on your desktop from today. Start with the login page at 192.0.2.70 and see how far you get without an account. Robin has said yes.\n\nMission: **Behind the Page**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Robin Holm",
+      "role": "Developer",
+      "subject": "Re: The new staff portal",
+      "body": "Hi {player},\n\nThe demo login was for ONE meeting. And I encoded it! With… base64. I heard it as I typed it.\n\nIt's gone, and the login is only checked on the server now. I also searched all our pages for the word TODO. I'm not going to tell you how many there were.\n\nRobin"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "SECURITY TEST – MYDOTTECH, PART 1",
+          "",
+          "Start:       http://192.0.2.70/",
+          "Goal:        get past the login page",
+          "In scope:    the web site on 192.0.2.70",
+          "Not allowed: guessing passwords for real staff accounts",
+          "",
+          "Approved by: Vera Lind and Robin Holm"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "portal",
+        "address": "192.0.2.70",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)",
+            "site": {
+              "loginPage": "/",
+              "homePage": "/home/",
+              "protected": [
+                "/home"
+              ],
+              "accounts": [
+                {
+                  "name": "demo",
+                  "password": "sh0w-and-t3ll"
+                }
+              ]
+            }
+          }
+        ],
+        "fileSystem": {
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>MyDotTech – Log in</title>",
+                "  <script src=\"/js/login.js\"></script>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech</div>",
+                "  <div class=\"card\">",
+                "    <h1>Log in</h1>",
+                "    <form action=\"/login\" method=\"post\">",
+                "      <label>User name</label>",
+                "      <input name=\"username\" placeholder=\"User name\">",
+                "      <label>Password</label>",
+                "      <input name=\"password\" type=\"password\" placeholder=\"Password\">",
+                "      <button>Log in</button>",
+                "    </form>",
+                "    <p class=\"muted\">Opens for everyone in January. Questions? Ask Robin.</p>",
+                "  </div>",
+                "  <!-- TODO (Robin): take the demo login out of the script before January! -->",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/js/login.js",
+              "lines": [
+                "// MyDotTech login page",
+                "const form = document.querySelector(\"form\");",
+                "",
+                "form.addEventListener(\"submit\", () => {",
+                "  form.querySelector(\"button\").textContent = \"Logging in...\";",
+                "});",
+                "",
+                "// Demo login for Tuesday's meeting. Encoded, so nobody can read it ;)",
+                "const demo = {",
+                "  username: \"demo\",",
+                "  password: atob(\"c2gwdy1hbmQtdDNsbA==\")",
+                "};"
+              ]
+            },
+            {
+              "path": "/var/www/html/home/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>MyDotTech – Welcome</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">MyDotTech <a href=\"/logout\">Log out</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Welcome, Demo!</h1>",
+                "    <p>This is what everyone will see in January.</p>",
+                "    <ul>",
+                "      <li>Holiday requests (coming soon)</li>",
+                "      <li>Payslips (coming soon)</li>",
+                "      <li>Lunch menu: soup</li>",
+                "    </ul>",
+                "    <p class=\"muted\">Proof for the security test:</p>",
+                "    <p class=\"proof\">FLAG{v13w_s0urc3_s33s_4ll}</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

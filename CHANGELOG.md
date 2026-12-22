@@ -5,6 +5,15 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.26.0 – 2026-12-22
+
+- **A web browser**: a new app on your desktop. Visit the web sites in your mission, log in, follow links – and tap
+  **Source** to see what the server really sent, comments included.
+- **Web sites – chapter 9**: two new missions about DotTech's new staff portal. *Behind the Page* (the login page
+  says more than it shows) and *Someone Else's Payslip* (what happens if you change a number in the address?).
+- A new Guide topic, *Web pages and what's behind them*, and two new technique cards.
+- `curl -i` shows where a page sends you on.
+
 ## 1.25.0 – 2026-12-22
 
 - **Cracking passwords – chapter 8**: three new missions. *Hash Browns* (the lunch app leaked its hashed

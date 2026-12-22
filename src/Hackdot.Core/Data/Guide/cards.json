@@ -279,6 +279,24 @@
       "realWorld": "Testers collect words from a company's own pages before they crack its hashes. Company name plus year is one of the first guesses – and it often works.",
       "defense": "Don't use words connected to your work or your life. Block company and project names in the password policy, and prefer random passwords from a password manager.",
       "attack": null
+    },
+    {
+      "id": "client-side-secrets",
+      "title": "Secrets in the browser",
+      "category": "Reconnaissance",
+      "summary": "HTML, comments and scripts are sent to every visitor. A password or key in them can be read by anyone who opens the source.",
+      "realWorld": "Researchers find thousands of working keys in the JavaScript of public web sites. Automated tools look for them all day long.",
+      "defense": "Keep secrets and checks on the server, remove demo accounts before launch, and scan your own pages and scripts for keys.",
+      "attack": "T1552.001"
+    },
+    {
+      "id": "idor",
+      "title": "IDOR – someone else's number",
+      "category": "Initial access",
+      "summary": "The address says `?id=1008`. Change the number, and a careless server shows somebody else's data – because it never checks whose it is.",
+      "realWorld": "Broken access control is at the top of the OWASP list of web risks. Medical records, invoices and private photos have leaked because someone counted upwards.",
+      "defense": "Check on the server, for every request, that this user may see this item. Test it: log in as one user and ask for another's data.",
+      "attack": null
     }
   ]
 }

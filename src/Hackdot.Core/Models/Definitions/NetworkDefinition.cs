@@ -59,4 +59,7 @@ public sealed class ServiceDefinition
 
     /// <summary>For web servers: the folder the pages come from. Defaults to <c>/var/www/html</c>.</summary>
     public string? Root { get; set; }
+
+    /// <summary>For web servers: a login and pages behind it.</summary>
+    public SiteDefinition? Site { get; set; }
 }

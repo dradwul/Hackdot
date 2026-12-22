@@ -1,0 +1,118 @@
+@using Hackdot.Core.Services.Web
+@implements IDisposable
+@inject GameService Game
+
+@* A pretend web browser for the mission's web servers. The logic is in Hackdot.Core (WebBrowser). *@
+<div class="browser-app">
+    <div class="browser-bar">
+        <button type="button" class="nav-button" title="@L["Browser.Back"]" aria-label="@L["Browser.Back"]" disabled="@(!_browser.CanGoBack)" @onclick="() => Go(_browser.Back)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <button type="button" class="nav-button wide-only" title="@L["Browser.Forward"]" aria-label="@L["Browser.Forward"]" disabled="@(!_browser.CanGoForward)" @onclick="() => Go(_browser.Forward)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+        <button type="button" class="nav-button wide-only" title="@L["Browser.Reload"]" aria-label="@L["Browser.Reload"]" disabled="@(Page is null)" @onclick="() => Go(_browser.Reload)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4" /><path d="M20 4v7h-7" /></svg>
+        </button>
+        <form class="address-form" @onsubmit="OpenAddress">
+            <input class="address" @bind="_address" @bind:event="oninput" type="text" inputmode="url" enterkeyhint="go" autocomplete="off"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@L["Browser.AddressPlaceholder"]" aria-label="@L["Browser.Address"]" />
+            <button type="submit" class="nav-button" title="@L["Browser.Go"]" aria-label="@L["Browser.Go"]">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+        </form>
+    </div>
+
+    @if (Page?.Html is not null)
+    {
+        <div class="view-tabs" role="group" aria-label="@L["Browser.View"]">
+            <button type="button" class="@(_source ? null : "on")" aria-pressed="@(_source ? "false" : "true")" @onclick="() => _source = false">@L["Browser.PageView"]</button>
+            <button type="button" class="@(_source ? "on" : null)" aria-pressed="@(_source ? "true" : "false")" @onclick="() => _source = true">@L["Browser.SourceView"]</button>
+            <span class="page-title">@Page.Html.Title</span>
+        </div>
+    }
+
+    <div class="browser-content" @key="_visit">
+        @if (Page is not { } page)
+        {
+            <div class="start">
+                <h2>@L["Browser.StartTitle"]</h2>
+                @if (Game.ActiveMission.Bookmarks.Count == 0)
+                {
+                    <p>@L["Browser.NoBookmarks"]</p>
+                }
+                @foreach (var bookmark in Game.ActiveMission.Bookmarks)
+                {
+                    <button type="button" class="bookmark" @onclick="() => Go(() => _browser.Open(bookmark.Url))">
+                        <strong>@bookmark.Title.Get()</strong>
+                        <span>@bookmark.Url</span>
+                    </button>
+                }
+                <p class="start-note">@L["Browser.StartNote"]</p>
+            </div>
+        }
+        else if (page.Problem != BrowserProblem.None)
+        {
+            <div class="start">
+                <h2>@L["Browser.ProblemTitle"]</h2>
+                <p>@L[$"Browser.Problem.{page.Problem}", page.Address]</p>
+            </div>
+        }
+        else if (page.Html is null || _source)
+        {
+            <pre class="source">@foreach (var part in WebBrowser.SourceParts(page.Source)){if (part.IsLink){<a href="#" @onclick="() => Follow(part.Text)" @onclick:preventDefault="true">@part.Text</a>}else if (part.IsComment){<span class="comment">@part.Text</span>}else{@part.Text}}</pre>
+        }
+        else
+        {
+            <div class="web-page">
+                <HtmlView Page="page.Html" OnFollow="Follow" OnSubmit="Submit" />
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private WebBrowser _browser = default!;
+    private string _address = "";
+    private bool _source;
+
+    // A new number for every page, so the next one starts at the top.
+    private int _visit;
+
+    private BrowserPage? Page => _browser.Page;
+
+    protected override void OnInitialized()
+    {
+        _browser = new WebBrowser(Game.FileSystem);
+        Game.SessionChanged += OnSessionChanged;
+    }
+
+    private void OpenAddress()
+    {
+        if (!string.IsNullOrWhiteSpace(_address))
+        {
+            Go(() => _browser.Open(_address));
+        }
+    }
+
+    private void Follow(string link) => Go(() => _browser.Follow(link));
+
+    private void Submit(HtmlForm form) => Go(() => _browser.Submit(form.Action, form.Method, form.Fields));
+
+    private void Go(Action navigate)
+    {
+        navigate();
+        _address = Page?.Address ?? "";
+        _source = false;
+        _visit++;
+    }
+
+    /// <summary>A new mission has other machines: start over.</summary>
+    private void OnSessionChanged() => InvokeAsync(() =>
+    {
+        Go(() => _browser = new WebBrowser(Game.FileSystem));
+        StateHasChanged();
+    });
+
+    public void Dispose() => Game.SessionChanged -= OnSessionChanged;
+}

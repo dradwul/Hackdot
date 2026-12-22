@@ -10,6 +10,7 @@ public enum AppId
     Notes,
     Settings,
     Snake,
+    Browser,
 }
 
 /// <param name="Accent">CSS color (or variable) used for the app's icon.</param>
@@ -41,6 +42,7 @@ public sealed class ShellService
         new(AppId.Mail, "var(--app-mail)"),
         new(AppId.Mission, "var(--app-mission)"),
         new(AppId.Terminal, "var(--app-terminal)"),
+        new(AppId.Browser, "var(--app-browser)"),
         // Opened from the round help button in the corner instead of an icon.
         new(AppId.Guide, "var(--app-guide)", OnDesktop: false),
         new(AppId.Settings, "var(--app-settings)", OnDesktop: false, InMenu: false),

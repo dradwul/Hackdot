@@ -31,7 +31,7 @@ Hackdot.slnx
 src/
   Hackdot/              Blazor WASM PWA (UI)
     Components/Shell/   Skrivbord, fönster, docka, logga, ikoner
-    Components/Apps/    Apparna: Mail, Mission, Terminal, Files, Guide, dotNote
+    Components/Apps/    Apparna: Mail, Mission, Terminal, Browser, Files, Guide, dotNote
     Services/           UI-tjänster (t.ex. ShellService = fönsterhantering)
     wwwroot/            index.html, app.css (globala tokens), manifest, service worker, ikoner
   Hackdot.Core/         Ren C#-logik utan Blazor-beroenden – ska vara enhetstestbar
@@ -88,6 +88,12 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   `fileSystem` ovanpå `Data/FileSystems/server.json`. `ssh` kräver en tjänst `ssh` och ett konto med lösenord; `curl`
   läser webbmappen (`/var/www/html`) och visar bara filer som alla får läsa. Validering följer lösenord mellan maskiner
   och räknar webbsidor och `version`-texter som publika. Använd RFC 5737-adresser (`192.0.2.0/24` är labbnätet).
+- **Webbplatser:** Browser-appen (`WebBrowser` + `HtmlPage` i `Services/Web`) och `curl` delar `WebServer`. En webbtjänst kan ha
+  `site` (`SiteDefinition`): `loginPage`, `homePage`, `accounts`, `protected` (sidor som kräver inloggning) och `records`
+  (`/payslip?id=1007` → `1007.html` i en mapp utanför webbmappen, utan ägarkontroll). Formulär skickar `username`/`password`
+  till `/login`; `/logout` loggar ut. Bara ofarliga HTML-element ritas, skript körs aldrig. Sidornas klasser: `brand`, `card`,
+  `muted`, `proof`. Uppdragets `bookmarks` (`title`, `url`) visas på webbläsarens startsida. Lägg banans lösning i
+  `WebBrowserTests` om den inte går att lösa i terminalen.
 - **Lösenordsknäckning:** `john` och `sha256sum` räknar riktig SHA-256 (`PasswordHash` i Core). Lägg hashen i en fil
   (`namn:hash`) – valideringen godtar ett konto om spelaren kan läsa både hashen och ordet bakom lösenordet, ev. med
   versal, `1`, `123`, `!`, år 2018–2026 eller år + `!` (`--rules`). Standardlistan ligger i `base.json`

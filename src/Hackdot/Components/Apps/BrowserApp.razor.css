@@ -1,0 +1,312 @@
+.browser-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    --web-accent: var(--app-browser);
+}
+
+.browser-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem max(0.4rem, var(--safe-left));
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+}
+
+.nav-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.nav-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nav-button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.address-form {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--terminal-bg);
+}
+
+.address-form:focus-within {
+    border-color: var(--web-accent);
+}
+
+.address {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 0 0 0.75rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+}
+
+.view-tabs {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 max(0.5rem, var(--safe-left));
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+}
+
+.view-tabs button {
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.view-tabs .on {
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--web-accent);
+}
+
+.page-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.browser-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.start {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+.start h2,
+.start p {
+    margin: 0;
+}
+
+.start p {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.start .start-note {
+    font-size: 0.85rem;
+}
+
+.bookmark {
+    display: grid;
+    gap: 0.15rem;
+    min-height: 56px;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--web-accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.bookmark span {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.source {
+    margin: 0;
+    padding: 0.9rem max(0.9rem, var(--safe-left));
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.source .comment {
+    color: var(--accent-2);
+}
+
+.source a {
+    color: var(--accent);
+}
+
+/* ---------- The pretend web pages: light, like most of the web ---------- */
+
+.web-page {
+    --page-bg: #f4f5f7;
+    --page-card: #ffffff;
+    --page-text: #1f2937;
+    --page-muted: #5b6472;
+    --page-line: #d5dae1;
+    --page-brand: #1d4e89;
+
+    min-height: 100%;
+    background: var(--page-bg);
+    color: var(--page-text);
+    color-scheme: light;
+}
+
+.web-page ::deep .web-body {
+    padding-bottom: 2rem;
+}
+
+.web-page ::deep :is(h1, h2, h3, p, ul, ol, table, form) {
+    max-width: 620px;
+    margin: 0.8rem auto;
+    padding-inline: 1rem;
+}
+
+.web-page ::deep h1 {
+    font-size: 1.5rem;
+}
+
+.web-page ::deep h2 {
+    font-size: 1.15rem;
+}
+
+.web-page ::deep ul,
+.web-page ::deep ol {
+    padding-left: 2.2rem;
+}
+
+.web-page ::deep li {
+    padding: 0.35rem 0;
+}
+
+.web-page ::deep a {
+    display: inline-block;
+    padding: 0.35rem 0;
+    color: var(--page-brand);
+}
+
+.web-page ::deep .web-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.2rem;
+    padding: 0.7rem 1rem;
+    background: var(--page-brand);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.web-page ::deep .web-brand a {
+    padding: 0.7rem 0;
+    color: #ffffff;
+    font-weight: 400;
+}
+
+.web-page ::deep .web-card {
+    max-width: 620px;
+    margin: 1.2rem auto;
+    padding: 0.5rem 0;
+    border: 1px solid var(--page-line);
+    border-radius: 6px;
+    background: var(--page-card);
+}
+
+@media (max-width: 660px) {
+    .web-page ::deep .web-card {
+        margin-inline: 0.8rem;
+    }
+}
+
+.web-page ::deep .web-muted {
+    color: var(--page-muted);
+    font-size: 0.9rem;
+}
+
+.web-page ::deep .web-proof {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.web-page ::deep form {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.web-page ::deep input {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--page-line);
+    border-radius: 4px;
+    background: var(--page-card);
+    color: var(--page-text);
+}
+
+.web-page ::deep button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--page-brand);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.web-page ::deep table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.web-page ::deep :is(td, th) {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--page-line);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Reload and forward are a luxury on a narrow screen: the address needs the room. */
+@media (max-width: 767px) {
+    .wide-only {
+        display: none;
+    }
+}

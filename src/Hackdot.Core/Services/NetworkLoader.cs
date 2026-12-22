@@ -78,7 +78,7 @@ public static class NetworkLoader
                 throw new InvalidDataException($"{hostname}: the service on port {service.Port} needs a name without spaces, e.g. 'http'.");
             }
 
-            services.Add(new NetworkService(service.Port, service.Name, service.Version, service.Root is null ? null : VirtualPath.Normalize(service.Root)));
+            services.Add(new NetworkService(service.Port, service.Name, service.Version, service.Root is null ? null : VirtualPath.Normalize(service.Root), service.Site));
         }
 
         return services;

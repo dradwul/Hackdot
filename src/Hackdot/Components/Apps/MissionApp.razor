@@ -64,6 +64,12 @@
                     <button type="button" class="button" @onclick="() => Shell.Open(AppId.Files)">
                         <AppIcon App="AppId.Files" Size="18" /> @L["Mission.OpenFiles"]
                     </button>
+                    @if (Mission.Bookmarks.Count > 0)
+                    {
+                        <button type="button" class="button" @onclick="() => Shell.Open(AppId.Browser)">
+                            <AppIcon App="AppId.Browser" Size="18" /> @L["Mission.OpenBrowser"]
+                        </button>
+                    }
                 </div>
 
                 @if (Progress.Completed)
