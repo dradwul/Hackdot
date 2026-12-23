@@ -5,6 +5,11 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.27.1 – 2026-12-23
+
+- The app icon matches the new look: warm brown with an orange dot. If you have installed Hackdot, it can take a while
+  before your device shows the new icon.
+
 ## 1.27.0 – 2026-12-22
 
 - **A new, classic look**: DotOS now looks like a Linux desktop from the good old days – real title bars, raised
