@@ -19,6 +19,46 @@ public sealed class SiteDefinition
 
     /// <summary>Pages picked by a parameter in the address.</summary>
     public List<SiteRecordsDefinition> Records { get; set; } = [];
+
+    /// <summary>The tables of the site's database, for <see cref="LoginQuery"/> and <see cref="Searches"/>.</summary>
+    public List<SqlTableDefinition> Database { get; set; } = [];
+
+    /// <summary>
+    /// Instead of <see cref="Accounts"/>: the login asks the database, e.g.
+    /// <c>SELECT name FROM users WHERE name = '{username}' AND password = '{password}'</c>. What the visitor typed is
+    /// pasted straight in – that is the point (SQL injection). The first row that comes back is who you are.
+    /// </summary>
+    public string? LoginQuery { get; set; }
+
+    /// <summary>Pages that search the database.</summary>
+    public List<SiteSearchDefinition> Searches { get; set; } = [];
+}
+
+/// <summary>A database table. All values are text; numbers in text compare as numbers.</summary>
+public sealed class SqlTableDefinition
+{
+    public required string Name { get; set; }
+
+    public List<string> Columns { get; set; } = [];
+
+    public List<List<string?>> Rows { get; set; } = [];
+}
+
+/// <summary><c>/search?q=max</c>: runs <see cref="Query"/> with the text pasted in where it says <c>{q}</c>.</summary>
+public sealed class SiteSearchDefinition
+{
+    public required string Path { get; set; }
+
+    public string Parameter { get; set; } = "q";
+
+    /// <summary>E.g. <c>SELECT name, phone FROM staff WHERE name LIKE '%{q}%'</c>.</summary>
+    public required string Query { get; set; }
+
+    /// <summary>The headings of the table with the result.</summary>
+    public List<string> Headings { get; set; } = [];
+
+    /// <summary>The HTML file around the result, outside the web folder. <c>{results}</c> is where the table goes.</summary>
+    public required string Page { get; set; }
 }
 
 public sealed class SiteAccountDefinition

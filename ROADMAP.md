@@ -24,20 +24,17 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 
 ### More missions, at every level
 
-Today's 34 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
+Today's 37 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
 level, then further up:
 
 - **Easy**: hex decoding, hidden metadata (steganography light), world-readable backups.
-- **Medium**: PATH hijacking of a SUID program, a cron wildcard
-  trick, fooling a login with SQL injection (next step for the Browser app), more
-  shell escapes (`less`, `vim`, `awk`).
+- **Medium**: PATH hijacking of a SUID program, a cron wildcard trick, more shell escapes (`less`, `vim`, `awk`).
 - **Hard / bonus**: the same ideas with no hints, across several machines of a network.
 
 ### Pentest tools to simulate
 
-In order of usefulness: `nc` (netcat), `hydra` (password guessing against a fake login),
-`gobuster` (hidden web folders), `wget`, `scp`. (`file`, `strings`, `ps`, `find -exec`, `ping`, `nmap`, `ssh`,
-`curl` and `john` are in.) All against fictional DotTech machines (RFC 5737 addresses), always with permission in the
+In order of usefulness: `nc` (netcat), `hydra` (password guessing against a fake login), `wget`, `scp`. (`file`, `strings`, `ps`, `find -exec`, `ping`, `nmap`, `ssh`,
+`curl`, `john` and `gobuster` are in.) All against fictional DotTech machines (RFC 5737 addresses), always with permission in the
 story.
 
 ### Google Play
@@ -60,7 +57,7 @@ the GitHub Pages domain), a Play developer account (one-time USD 25), a privacy 
 - **Attack & defend**: plant "footprints" in a red-team exercise, then find and clean them up as the blue team.
   Needs goals that check the system's state (not just a flag), and `rm`, `cp`, `mv` and a text editor.
 - **Text editor app**: edit files comfortably on a phone (also needed for attack & defend).
-- **More for the Browser app**: SQL injection, cookies, and more sites to explore. (Page source, logins and changing
-  the address are in.)
+- **More for the Browser app**: cookies, cross-site scripting, and more sites to explore. (Page source, logins, changing
+  the address and SQL injection are in.)
 - **Mission editor**: create your own missions in the app and share them with a link – for teachers and friends.
 - **GitHub Releases** made automatically from this changelog.

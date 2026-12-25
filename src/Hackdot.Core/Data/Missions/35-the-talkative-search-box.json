@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "the-talkative-search-box",
+  "order": 35,
+  "chapter": 10,
+  "difficulty": "medium",
+  "points": 5800,
+  "title": "The Talkative Search Box",
+  "summary": "It only finds phone numbers. Unless you ask it for something else.",
+  "briefing": "DotTech's **phone directory** has no login at all, and Jonas says it doesn't need one: \"It's only names and phone numbers.\" But Priya has just found out that HR's notes are in the *same database*. She has put a test note there for you to find.\n\nThe search box pastes your text into a question, just like the Cake Planner did. This time there's nothing to log in to. Instead you want the answer to a question of your **own** – from another table.\n\nSQL has a word for that: `UNION SELECT` puts the answer to a second question under the first. You need to know two things: **how many columns** the first question has, and **what the other table is called**. An error message can help with the first, and the database's own list of tables, `sqlite_master`, with the second.",
+  "objective": "Make the phone directory show HR's test note.",
+  "debrief": "You asked the search box for phone numbers and got HR's notes. Step by step: a `'` made the site show its question, so you could count the columns. `UNION SELECT` on `sqlite_master` gave you the names of the tables. Another one read the note.\n\nThe data on a page is only as safe as the **most careless page** that uses the same database. \"It's only phone numbers\" was true for the page – but not for what was behind it.\n\nTwo things stop this. **Parameterised queries** close the hole. And **least privilege** limits the damage: a phone directory should use a database account that can read the staff table, and nothing else.",
+  "flag": "FLAG{un10n_of_t4bl3s}",
+  "hints": [
+    "Your text ends up inside the site's question. Search for a single `'` and look at the error page: how many columns are there between `SELECT` and `FROM`? Your own `UNION SELECT` needs just as many.",
+    "Ask the database for its tables: search for `zzz' UNION SELECT name, sql, 1 FROM sqlite_master --`. The `1` only fills the third column. `sql` shows which columns each table has. Then do the same with the table you want.",
+    "The table is `hr_notes`, with the columns `title` and `body`. Search for `zzz' UNION SELECT title, body, 1 FROM hr_notes --` at `http://192.0.2.81/`."
+  ],
+  "skills": [
+    "sql-injection",
+    "web-apps"
+  ],
+  "techniques": [
+    "union-select"
+  ],
+  "bookmarks": [
+    {
+      "title": "DotTech phone directory",
+      "url": "http://192.0.2.81/"
+    }
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Priya Shah",
+      "role": "HR",
+      "subject": "HR notes next to phone numbers?",
+      "body": "Hi {player},\n\nI just learned that my notes are in the same database as the phone directory. Jonas says it's fine, because the directory \"only searches for phone numbers\".\n\nAfter the payslips, I don't believe in \"only\" any more. I've added a test note that isn't about a real person. If you can read it from the search box, so can everyone in the building.\n\nMission: **The Talkative Search Box**.\n\nPriya"
+    },
+    {
+      "trigger": "solved",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "Re: HR notes next to phone numbers?",
+      "body": "Hi {player},\n\nOK. I said \"it only searches for phone numbers\". Priya has printed that sentence and put it on my door.\n\nThe directory now uses its own database account that can read ONE table, and Robin has fixed the search. HR's notes have moved to a database of their own, on a different machine, far away from anything I've built.\n\nThe extension for the coffee machine still works. I checked that first.\n\nJonas"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "SECURITY TEST – PHONE DIRECTORY",
+          "",
+          "Question:    can the search box show more than phone numbers?",
+          "In scope:    the web site on 192.0.2.81",
+          "Proof:       the test note in HR's table (no real person)",
+          "Not allowed: changing anything",
+          "",
+          "Approved by: Vera Lind, Priya Shah and Jonas Berg"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "directory",
+        "address": "192.0.2.81",
+        "services": [
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)",
+            "site": {
+              "database": [
+                {
+                  "name": "staff",
+                  "columns": [
+                    "name",
+                    "department",
+                    "phone"
+                  ],
+                  "rows": [
+                    [
+                      "Jonas Berg",
+                      "IT",
+                      "1010"
+                    ],
+                    [
+                      "Kim",
+                      "Internship",
+                      "1077"
+                    ],
+                    [
+                      "Max Ek",
+                      "Internship",
+                      "1078"
+                    ],
+                    [
+                      "Priya Shah",
+                      "HR",
+                      "1020"
+                    ],
+                    [
+                      "Robin Holm",
+                      "Development",
+                      "1031"
+                    ],
+                    [
+                      "Sam Nilsson",
+                      "IT",
+                      "1011"
+                    ],
+                    [
+                      "Vera Lind",
+                      "Security",
+                      "1001"
+                    ],
+                    [
+                      "The coffee machine",
+                      "Kitchen",
+                      "1337"
+                    ]
+                  ]
+                },
+                {
+                  "name": "hr_notes",
+                  "columns": [
+                    "title",
+                    "body"
+                  ],
+                  "rows": [
+                    [
+                      "Summer party",
+                      "Book the boat before April"
+                    ],
+                    [
+                      "Test note for the security test",
+                      "FLAG{un10n_of_t4bl3s}"
+                    ],
+                    [
+                      "Plants",
+                      "Vera's needs water on Fridays"
+                    ]
+                  ]
+                }
+              ],
+              "searches": [
+                {
+                  "path": "/search",
+                  "parameter": "q",
+                  "query": "SELECT name, department, phone FROM staff WHERE name LIKE '%{q}%'",
+                  "headings": [
+                    "Name",
+                    "Department",
+                    "Phone"
+                  ],
+                  "page": "/srv/directory/search.html"
+                }
+              ]
+            }
+          }
+        ],
+        "fileSystem": {
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Phone directory</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">DotTech phones</div>",
+                "  <div class=\"card\">",
+                "    <h1>Phone directory</h1>",
+                "    <form action=\"/search\">",
+                "      <label>Name</label>",
+                "      <input name=\"q\" placeholder=\"Part of a name\">",
+                "      <button>Search</button>",
+                "    </form>",
+                "    <p class=\"muted\">Tip: search for a single letter to see more people.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/directory/search.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Phone directory – search</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">DotTech phones <a href=\"/\">Start</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Phone directory</h1>",
+                "    <form action=\"/search\">",
+                "      <label>Name</label>",
+                "      <input name=\"q\" placeholder=\"Part of a name\">",
+                "      <button>Search</button>",
+                "    </form>",
+                "    {results}",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -77,8 +77,8 @@ public static class TabCompleter
     private static List<Match> HostMatches(CommandInterpreter interpreter, Line line)
     {
         // Only the first argument is a machine: after that comes e.g. the file in 'curl … > page.html'.
-        if (line.PreviousWords is not [("ssh" or "ping" or "nmap" or "curl") and var command, ..]
-            || line.PreviousWords.Skip(1).Any(word => !word.StartsWith('-'))
+        if (line.PreviousWords is not [("ssh" or "ping" or "nmap" or "curl" or "gobuster") and var command, ..]
+            || (command == "gobuster" ? line.PreviousWords[^1] is not ("-u" or "--url") : line.PreviousWords.Skip(1).Any(word => !word.StartsWith('-')))
             || line.Word.StartsWith('-'))
         {
             return [];
@@ -87,15 +87,15 @@ public static class TabCompleter
         var start = command switch
         {
             "ssh" => line.Word.LastIndexOf('@') + 1,
-            "curl" when line.Word.IndexOf("://", StringComparison.Ordinal) is var scheme and >= 0 => scheme + 3,
+            "curl" or "gobuster" when line.Word.IndexOf("://", StringComparison.Ordinal) is var scheme and >= 0 => scheme + 3,
             _ => 0,
         };
         var before = line.Word[..start];
         var typed = line.Word[start..];
         var byAddress = typed.Length > 0 && char.IsAsciiDigit(typed[0]);
 
-        // A web address goes on after the machine, so curl gets a / instead of a space.
-        var isUrl = command == "curl";
+        // A web address goes on after the machine, so it gets a / instead of a space.
+        var isUrl = command is "curl" or "gobuster";
 
         return interpreter.FoundHosts
             .Select(host => byAddress ? host.Address : host.Hostname)

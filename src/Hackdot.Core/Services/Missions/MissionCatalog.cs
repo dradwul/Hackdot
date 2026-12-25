@@ -196,10 +196,18 @@ public sealed partial class MissionCatalog
             .Concat(text)
             .ToList();
 
+        // A search that pastes what you type into its query can be made to show every table (the solution test proves it).
+        text.AddRange(network.Hosts.SelectMany(host => host.Services)
+            .Where(service => service.Site is { Searches.Count: > 0 })
+            .SelectMany(service => service.Site!.Database)
+            .SelectMany(table => table.Rows)
+            .SelectMany(row => row)
+            .OfType<string>());
+
         foreach (var host in network.Hosts)
         {
             foreach (var service in host.Services.Where(service => service.Site is { } site
-                && (site.Records.Count > 0 && site.Accounts.Count == 0 || site.Accounts.Any(account => clues.Any(clue => ContainsSecret(clue, account.Password))))))
+                && (site.LoginQuery is not null || site.Records.Count > 0 && site.Accounts.Count == 0 || site.Accounts.Any(account => clues.Any(clue => ContainsSecret(clue, account.Password))))))
             {
                 text.AddRange(WebServer.MemberFiles(host.FileSystem, service).Select(file => file.Content));
             }

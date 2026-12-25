@@ -109,6 +109,7 @@ public sealed class CommandInterpreter
         new Base64Command(),
         new Sha256SumCommand(),
         new JohnCommand(),
+        new GobusterCommand(),
         new FileCommand(),
         new StringsCommand(),
         new DateCommand(),

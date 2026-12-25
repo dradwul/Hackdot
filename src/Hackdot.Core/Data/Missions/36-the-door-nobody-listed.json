@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "id": "the-door-nobody-listed",
+  "order": 36,
+  "chapter": 10,
+  "difficulty": "hard",
+  "points": 7000,
+  "title": "The Door Nobody Listed",
+  "summary": "The old help desk was removed from the menu. Was it removed from the server?",
+  "briefing": "DotTech's intranet got a new help desk last year, and the link to the old one was taken away. Vera has a feeling that the link was the *only* thing that was taken away.\n\nThis is a chain again, and you've done almost every part of it. The new part is finding a page **nobody links to**. `gobuster` does it by guessing: it asks the server for every name in a wordlist, like `/admin`, `/backup` and `/old`, and shows the ones that exist. The list for web pages is `/usr/share/wordlists/web.txt`.\n\nWhat you find there is old, and old code has old mistakes. Look for a way to a login – and remember that the server has more doors than the web one. Vera's proof is in the home folder of an account on the machine.",
+  "objective": "Find the forgotten help desk, get a login out of it, and read the proof on the server.",
+  "debrief": "Three links again: a page that was **hidden but not gone**, a search box with **SQL injection**, and a password in **plain text** in the database that also worked for `ssh`.\n\nRemoving a link doesn't remove a page. `gobuster` needed a second to find it, and so would anyone else. Old systems are an attacker's favourite: nobody updates them, nobody reads their logs, and their passwords often still work somewhere.\n\nThe lessons: switch off what you don't use, all the way. Keep a list of what is running. Never store passwords as they are – only as slow, salted hashes. And never use the same password for a web page and a server.\n\nChapter 10 done. You can now take a web site apart: its source, its addresses, its logins, its database and its forgotten corners.",
+  "flag": "FLAG{unl1nk3d_1s_n0t_g0n3}",
+  "hints": [
+    "Work link by link. A page without a link still answers if you ask for it by name, so guess names with a tool. Then try what you learned about search boxes, and look for a table with accounts. A password can fit in more than one door.",
+    "Run `gobuster dir -u http://192.0.2.90/ -w /usr/share/wordlists/web.txt` and open what you find in the Browser. Search for a `'` to see the question, list the tables with `UNION SELECT` and `sqlite_master` – and try the login you find with `ssh`.",
+    "The old help desk is at `http://192.0.2.90/tickets/`. Search for `zzz' UNION SELECT username, password, role FROM accounts --`. Then run `ssh helpdesk@192.0.2.90` with the password `Turn-1t-0ff-and-0n`, and `cat ~/handover/proof.txt`."
+  ],
+  "skills": [
+    "gobuster",
+    "sql-injection",
+    "ssh"
+  ],
+  "techniques": [
+    "content-discovery",
+    "attack-chains"
+  ],
+  "bookmarks": [
+    {
+      "title": "DotTech intranet",
+      "url": "http://192.0.2.90/"
+    }
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Something old on the intranet",
+      "body": "Hi {player},\n\nLast year we got a new help desk system, and the old one was \"removed\". I asked three people what that meant. I got three different answers, and one of them was \"we took away the button\".\n\nFind out if it's still there and how far it would take an attacker. In scope: the intranet server, 192.0.2.90, and nothing else.\n\nMission: **The Door Nobody Listed**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Re: Something old on the intranet",
+      "body": "Hi {player},\n\nFrom a missing button to a login on the server. That's exactly what I was afraid of, and exactly the report I needed.\n\nThe old help desk is now switched off. Properly: I watched Sam do it. We've also started a list of everything we run, with a name next to each line. It's longer than anyone thought.\n\nTen chapters ago you were looking for a hidden file on your own computer. I hope you've noticed how far you've come. I have.\n\nVera"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "PENETRATION TEST – INTRANET",
+          "",
+          "Start:       http://192.0.2.90/",
+          "Goal:        the proof in a home folder on the server",
+          "In scope:    192.0.2.90, every page and every port",
+          "Not allowed: other machines, changing or deleting data",
+          "",
+          "Approved by: Vera Lind and Sam Nilsson"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "services": [],
+    "hosts": [
+      {
+        "hostname": "intranet",
+        "address": "192.0.2.90",
+        "services": [
+          {
+            "port": 22,
+            "name": "ssh",
+            "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13"
+          },
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)",
+            "site": {
+              "database": [
+                {
+                  "name": "tickets",
+                  "columns": [
+                    "id",
+                    "title",
+                    "status"
+                  ],
+                  "rows": [
+                    [
+                      "101",
+                      "The printer is on fire (not really)",
+                      "Closed"
+                    ],
+                    [
+                      "102",
+                      "Forgot my password again /Max",
+                      "Closed"
+                    ],
+                    [
+                      "103",
+                      "Mouse only goes left",
+                      "Closed"
+                    ],
+                    [
+                      "104",
+                      "Can we have a button for cake?",
+                      "Rejected"
+                    ],
+                    [
+                      "105",
+                      "New help desk is live, close this one",
+                      "Open"
+                    ]
+                  ]
+                },
+                {
+                  "name": "accounts",
+                  "columns": [
+                    "username",
+                    "password",
+                    "role"
+                  ],
+                  "rows": [
+                    [
+                      "jonas",
+                      "see-the-new-system",
+                      "moved"
+                    ],
+                    [
+                      "helpdesk",
+                      "Turn-1t-0ff-and-0n",
+                      "admin"
+                    ],
+                    [
+                      "max",
+                      "m0use-only-left",
+                      "user"
+                    ]
+                  ]
+                }
+              ],
+              "searches": [
+                {
+                  "path": "/tickets/search",
+                  "parameter": "q",
+                  "query": "SELECT id, title, status FROM tickets WHERE title LIKE '%{q}%' ORDER BY id",
+                  "headings": [
+                    "No",
+                    "Ticket",
+                    "Status"
+                  ],
+                  "page": "/srv/helpdesk/search.html"
+                }
+              ]
+            }
+          }
+        ],
+        "fileSystem": {
+          "users": [
+            {
+              "name": "helpdesk",
+              "password": "Turn-1t-0ff-and-0n"
+            }
+          ],
+          "directories": [
+            {
+              "path": "/home/helpdesk",
+              "owner": "helpdesk",
+              "mode": "700"
+            },
+            {
+              "path": "/var/www/html/images"
+            }
+          ],
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>DotTech intranet</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">DotTech intranet</div>",
+                "  <div class=\"card\">",
+                "    <h1>Good morning, DotTech!</h1>",
+                "    <p><b>Help desk:</b> we have a new system! Call Jonas on 1010 for the address.</p>",
+                "    <p><b>Friday cake:</b> it's Kim's turn. No raisins.</p>",
+                "    <p><a href=\"/news/\">Older news</a></p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/news/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Older news</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">DotTech intranet <a href=\"/\">Start</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Older news</h1>",
+                "    <p><b>March:</b> The old help desk is closed. We have removed it from the menu.</p>",
+                "    <p><b>February:</b> The lift works again.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/images/logo.txt",
+              "lines": [
+                "(o) DotTech"
+              ]
+            },
+            {
+              "path": "/var/www/html/tickets/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Help desk (old)</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">DotTech help desk 1.2</div>",
+                "  <div class=\"card\">",
+                "    <h1>Help desk</h1>",
+                "    <p>This system is closed. You can still search old tickets.</p>",
+                "    <form action=\"/tickets/search\">",
+                "      <label>Search</label>",
+                "      <input name=\"q\" placeholder=\"Words in the title\">",
+                "      <button>Search</button>",
+                "    </form>",
+                "    <p class=\"muted\">Version 1.2, last updated 2019</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/srv/helpdesk/search.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Help desk (old) – search</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">DotTech help desk 1.2 <a href=\"/tickets/\">Start</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Old tickets</h1>",
+                "    <form action=\"/tickets/search\">",
+                "      <label>Search</label>",
+                "      <input name=\"q\" placeholder=\"Words in the title\">",
+                "      <button>Search</button>",
+                "    </form>",
+                "    {results}",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/home/helpdesk/handover/README.txt",
+              "owner": "helpdesk",
+              "lines": [
+                "Handover to the new help desk",
+                "",
+                "[x] Move open tickets",
+                "[x] Remove the button",
+                "[ ] Switch off the old system",
+                "[ ] Change the helpdesk password"
+              ]
+            },
+            {
+              "path": "/home/helpdesk/handover/proof.txt",
+              "owner": "helpdesk",
+              "mode": "600",
+              "lines": [
+                "You found the door nobody listed.",
+                "",
+                "FLAG{unl1nk3d_1s_n0t_g0n3}",
+                "",
+                "/Vera"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

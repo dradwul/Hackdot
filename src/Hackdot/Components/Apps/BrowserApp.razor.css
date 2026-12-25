@@ -301,12 +301,39 @@
     padding: 0.5rem 1rem;
     border-bottom: 1px solid var(--page-line);
     text-align: left;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 /* Reload and forward are a luxury on a narrow screen: the address needs the room. */
 @media (max-width: 767px) {
     .wide-only {
         display: none;
+    }
+}
+
+/* The database question on an error page: long, so it wraps. */
+.web-page ::deep pre {
+    max-width: 588px;
+    margin: 0.8rem 1rem;
+    padding: 0.7rem;
+    border: 1px solid var(--page-line);
+    border-radius: 4px;
+    background: var(--page-card);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 660px) {
+    .web-page ::deep pre {
+        margin-inline: auto;
+    }
+}
+
+/* Room for three columns on a phone. */
+@media (max-width: 660px) {
+    .web-page ::deep :is(td, th) {
+        padding-inline: 0.6rem;
     }
 }

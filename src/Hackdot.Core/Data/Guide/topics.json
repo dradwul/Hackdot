@@ -222,6 +222,17 @@
       ]
     },
     {
+      "id": "sql-injection",
+      "title": "Databases and SQL injection",
+      "body": "Most web sites keep their data in a **database**: tables with rows and columns. The site asks questions in a language called **SQL**:\n\n`SELECT name, phone FROM staff WHERE name = 'Max'`\n\nThat means: *show the name and phone number from the table staff, where the name is Max*. Text goes between single quotes. Everything after `--` is a comment and is ignored.\n\nNow the mistake: a careless site **pastes** what you type straight into the question. Type a `'` yourself, and your text ends there. What you write after it becomes part of the question. That's **SQL injection**. The first test is always a single `'` – an error means the door is open.\n\n**Get past a login:** `' OR 1=1 --` makes the condition true for every row, and the `--` removes the password check.\n\n**Read other tables:** `UNION SELECT` adds the answer to a second question under the first. Both must have the **same number of columns**, so fill up with numbers: `' UNION SELECT title, body, 1 FROM notes --`. In an SQLite database, the table `sqlite_master` lists all the others, in the columns `name` and `sql`.\n\n**The fix** is old and simple: *parameterised queries* (prepared statements). The question and the text are sent separately, so the text can never become part of the question.\n\nTrying this on a site without permission is a crime, even if it's \"just a quote\". In Hackdot every site is pretend.",
+      "examples": [
+        {
+          "command": "gobuster dir -u http://localhost/ -w /usr/share/wordlists/web.txt",
+          "description": "Look for pages nobody links to – forgotten ones are often the weakest"
+        }
+      ]
+    },
+    {
       "id": "flags",
       "title": "What is a flag?",
       "body": "In Capture The Flag (CTF) games, a flag is a piece of text that proves you solved a challenge. In Hackdot every flag looks like `FLAG{some_secret_text}`.\n\nFlags often swap letters for numbers, like `p4ssw0rd`, so copy them carefully. Upper and lower case don't matter in Hackdot, but the `FLAG{` and `}` parts do.\n\nTip: keep track of anything interesting – passwords, file paths, ideas – in **dotNote**, the notebook on the desktop. Real hackers take notes all the time.",

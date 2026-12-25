@@ -1,5 +1,8 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Hackdot.Core.Models;
 using Hackdot.Core.Models.Definitions;
+using Hackdot.Core.Services.Web;
 
 namespace Hackdot.Core.Services;
 
@@ -20,7 +23,7 @@ public sealed record WebResponse(int Status, string Reason, string ContentType, 
 /// Like a real web server it reads files as its own user, so a page must be readable by everyone (the last
 /// <c>r</c> in <c>-rw-r--r--</c>) – the owner's permissions don't matter.
 /// </summary>
-public static class WebServer
+public static partial class WebServer
 {
     private const string LogInPath = "/login";
     private const string LogOutPath = "/logout";
@@ -94,11 +97,16 @@ public static class WebServer
     private static WebResponse? SitePage(
         VirtualFileSystem fileSystem, SiteDefinition site, string path, string query, string? account, IReadOnlyDictionary<string, string>? form, string server)
     {
-        if (path == LogInPath)
+        if (path == LogInPath && HasLogin(site))
         {
             if (form is null)
             {
                 return Redirect(site.LoginPage, server);
+            }
+
+            if (site.LoginQuery is { } loginQuery)
+            {
+                return DatabaseLogin(site, loginQuery, form, server);
             }
 
             var name = form.GetValueOrDefault("username", "").Trim();
@@ -106,11 +114,11 @@ public static class WebServer
             var found = site.Accounts.FirstOrDefault(known => known.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && known.Password == password);
 
             return found is null
-                ? Page(401, "Unauthorized", $"<h1>Wrong user name or password</h1>\n<p><a href=\"{site.LoginPage}\">Try again</a></p>", server)
+                ? WrongLogin(site, server)
                 : Redirect(site.HomePage, server) with { LogIn = found.Name };
         }
 
-        if (path == LogOutPath)
+        if (path == LogOutPath && HasLogin(site))
         {
             return Redirect(site.LoginPage, server) with { LogOut = true };
         }
@@ -120,18 +128,94 @@ public static class WebServer
             return Redirect(site.LoginPage, server);
         }
 
+        if (site.Searches.FirstOrDefault(page => page.Path == path) is { } search)
+        {
+            return Search(fileSystem, site, search, Parameter(query, search.Parameter), server);
+        }
+
         if (site.Records.FirstOrDefault(records => records.Path == path) is not { } match)
         {
             return null;
         }
 
-        var id = query.Split('&').Select(pair => pair.Split('=', 2)).FirstOrDefault(pair => pair[0] == match.Parameter) is [_, var value] ? value : "";
+        var id = Parameter(query, match.Parameter) ?? "";
 
         // Letters and digits only: no way out of the folder.
         return id.Length > 0 && id.All(char.IsAsciiLetterOrDigit) && fileSystem.GetFile(match.Folder + "/" + id + ".html") is { } record
             ? new WebResponse(200, "OK", "text/html", record.Content, server)
             : Page(404, "Not Found", $"<h1>Nothing here</h1>\n<p>There is no {match.Path.Trim('/')} with that number.</p>", server);
     }
+
+    /// <summary>A value from the query string, decoded: <c>+</c> and <c>%20</c> are spaces.</summary>
+    private static string? Parameter(string query, string name)
+    {
+        var value = query.Split('&').Select(pair => pair.Split('=', 2)).FirstOrDefault(pair => pair[0] == name) is [_, var found] ? found : null;
+        return value is null ? null : WebUtility.UrlDecode(value);
+    }
+
+    private static WebResponse DatabaseLogin(SiteDefinition site, string query, IReadOnlyDictionary<string, string> form, string server)
+    {
+        var sql = Paste(query, form);
+
+        try
+        {
+            return MiniSql.Run(site.Database, sql).Rows is [[{ } account, ..], ..]
+                ? Redirect(site.HomePage, server) with { LogIn = account }
+                : WrongLogin(site, server);
+        }
+        catch (SqlException ex)
+        {
+            return DatabaseError(ex, sql, server);
+        }
+    }
+
+    private static WebResponse Search(VirtualFileSystem fileSystem, SiteDefinition site, SiteSearchDefinition search, string? text, string server)
+    {
+        var results = "";
+
+        if (text is not null)
+        {
+            var sql = Paste(search.Query, new Dictionary<string, string> { [search.Parameter] = text });
+
+            try
+            {
+                var rows = MiniSql.Run(site.Database, sql).Rows;
+                results = rows.Count == 0
+                    ? "<p>No matches.</p>"
+                    : $"<table>\n<tr>{Cells("th", search.Headings)}</tr>\n{string.Concat(rows.Select(row => $"<tr>{Cells("td", row)}</tr>\n"))}</table>";
+            }
+            catch (SqlException ex)
+            {
+                return DatabaseError(ex, sql, server);
+            }
+        }
+
+        return fileSystem.GetFile(search.Page) is { } page
+            ? new WebResponse(200, "OK", "text/html", page.Content.Replace("{results}", results, StringComparison.Ordinal), server)
+            : Error(500, "Internal Server Error", server);
+    }
+
+    private static string Cells(string tag, IEnumerable<string?> values) =>
+        string.Concat(values.Select(value => $"<{tag}>{Escape(value ?? "")}</{tag}>"));
+
+    /// <summary>Text for a page. Quotes stay as they are: harmless between tags, and what the player needs to see.</summary>
+    private static string Escape(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+
+    /// <summary>Puts the visitor's text into the query as it is – the mistake this is all about.</summary>
+    private static string Paste(string query, IReadOnlyDictionary<string, string> values) =>
+        PlaceholderPattern().Replace(query, match => values.GetValueOrDefault(match.Groups[1].Value, ""));
+
+    [GeneratedRegex(@"\{(\w+)\}")]
+    private static partial Regex PlaceholderPattern();
+
+    /// <summary>A careless site: it shows visitors the database's own error, and the query too.</summary>
+    private static WebResponse DatabaseError(SqlException error, string sql, string server) =>
+        Page(500, "Internal Server Error", $"<h1>Database error</h1>\n<p>{Escape(error.Message)}</p>\n<pre>{Escape(sql)}</pre>", server);
+
+    private static WebResponse WrongLogin(SiteDefinition site, string server) =>
+        Page(401, "Unauthorized", $"<h1>Wrong user name or password</h1>\n<p><a href=\"{site.LoginPage}\">Try again</a></p>", server);
+
+    private static bool HasLogin(SiteDefinition site) => site.LoginQuery is not null || site.Accounts.Count > 0;
 
     private static bool IsProtected(SiteDefinition site, string path) =>
         site.Protected.Any(page => path == page || path.StartsWith(page.TrimEnd('/') + "/", StringComparison.Ordinal));

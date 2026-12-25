@@ -297,6 +297,33 @@
       "realWorld": "Broken access control is at the top of the OWASP list of web risks. Medical records, invoices and private photos have leaked because someone counted upwards.",
       "defense": "Check on the server, for every request, that this user may see this item. Test it: log in as one user and ask for another's data.",
       "attack": null
+    },
+    {
+      "id": "sql-injection",
+      "title": "SQL injection",
+      "category": "Initial access",
+      "summary": "A site pastes your text into its database question. With a `'` your text ends, and what follows becomes part of the question – like `' OR 1=1 --`, which is true for everyone.",
+      "realWorld": "SQL injection has been known since 1998 and is still behind big leaks: shops, hospitals, whole customer databases. In 2023, one hole in the file service MOVEit hit thousands of organisations.",
+      "defense": "Use parameterised queries everywhere, so text can never become part of the question. Don't show database errors to visitors, and give the site's database user as few rights as possible.",
+      "attack": "T1190"
+    },
+    {
+      "id": "union-select",
+      "title": "Reading other tables with UNION",
+      "category": "Collection",
+      "summary": "`UNION SELECT` puts the answer to your own question under the site's. A harmless search box can then show any table – and `sqlite_master` tells you what they are called.",
+      "realWorld": "Tools like sqlmap do this automatically and copy a whole database in minutes. The search page itself looks completely normal afterwards.",
+      "defense": "Parameterised queries stop it. As a second line, let the public pages use a database user that can only read the tables they need.",
+      "attack": "T1213"
+    },
+    {
+      "id": "content-discovery",
+      "title": "Finding hidden pages",
+      "category": "Reconnaissance",
+      "summary": "`gobuster` asks for hundreds of common names and shows the ones that exist. Not being linked from anywhere doesn't make a page secret.",
+      "realWorld": "Forgotten admin pages, test versions and backups are found this way every day. Old systems are the best finds: nobody updates what nobody remembers.",
+      "defense": "Switch off old systems instead of just removing the link. Require a login on everything internal, and watch the log for floods of 404 errors.",
+      "attack": "T1595.003"
     }
   ]
 }

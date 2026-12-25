@@ -5,6 +5,15 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.28.0 – 2026-12-25
+
+- **SQL injection – chapter 10**: three new missions. *Any Password Will Do* (a login that asks its database the wrong
+  way), *The Talkative Search Box* (a phone directory that knows more than phone numbers) and *The Door Nobody Listed*
+  – a **Hard** one, from a forgotten page to a login on the server.
+- **A new command**: `gobuster` finds pages on a web site that nobody links to.
+- A new Guide topic, *Databases and SQL injection*, and three new technique cards.
+- The next promotion, **Security Architect**, is now within reach.
+
 ## 1.27.1 – 2026-12-23
 
 - The app icon matches the new look: warm brown with an orange dot. If you have installed Hackdot, it can take a while

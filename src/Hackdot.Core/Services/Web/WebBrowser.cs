@@ -65,6 +65,8 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
             return;
         }
 
+        fields = fields.ToDictionary(field => field.Key, field => PlainQuotes(field.Value));
+
         if (string.Equals(method, "post", StringComparison.OrdinalIgnoreCase))
         {
             Show(target, target.ToString(), remember: true, form: fields);
@@ -74,6 +76,10 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
         var query = string.Join('&', fields.Select(field => $"{Uri.EscapeDataString(field.Key)}={Uri.EscapeDataString(field.Value)}"));
         Show(target with { Path = target.Path.Split('?', '#')[0] + "?" + query }, target.ToString(), remember: true);
     }
+
+    /// <summary>Phones like to turn ' into ’ and -- into –, which would spoil what the player typed.</summary>
+    private static string PlainQuotes(string text) =>
+        text.Replace('‘', '\'').Replace('’', '\'').Replace('“', '"').Replace('”', '"').Replace("—", "--").Replace("–", "--");
 
     public void Reload()
     {

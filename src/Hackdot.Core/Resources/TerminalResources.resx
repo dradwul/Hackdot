@@ -459,6 +459,28 @@ Only crack passwords you have permission to test.</value></data>
   <data name="John.TipRules" xml:space="preserve"><value>Tip: add --rules to also try each word with a capital letter, a year or a !</value></data>
   <data name="John.TipWordlist" xml:space="preserve"><value>Tip: long, random passwords don't crack. But if you can guess what someone would choose, make your own list: echo word &gt; words.txt, then john --wordlist=words.txt --rules …</value></data>
 
+  <!-- gobuster -->
+  <data name="Cmd.gobuster.Summary" xml:space="preserve"><value>Find hidden pages on a web server</value></data>
+  <data name="Cmd.gobuster.Details" xml:space="preserve"><value>Asks a web server for every name in a wordlist – /admin, /backup, /old … – and shows the ones that exist. That way you find pages nobody links to.
+
+  gobuster dir -u http://192.0.2.10/ -w /usr/share/wordlists/web.txt
+  -u     the address to search
+  -w     the wordlist, one name per line
+  -x     also try endings, like -x txt,html
+
+Status 200 is a page you can open, 302 sends you on (often to a login), and 403 exists but is closed to you.
+
+It is noisy: every guess ends up in the server's log. Only use it with permission.</value></data>
+  <data name="Cmd.gobuster.Example1" xml:space="preserve"><value>Look for hidden pages and folders</value></data>
+  <data name="Cmd.gobuster.Example2" xml:space="preserve"><value>Also try names ending in .txt and .html</value></data>
+  <data name="Gobuster.Mode" xml:space="preserve"><value>gobuster: say what to look for: dir (pages and folders)</value></data>
+  <data name="Gobuster.Required" xml:space="preserve"><value>gobuster: required flag(s) "{0}" not set</value></data>
+  <data name="Gobuster.BadUrl" xml:space="preserve"><value>gobuster: '{0}' is not a web address</value></data>
+  <data name="Gobuster.Unreachable" xml:space="preserve"><value>gobuster: unable to connect to {0}</value></data>
+  <data name="Gobuster.TipUsage" xml:space="preserve"><value>Try: gobuster dir -u http://address/ -w {0}</value></data>
+  <data name="Gobuster.TipWordlist" xml:space="preserve"><value>Tip: the list for web pages is {0}</value></data>
+  <data name="Gobuster.TipOpen" xml:space="preserve"><value>Tip: open what you found in the Browser, e.g. {0}name/</value></data>
+
   <!-- clear -->
   <data name="Cmd.clear.Summary" xml:space="preserve"><value>Clear the screen</value></data>
   <data name="Cmd.clear.Details" xml:space="preserve"><value>Removes everything from the terminal window. Your files are not affected.</value></data>
