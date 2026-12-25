@@ -5,6 +5,11 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.30.0 – 2026-12-25
+
+- **A new font**: Hackdot now uses Ubuntu, with Ubuntu Mono in the terminal. The game looks the same on every device, more
+  text fits on a phone, and it works offline too.
+
 ## 1.29.0 – 2026-12-25
 
 - **Tools at a glance**: a new tab in the Guide shows every tool in the game, grouped by what you use it for in a security

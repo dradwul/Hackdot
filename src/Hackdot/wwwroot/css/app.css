@@ -3,6 +3,38 @@
    Component styles live in *.razor.css (scoped CSS).
    ========================================================= */
 
+/* Ubuntu and Ubuntu Mono, copyright Canonical Ltd. – Ubuntu Font Licence 1.0, see wwwroot/fonts/LICENCE.txt.
+   Only Latin letters; other signs come from the device's own fonts. Ubuntu Mono is drawn small, so it is enlarged. */
+@font-face {
+    font-family: "Ubuntu";
+    src: url("../fonts/ubuntu-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Ubuntu";
+    src: url("../fonts/ubuntu-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Ubuntu Mono";
+    src: url("../fonts/ubuntu-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 108%;
+}
+
+@font-face {
+    font-family: "Ubuntu Mono";
+    src: url("../fonts/ubuntu-mono-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 108%;
+}
+
 /* Two themes with the same classic Linux shapes. wwwroot/js/theme.js sets data-theme on <html>; without it, dark. */
 :root {
     color-scheme: dark;
@@ -78,8 +110,8 @@
     --radius-sm: 3px;
     --shadow-window: 2px 3px 12px rgb(0 0 0 / 0.45);
 
-    --font-sans: "DejaVu Sans", "Bitstream Vera Sans", Verdana, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --font-sans: "Ubuntu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Ubuntu Mono", ui-monospace, "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
     --dock-h: 52px;
     --safe-top: env(safe-area-inset-top, 0px);

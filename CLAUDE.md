@@ -152,6 +152,8 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   fönster, eller två sida vid sida (`ShellService.Split`, avdelaren i `wwwroot/js/split.js`).
 - **Färger och mått** finns som CSS-variabler i `wwwroot/css/app.css` – använd dem i stället för hårdkodade värden.
   Komponentstilar läggs i `*.razor.css` (scoped CSS).
+- **Font:** Ubuntu och Ubuntu Mono ligger i `wwwroot/fonts` (Ubuntu Font Licence – `LICENCE.txt` måste följa med). Bara
+  latinska tecken i 400 och 700; använd `--font-sans`/`--font-mono`. Ubuntu Mono förstoras med `size-adjust` i `app.css`.
 - **Teman:** ljust och mörkt i klassisk Linux-stil. Mörkt ligger i `:root`, ljust i `:root[data-theme="light"]` – en ny
   färg ska finnas i båda och ge minst 4,5:1 i kontrast mot text. `wwwroot/js/theme.js` sätter `data-theme` före första
   ritningen, utifrån `theme` i `hackdot.settings.v1` (`auto`/`light`/`dark`). Använd `--btn`/`--btn-primary` för knappar,
