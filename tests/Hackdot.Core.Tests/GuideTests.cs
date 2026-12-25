@@ -31,6 +31,26 @@ public class GuideTests
     }
 
     [Fact]
+    public void Tools_CoverEveryCommandExactlyOnce()
+    {
+        var tools = ToolCatalog.LoadEmbedded().SelectMany(group => group.Tools).ToList();
+
+        Assert.Equal(CommandInterpreter.DefaultCommands().Select(command => command.Name).Order(), tools.SelectMany(tool => tool.Commands).Order());
+        Assert.Equal(tools.Count, tools.Select(tool => tool.Name).Distinct().Count());
+        Assert.All(tools, tool => Assert.True(tool.App is not null ^ tool.Commands.Count > 0, tool.Name));
+    }
+
+    [Theory]
+    [InlineData("Browser", "behind-the-page,someone-elses-payslip,any-password-will-do,the-talkative-search-box,the-door-nobody-listed")]
+    [InlineData("gobuster", "the-door-nobody-listed")]
+    [InlineData("nmap", "anyone-home,one-key-many-doors")]
+    public void Tools_KnowWhichMissionsUseThem(string name, string missions)
+    {
+        var tool = ToolCatalog.LoadEmbedded().SelectMany(group => group.Tools).Single(tool => tool.Name == name);
+        Assert.Equal(missions, string.Join(',', ToolCatalog.UsedIn(MissionCatalog.LoadEmbedded(), tool).Select(mission => mission.Id)));
+    }
+
+    [Fact]
     public void MissionSkills_LinkToACommandOrATopic()
     {
         var commands = CommandInterpreter.DefaultCommands().Select(command => command.Name).ToHashSet();

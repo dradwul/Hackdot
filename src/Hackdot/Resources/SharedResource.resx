@@ -106,7 +106,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Tip.Notes" xml:space="preserve"><value>Your notebook, saved on this device. Write down passwords, paths and ideas as you go. **Scratch** is always there; **+** makes a new note.
 
 **Save to dotNote** in the terminal and Mail puts things in a note for the mission you are on.</value></data>
-  <data name="Tip.Guide" xml:space="preserve"><value>Everything you need to know. **Learn** explains the ideas, **Commands** lists every terminal command with examples, and **Cards** shows the techniques you have collected.</value></data>
+  <data name="Tip.Guide" xml:space="preserve"><value>Everything you need to know. **Learn** explains the ideas, **Tools** shows what each tool is for, **Commands** lists every terminal command with examples, and **Cards** shows the techniques you have collected.</value></data>
   <data name="Shell.NotTried" xml:space="preserve"><value>Not opened yet</value></data>
   <data name="Tour.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
   <data name="Tour.Desktop.Title" xml:space="preserve"><value>Your desktop</value></data>
@@ -150,7 +150,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="App.Files.Title" xml:space="preserve"><value>Files</value></data>
   <data name="App.Files.Description" xml:space="preserve"><value>Explore the file system visually</value></data>
   <data name="App.Guide.Title" xml:space="preserve"><value>Guide</value></data>
-  <data name="App.Guide.Description" xml:space="preserve"><value>Lessons, every command and your cards</value></data>
+  <data name="App.Guide.Description" xml:space="preserve"><value>Lessons, tools, every command and your cards</value></data>
 
   <!-- Shell -->
   <data name="Shell.Apps" xml:space="preserve"><value>Apps</value></data>
@@ -349,6 +349,13 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Files.Error.NotFound" xml:space="preserve"><value>{0} does not exist.</value></data>
   <!-- Guide app -->
   <data name="Guide.Tab.Learn" xml:space="preserve"><value>Learn</value></data>
+  <data name="Guide.Tab.Tools" xml:space="preserve"><value>Tools</value></data>
+  <data name="Guide.ToolsIntro" xml:space="preserve"><value>All your tools at a glance, in the order you use them in a security test. Tap one to see where it's used.</value></data>
+  <data name="Guide.ToolMission" xml:space="preserve"><value>1 mission</value></data>
+  <data name="Guide.ToolMissions" xml:space="preserve"><value>{0} missions</value></data>
+  <data name="Guide.ToolUsedIn" xml:space="preserve"><value>Used in</value></data>
+  <data name="Guide.ToolOpen" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Guide.ToolHow" xml:space="preserve"><value>How {0} works</value></data>
   <data name="Guide.Tab.Commands" xml:space="preserve"><value>Commands</value></data>
   <data name="Guide.Tab.Cards" xml:space="preserve"><value>Cards</value></data>
   <data name="Guide.CardsIntro" xml:space="preserve"><value>Every mission teaches a technique that real attackers and defenders use. Solve it to collect its card. You have {0} of {1}.</value></data>

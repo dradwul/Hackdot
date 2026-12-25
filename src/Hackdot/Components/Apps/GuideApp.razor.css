@@ -217,3 +217,88 @@ h4 {
     font-size: 0.8rem;
     color: var(--accent);
 }
+
+/* ---------- Tools at a glance ---------- */
+
+.tool-group {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1.1rem max(1rem, var(--safe-left)) 0;
+}
+
+.tool-group:last-child {
+    padding-bottom: 1.5rem;
+}
+
+.tool-group h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.tool-group > p {
+    margin: 0.15rem 0 0.6rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.tool-group .items {
+    padding: 0;
+}
+
+.tool-name {
+    font-weight: 700;
+}
+
+.tool-name.command {
+    font-family: var(--font-mono);
+    color: var(--accent-2);
+}
+
+.tool-count {
+    flex: none;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    color: var(--text-muted);
+}
+
+.tool-missions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tool-missions li {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.tool-missions .done {
+    color: var(--text);
+}
+
+.tool-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0.4rem;
+}
+
+.tool-links button {
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--btn);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+}

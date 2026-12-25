@@ -54,6 +54,66 @@
                 </ul>
                 break;
 
+            case GuideTab.Tools:
+                <p class="intro">@L["Guide.ToolsIntro"]</p>
+                @foreach (var group in Guide.Tools)
+                {
+                    <section class="tool-group">
+                        <h3>@group.Title.Get()</h3>
+                        <p>@group.When.Get()</p>
+                        <ul class="items">
+                            @foreach (var tool in group.Tools)
+                            {
+                                var key = GuideService.ToolKey(tool.Name);
+                                var expanded = Guide.IsExpanded(key);
+                                var missions = ToolCatalog.UsedIn(Game.State.Catalog, tool).ToList();
+                                <li class="item @(expanded ? "expanded" : null)">
+                                    <button type="button" class="item-header" aria-expanded="@Aria(expanded)" @onclick="() => Guide.Toggle(key)">
+                                        <span class="card-text">
+                                            <span class="tool-name @(tool.App is null ? "command" : null)">@tool.Name</span>
+                                            <span class="command-summary">@tool.Summary.Get()</span>
+                                        </span>
+                                        @if (missions.Count > 0)
+                                        {
+                                            <span class="tool-count">@(missions.Count == 1 ? L["Guide.ToolMission"] : L["Guide.ToolMissions", missions.Count])</span>
+                                        }
+                                        <Chevron />
+                                    </button>
+                                    @if (expanded)
+                                    {
+                                        <div class="item-body">
+                                            <h4>@L["Guide.CardRealWorld"]</h4>
+                                            <RichText Text="@tool.RealWorld.Get()" />
+                                            @if (missions.Count > 0)
+                                            {
+                                                <h4>@L["Guide.ToolUsedIn"]</h4>
+                                                <ul class="tool-missions">
+                                                    @foreach (var mission in missions)
+                                                    {
+                                                        var done = Game.State.Progress(mission).Completed;
+                                                        <li class="@(done ? "done" : null)">@mission.Title.Get()@(done ? " ✓" : null)</li>
+                                                    }
+                                                </ul>
+                                            }
+                                            <div class="tool-links">
+                                                @if (Enum.TryParse<AppId>(tool.App, out var app))
+                                                {
+                                                    <button type="button" @onclick="() => Shell.Open(app)">@L["Guide.ToolOpen", tool.Name]</button>
+                                                }
+                                                @foreach (var command in tool.Commands)
+                                                {
+                                                    <button type="button" @onclick="() => Guide.Focus(command)">@L["Guide.ToolHow", command]</button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+                break;
+
             case GuideTab.Commands:
                 <p class="intro">@L["Guide.CommandsIntro"]</p>
                 <ul class="items">

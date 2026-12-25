@@ -6,6 +6,7 @@ namespace Hackdot.Services;
 public enum GuideTab
 {
     Learn,
+    Tools,
     Commands,
     Cards,
 }
@@ -22,10 +23,13 @@ public sealed class GuideService
     public GuideService(TerminalService terminal)
     {
         Guide = GuideCatalog.LoadEmbedded();
+        Tools = ToolCatalog.LoadEmbedded();
         _commandNames = terminal.Interpreter.Commands.Select(command => command.Name).ToHashSet(StringComparer.Ordinal);
     }
 
     public GuideDefinition Guide { get; }
+
+    public IReadOnlyList<ToolGroup> Tools { get; }
 
     public GuideTab Tab { get; private set; } = GuideTab.Learn;
 
@@ -80,6 +84,8 @@ public sealed class GuideService
     public static string CommandKey(string name) => "cmd:" + name;
 
     public static string TopicKey(string id) => "topic:" + id;
+
+    public static string ToolKey(string name) => "tool:" + name;
 
     public static string CardKey(string id) => "card:" + id;
 

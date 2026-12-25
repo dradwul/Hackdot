@@ -126,6 +126,8 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 
 - **Learn:** ämnen i `src/Hackdot.Core/Data/Guide/topics.json` (lokaliserbar text som uppdragen). Exempelkommandona
   ska fungera på basfilsystemet utan fel – det testas.
+- **Tools** (lathunden): `Data/Guide/tools.json`, grupperat efter stegen i ett säkerhetstest. Varje nytt kommando ska läggas in
+  där (`GuideTests` kräver det). Vilka uppdrag som använder ett verktyg räknas fram ur `skills` och `bookmarks`.
 - **Commands:** byggs från terminalens egna kommandon och hjälptexter (`TerminalResources.resx`) – lägg aldrig in
   kommandodokumentation på två ställen.
 - **Hjälp för nya spelare** (`SettingsService`, `hackdot.settings.v1`): rundtur efter första inloggningen, ett

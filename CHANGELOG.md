@@ -5,6 +5,11 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.29.0 – 2026-12-25
+
+- **Tools at a glance**: a new tab in the Guide shows every tool in the game, grouped by what you use it for in a security
+  test – with what it's called in the real world, and which missions use it.
+
 ## 1.28.0 – 2026-12-25
 
 - **SQL injection – chapter 10**: three new missions. *Any Password Will Do* (a login that asks its database the wrong

@@ -1,0 +1,263 @@
+// The Guide's "Tools" tab: every tool at a glance, grouped by what you use it for in a security test.
+// The missions are worked out from the missions' "skills" (commands) and "bookmarks" (the Browser).
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "title": "Find the targets",
+      "when": "The first step of a test: which machines exist, and what is running on them?",
+      "tools": [
+        {
+          "name": "nmap",
+          "commands": [
+            "nmap"
+          ],
+          "summary": "Finds machines on a network and their open ports",
+          "realWorld": "The standard tool for mapping a network. Nearly every penetration test starts with it."
+        },
+        {
+          "name": "ping",
+          "commands": [
+            "ping"
+          ],
+          "summary": "Checks if a machine answers",
+          "realWorld": "Used every day by everyone who works with networks. Some machines are set not to answer, so silence proves nothing."
+        },
+        {
+          "name": "gobuster",
+          "commands": [
+            "gobuster"
+          ],
+          "summary": "Finds hidden pages on a web site",
+          "realWorld": "Goes through big wordlists in minutes. `ffuf` and `feroxbuster` do the same job."
+        }
+      ]
+    },
+    {
+      "title": "Test a web site",
+      "when": "Look behind the page: its source, its addresses, its forms and its database.",
+      "tools": [
+        {
+          "name": "Browser",
+          "app": "Browser",
+          "summary": "Opens web pages and shows their source",
+          "realWorld": "A browser is the most used tool in web testing: read the source, change the address, try the forms. Professionals add `Burp Suite` or `OWASP ZAP`, which show and change every request."
+        },
+        {
+          "name": "curl",
+          "commands": [
+            "curl"
+          ],
+          "summary": "Fetches a web page as text in the terminal",
+          "realWorld": "Handy for reading a page without a browser, seeing the headers and putting requests in scripts."
+        }
+      ]
+    },
+    {
+      "title": "Passwords and logins",
+      "when": "Weak and reused passwords are among the most common ways in.",
+      "tools": [
+        {
+          "name": "john",
+          "commands": [
+            "john"
+          ],
+          "summary": "Guesses the passwords behind hashes",
+          "realWorld": "John the Ripper. `hashcat` is the other big one and uses the graphics card to try billions of guesses per second."
+        },
+        {
+          "name": "sha256sum",
+          "commands": [
+            "sha256sum"
+          ],
+          "summary": "Makes the hash (fingerprint) of a word or file",
+          "realWorld": "Mostly used to check that a download hasn't been changed on the way."
+        },
+        {
+          "name": "ssh",
+          "commands": [
+            "ssh"
+          ],
+          "summary": "Logs in to another machine",
+          "realWorld": "How administrators run almost all Linux servers. Testers use it when they have found a login."
+        },
+        {
+          "name": "su",
+          "commands": [
+            "su"
+          ],
+          "summary": "Switches to another user on the same machine",
+          "realWorld": "Used to try a password you found – often it fits more accounts than one."
+        }
+      ]
+    },
+    {
+      "title": "Look around",
+      "when": "You're in. Now read: folders, notes, scripts and settings.",
+      "tools": [
+        {
+          "name": "ls, cd, pwd",
+          "commands": [
+            "ls",
+            "cd",
+            "pwd"
+          ],
+          "summary": "List files and move between folders",
+          "realWorld": "The first commands on any new machine. `ls -la` also shows hidden files and who owns what."
+        },
+        {
+          "name": "cat, head, tail",
+          "commands": [
+            "cat",
+            "head",
+            "tail"
+          ],
+          "summary": "Show a file, or just its beginning or end",
+          "realWorld": "`tail` is a favourite for logs, where the newest lines are last."
+        },
+        {
+          "name": "grep",
+          "commands": [
+            "grep"
+          ],
+          "summary": "Searches for words inside files",
+          "realWorld": "Searching a whole folder for `password` is a classic, for attackers and defenders."
+        },
+        {
+          "name": "find",
+          "commands": [
+            "find"
+          ],
+          "summary": "Finds files by name, owner or rights",
+          "realWorld": "Used to look for SUID programs, forgotten backups and files changed last night."
+        },
+        {
+          "name": "file, strings",
+          "commands": [
+            "file",
+            "strings"
+          ],
+          "summary": "Tell what a file really is, and the text inside it",
+          "realWorld": "The first look at an unknown program when hunting for malware – without running it."
+        },
+        {
+          "name": "Files",
+          "app": "Files",
+          "summary": "The same files, but you tap instead of type",
+          "realWorld": "Even professionals use a file manager when it's quicker."
+        }
+      ]
+    },
+    {
+      "title": "Get more rights",
+      "when": "From an ordinary user towards administrator (root).",
+      "tools": [
+        {
+          "name": "sudo",
+          "commands": [
+            "sudo"
+          ],
+          "summary": "Runs a command as another user, often root",
+          "realWorld": "`sudo -l` is one of the first things a tester runs: it lists what you are allowed to do, and mistakes there are common."
+        },
+        {
+          "name": "chmod",
+          "commands": [
+            "chmod"
+          ],
+          "summary": "Changes who may read, write or run a file",
+          "realWorld": "Used to protect files – and to make a script runnable."
+        },
+        {
+          "name": "whoami",
+          "commands": [
+            "whoami"
+          ],
+          "summary": "Shows which user you are right now",
+          "realWorld": "The first command after getting in, and often the proof in a report."
+        },
+        {
+          "name": "ps",
+          "commands": [
+            "ps"
+          ],
+          "summary": "Shows running programs",
+          "realWorld": "Commands sometimes contain passwords in plain text. Defenders use it to spot programs that shouldn't be there."
+        }
+      ]
+    },
+    {
+      "title": "Make sense of data",
+      "when": "Decode, count and sort what you found.",
+      "tools": [
+        {
+          "name": "base64",
+          "commands": [
+            "base64"
+          ],
+          "summary": "Turns encoded text back into plain text",
+          "realWorld": "Seen everywhere: e-mail, web pages, tokens and malware. It hides nothing – anyone can decode it. The web tool `CyberChef` handles base64 and hundreds of other formats."
+        },
+        {
+          "name": "sort, uniq, cut, wc",
+          "commands": [
+            "sort",
+            "uniq",
+            "cut",
+            "wc"
+          ],
+          "summary": "Sort, count and pick out parts of text",
+          "realWorld": "Together they answer questions like \"which address tried to log in the most?\" from a log with thousands of lines."
+        },
+        {
+          "name": "echo, touch",
+          "commands": [
+            "echo",
+            "touch"
+          ],
+          "summary": "Write text, and create files",
+          "realWorld": "`echo` with `>>` adds a line to a file, for example a script that another user runs."
+        },
+        {
+          "name": "date, sleep",
+          "commands": [
+            "date",
+            "sleep"
+          ],
+          "summary": "Show the time, and wait",
+          "realWorld": "Useful when something runs on a schedule and you want to see it happen."
+        }
+      ]
+    },
+    {
+      "title": "Write it down",
+      "when": "A test is only worth as much as its report.",
+      "tools": [
+        {
+          "name": "dotNote",
+          "app": "Notes",
+          "summary": "Your notes: passwords, paths and ideas",
+          "realWorld": "Testers write down every step as they go, so the customer can repeat it and fix it. `Obsidian` and `CherryTree` are popular."
+        },
+        {
+          "name": "history",
+          "commands": [
+            "history"
+          ],
+          "summary": "Shows the commands you have typed",
+          "realWorld": "Good for the report. Investigators read it too: it shows what an intruder did."
+        },
+        {
+          "name": "help, clear, exit",
+          "commands": [
+            "help",
+            "clear",
+            "exit"
+          ],
+          "summary": "Get help, tidy up, and leave",
+          "realWorld": "`exit` also ends an `ssh` login. Real systems have `man` for the full manual."
+        }
+      ]
+    }
+  ]
+}
