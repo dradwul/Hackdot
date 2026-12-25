@@ -4,7 +4,39 @@ What's planned for Hackdot, and ideas that might come later. Done work moves to 
 
 ## Decided – will be done
 
-Nothing right now – see the ideas below.
+### Player data in a database (MSSQL)
+
+Decided, but **not now**. Today everything a player does is saved in the browser (`localStorage`, and IndexedDB for the
+wallpaper), so it is lost when the browser's data is cleared and doesn't follow the player to another device.
+
+**The goal:** log in on any device and continue where you left off.
+
+**Principles**
+
+- `localStorage` stays as the local copy; the database is a synced copy of it. The game still works offline and
+  without an account.
+- The browser never talks to the database itself – that would give everyone its login. An API sits in between.
+- Hackdot stores no passwords: players log in with an account they already have.
+
+**Steps, in order** – each one is useful on its own:
+
+1. **One place for storage.** Put all saving behind one interface (`GameService`, `SettingsService`, `NotesService`,
+   `DesktopIconService` and dotSnake each call `localStorage` themselves today). Window sizes and the split stay on the
+   device.
+2. **Export and import.** Save everything to a file and load it on another device, from Settings.
+3. **API and database.** ASP.NET Core with EF Core and SQL Server, sharing `Hackdot.Core`. Start with one row per player
+   and kind of data (progress, settings, notes, icons): the JSON as it is saved today, a version and a time.
+4. **Login** with GitHub, Google or Microsoft. The name on the login screen is only a text today, not an account.
+5. **Sync.** Upload what the player already has the first time they log in. When two devices differ, merge the progress
+   (a solved mission stays solved, with the best points) and let the latest change win for the rest. Never lose a note.
+6. **Before release:** a privacy policy, a way to download and delete everything about yourself, and backups.
+
+**To decide first**
+
+- Where the API and the database run, and what it may cost. GitHub Pages only serves files, so the game can stay there
+  but the API can't.
+- What the accounts are for besides sync: leaderboards, classes, groups? Flags are part of the downloaded game, so a fair
+  leaderboard needs the server to check the answers.
 
 ## On hold
 
