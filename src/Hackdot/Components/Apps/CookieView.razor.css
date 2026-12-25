@@ -1,0 +1,64 @@
+.cookies {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.cookie {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+label {
+    flex: 1 0 100%;
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    height: 44px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--field);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+}
+
+button {
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--btn);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.save {
+    background: var(--btn-primary);
+    color: var(--on-accent);
+}
+
+.invalid {
+    color: var(--danger);
+}

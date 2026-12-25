@@ -24,7 +24,7 @@ public class MissionCatalogTests
                 "the-hook", "spray-and-pray", "uninvited",
                 "ask-first", "on-behalf-of", "strings-attached", "not-what-it-seems",
                 "whos-running-that", "escape-hatch", "paper-trail", "anyone-home", "door-number-22", "dear-robots", "hash-browns", "one-key-many-doors", "chain-reaction",
-                "behind-the-page", "someone-elses-payslip", "any-password-will-do", "the-talkative-search-box", "the-door-nobody-listed",
+                "behind-the-page", "someone-elses-payslip", "any-password-will-do", "the-talkative-search-box", "the-door-nobody-listed", "coffee-and-cookies", "the-guest-book", "borrowed-session",
             ],
             Catalog.Missions.Select(mission => mission.Id));
     }

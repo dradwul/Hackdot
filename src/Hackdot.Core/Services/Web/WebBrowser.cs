@@ -35,8 +35,12 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
     private const int MaxRedirects = 5;
 
     private readonly Dictionary<string, string> _logins = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SortedDictionary<string, string>> _cookies = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> _history = [];
     private int _position = -1;
+
+    /// <summary>The cookie of a login. The player can throw it away, but not guess somebody else's.</summary>
+    private const string LoginCookie = "session";
 
     /// <summary>The page showing, or <c>null</c> on the start page.</summary>
     public BrowserPage? Page { get; private set; }
@@ -75,6 +79,49 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
 
         var query = string.Join('&', fields.Select(field => $"{Uri.EscapeDataString(field.Key)}={Uri.EscapeDataString(field.Value)}"));
         Show(target with { Path = target.Path.Split('?', '#')[0] + "?" + query }, target.ToString(), remember: true);
+    }
+
+    /// <summary>What the scripts on the page did when it was opened (only what other visitors wrote is acted out).</summary>
+    public IReadOnlyList<ScriptEvent> Events { get; private set; } = [];
+
+    /// <summary>The cookies of the site showing, in name order.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Cookies => Site is { } site ? [.. CookiesOf(site)] : [];
+
+    /// <summary>Changes or adds a cookie for the site showing. Returns <c>false</c> for a name or value a cookie can't have.</summary>
+    public bool SetCookie(string name, string value)
+    {
+        (name, value) = (name.Trim(), value.Trim());
+
+        if (Site is not { } site || name.Length == 0 || name.Any(c => char.IsWhiteSpace(c) || c is '=' or ';') || value.Any(c => c == ';' || char.IsControl(c)))
+        {
+            return false;
+        }
+
+        if (name == LoginCookie && _logins.TryGetValue(site, out var account))
+        {
+            if (value == LoginToken(site, account))
+            {
+                return true;
+            }
+
+            _logins.Remove(site);
+        }
+
+        Jar(site)[name] = value;
+        return true;
+    }
+
+    public void RemoveCookie(string name)
+    {
+        if (Site is { } site)
+        {
+            Jar(site).Remove(name);
+
+            if (name == LoginCookie)
+            {
+                _logins.Remove(site);
+            }
+        }
     }
 
     /// <summary>Phones like to turn ' into ’ and -- into –, which would spoil what the player typed.</summary>
@@ -133,10 +180,32 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
         }
     }
 
+    /// <summary>The site showing. A login or a cookie belongs to the machine, whether it was reached by name or by address.</summary>
+    private string? Site =>
+        Current is { } current && fileSystem.Network.Resolve(current.Host, fileSystem) is { } lookup ? $"{lookup.Host.Address}:{current.Port}" : null;
+
+    private SortedDictionary<string, string> Jar(string site) =>
+        _cookies.TryGetValue(site, out var jar) ? jar : _cookies[site] = new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+    private SortedDictionary<string, string> CookiesOf(string site)
+    {
+        var cookies = new SortedDictionary<string, string>(Jar(site), StringComparer.Ordinal);
+
+        if (_logins.TryGetValue(site, out var account))
+        {
+            cookies[LoginCookie] = LoginToken(site, account);
+        }
+
+        return cookies;
+    }
+
+    private static string LoginToken(string site, string account) => PasswordHash.Sha256($"{site}/{account}")[..16];
+
     private WebAddress? Current => Page is { } page ? WebAddress.Parse(page.Address, out _) : null;
 
     private void Show(WebAddress? target, string typed, bool remember, IReadOnlyDictionary<string, string>? form = null)
     {
+        Events = [];
         Page = target is null ? new BrowserPage(typed, BrowserProblem.BadAddress, null, null) : Fetch(target, form);
 
         if (!remember)
@@ -174,10 +243,15 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
                 return new BrowserPage(address, BrowserProblem.NotWeb, null, null);
             }
 
-            // A login belongs to the machine, whether it was reached by name or by address.
             var site = $"{lookup.Host.Address}:{target.Port}";
-            var response = WebServer.Send(lookup.Host.FileSystem, service, target.Path, _logins.GetValueOrDefault(site), form);
+            var response = WebServer.Send(lookup.Host.FileSystem, service, target.Path, _logins.GetValueOrDefault(site), form, CookiesOf(site));
+            AccessLog.Record(lookup.Host, fileSystem.Network.HostOf(fileSystem).Address, target.Path, response.Status);
             form = null;
+
+            foreach (var (name, value) in response.SetCookies ?? new Dictionary<string, string>())
+            {
+                Jar(site)[name] = value;
+            }
 
             if (response.LogIn is { } account)
             {
@@ -195,8 +269,23 @@ public sealed partial class WebBrowser(VirtualFileSystem fileSystem)
                 continue;
             }
 
+            Events = response.Written is { } written ? Act(written, target, site) : [];
             return new BrowserPage(address, BrowserProblem.None, response, response.ContentType == "text/html" ? HtmlPage.Parse(response.Body) : null);
         }
+    }
+
+    /// <summary>Acts out the scripts on the page as the player's own browser: requests are made, the rest is told.</summary>
+    private List<ScriptEvent> Act(string written, WebAddress page, string site)
+    {
+        var events = new List<ScriptEvent>();
+
+        foreach (var happened in PageScripts.Run(written, WebServer.CookieText(CookiesOf(site)), page.ToString()))
+        {
+            var failed = happened.Kind == ScriptEventKind.Request && !AccessLog.Visit(fileSystem, page.Follow(happened.Text));
+            events.Add(failed ? new ScriptEvent(ScriptEventKind.Error, $"net::ERR_CONNECTION_FAILED {happened.Text}") : happened);
+        }
+
+        return events;
     }
 
     [GeneratedRegex("""(?<comment><!--.*?-->)|\b(?:href|src)\s*=\s*["'](?<link>[^"'#][^"']*)["']""", RegexOptions.Singleline | RegexOptions.IgnoreCase)]

@@ -56,7 +56,7 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 
 ### More missions, at every level
 
-Today's 37 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
+Today's 40 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
 level, then further up:
 
 - **Easy**: hex decoding, hidden metadata (steganography light), world-readable backups.
@@ -89,7 +89,7 @@ the GitHub Pages domain), a Play developer account (one-time USD 25), a privacy 
 - **Attack & defend**: plant "footprints" in a red-team exercise, then find and clean them up as the blue team.
   Needs goals that check the system's state (not just a flag), and `rm`, `cp`, `mv` and a text editor.
 - **Text editor app**: edit files comfortably on a phone (also needed for attack & defend).
-- **More for the Browser app**: cookies, cross-site scripting, and more sites to explore. (Page source, logins, changing
-  the address and SQL injection are in.)
+- **More for the Browser app**: more sites to explore, file uploads, and tricking a logged-in visitor into sending a form
+  (CSRF). (Page source, logins, changing the address, SQL injection, cookies and cross-site scripting are in.)
 - **Mission editor**: create your own missions in the app and share them with a link – for teachers and friends.
 - **GitHub Releases** made automatically from this changelog.

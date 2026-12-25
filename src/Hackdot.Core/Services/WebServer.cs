@@ -1,7 +1,9 @@
 using System.Net;
+using System.Text;
 using System.Text.RegularExpressions;
 using Hackdot.Core.Models;
 using Hackdot.Core.Models.Definitions;
+using Hackdot.Core.Services.Terminal;
 using Hackdot.Core.Services.Web;
 
 namespace Hackdot.Core.Services;
@@ -16,6 +18,12 @@ public sealed record WebResponse(int Status, string Reason, string ContentType, 
     public string? LogIn { get; init; }
 
     public bool LogOut { get; init; }
+
+    /// <summary><c>Set-Cookie</c>: values the browser should keep and send back.</summary>
+    public IReadOnlyDictionary<string, string>? SetCookies { get; init; }
+
+    /// <summary>The part of the page other visitors wrote, exactly as it is – the only place scripts are acted out.</summary>
+    public string? Written { get; init; }
 }
 
 /// <summary>
@@ -34,7 +42,20 @@ public static partial class WebServer
 
     /// <param name="account">Who the browser is logged in as on this site, if anyone.</param>
     /// <param name="form">The fields of a form sent with POST.</param>
-    public static WebResponse Send(VirtualFileSystem fileSystem, NetworkService service, string path, string? account, IReadOnlyDictionary<string, string>? form)
+    /// <param name="cookies">The cookies the browser has for this site.</param>
+    public static WebResponse Send(
+        VirtualFileSystem fileSystem, NetworkService service, string path, string? account, IReadOnlyDictionary<string, string>? form,
+        IReadOnlyDictionary<string, string>? cookies = null)
+    {
+        cookies ??= new Dictionary<string, string>();
+        var response = Answer(fileSystem, service, path, account, form, cookies);
+        var missing = (service.Site?.Cookies ?? []).Where(cookie => !cookies.ContainsKey(cookie.Key)).ToDictionary();
+        return missing.Count == 0 ? response : response with { SetCookies = missing };
+    }
+
+    private static WebResponse Answer(
+        VirtualFileSystem fileSystem, NetworkService service, string path, string? account, IReadOnlyDictionary<string, string>? form,
+        IReadOnlyDictionary<string, string> cookies)
     {
         var server = ServerName(service);
         var root = VirtualPath.Normalize(service.WebRoot);
@@ -66,7 +87,7 @@ public static partial class WebServer
             return Error(400, "Bad Request", server);
         }
 
-        if (service.Site is { } site && SitePage(fileSystem, site, full[root.Length..], query, account, form, server) is { } answer)
+        if (service.Site is { } site && SitePage(fileSystem, site, full[root.Length..], query, account, form, cookies, server) is { } answer)
         {
             return answer;
         }
@@ -95,7 +116,8 @@ public static partial class WebServer
 
     /// <summary>The parts of a site that aren't just files: logging in and out, protected pages and records.</summary>
     private static WebResponse? SitePage(
-        VirtualFileSystem fileSystem, SiteDefinition site, string path, string query, string? account, IReadOnlyDictionary<string, string>? form, string server)
+        VirtualFileSystem fileSystem, SiteDefinition site, string path, string query, string? account, IReadOnlyDictionary<string, string>? form,
+        IReadOnlyDictionary<string, string> cookies, string server)
     {
         if (path == LogInPath && HasLogin(site))
         {
@@ -126,6 +148,16 @@ public static partial class WebServer
         if (account is null && IsProtected(site, path))
         {
             return Redirect(site.LoginPage, server);
+        }
+
+        if (site.CookiePages.FirstOrDefault(page => IsBelow(path, page.Path) && !Opens(page, cookies.GetValueOrDefault(page.Cookie))) is { } closed)
+        {
+            return Page(403, "Forbidden", closed.Denied.Length > 0 ? closed.Denied : "<h1>Not for you</h1>", server);
+        }
+
+        if (site.Messages is { } messages && messages.Path == path)
+        {
+            return Messages(fileSystem, site, messages, form, server);
         }
 
         if (site.Searches.FirstOrDefault(page => page.Path == path) is { } search)
@@ -195,6 +227,70 @@ public static partial class WebServer
             : Error(500, "Internal Server Error", server);
     }
 
+    private const int MaxMessages = 40;
+    private const int MaxMessageLength = 1000;
+
+    /// <summary>Shows the messages. A new one is saved first, and read at once by the site's own visitor.</summary>
+    private static WebResponse Messages(
+        VirtualFileSystem fileSystem, SiteDefinition site, SiteMessagesDefinition messages, IReadOnlyDictionary<string, string>? form, string server)
+    {
+        var store = fileSystem.GetFile(messages.Store);
+
+        if (form is not null && form.GetValueOrDefault("message", "").Trim() is { Length: > 0 } text)
+        {
+            var name = form.GetValueOrDefault("name", "").Trim();
+            var line = $"<p>{(name.Length > 0 ? $"<b>{Clean(name)}:</b> " : "")}{Clean(text)}</p>";
+            var lines = (store is null ? [] : TextHelpers.SplitLines(store.Content)).Append(line).TakeLast(MaxMessages);
+            fileSystem.WriteFile(messages.Store, string.Join('\n', lines) + "\n");
+
+            if (messages.Visitor is { } visitor)
+            {
+                var origin = "http://" + fileSystem.Network.HostOf(fileSystem).Address + messages.Path;
+
+                foreach (var request in PageScripts.Run(line, CookieText(visitor.Cookies), origin).Where(happened => happened.Kind == ScriptEventKind.Request))
+                {
+                    AccessLog.Visit(fileSystem, WebAddress.Parse(origin, out _)?.Follow(request.Text));
+                }
+            }
+
+            // Back to the page with GET, so reloading it doesn't send the message again.
+            return Redirect(site.Messages!.Path, server);
+        }
+
+        var written = store?.Content ?? "";
+
+        return fileSystem.GetFile(messages.Page) is { } page
+            ? new WebResponse(200, "OK", "text/html", page.Content.Replace("{messages}", written, StringComparison.Ordinal), server) { Written = written }
+            : Error(500, "Internal Server Error", server);
+
+        string Clean(string value)
+        {
+            value = value.Length > MaxMessageLength ? value[..MaxMessageLength] : value;
+            return messages.Removes.Aggregate(value.ReplaceLineEndings(" "), (current, remove) => current.Replace(remove, "", StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>What <c>document.cookie</c> looks like: <c>role=guest; theme=dark</c>.</summary>
+    public static string CookieText(IEnumerable<KeyValuePair<string, string>> cookies) =>
+        string.Join("; ", cookies.Select(cookie => $"{cookie.Key}={cookie.Value}"));
+
+    private static bool Opens(SiteCookiePageDefinition page, string? value)
+    {
+        if (value is null || !page.Base64)
+        {
+            return value == page.Value;
+        }
+
+        try
+        {
+            return Encoding.UTF8.GetString(Convert.FromBase64String(value)).Trim() == page.Value;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
     private static string Cells(string tag, IEnumerable<string?> values) =>
         string.Concat(values.Select(value => $"<{tag}>{Escape(value ?? "")}</{tag}>"));
 
@@ -218,7 +314,10 @@ public static partial class WebServer
     private static bool HasLogin(SiteDefinition site) => site.LoginQuery is not null || site.Accounts.Count > 0;
 
     private static bool IsProtected(SiteDefinition site, string path) =>
-        site.Protected.Any(page => path == page || path.StartsWith(page.TrimEnd('/') + "/", StringComparison.Ordinal));
+        site.Protected.Any(page => IsBelow(path, page));
+
+    private static bool IsBelow(string path, string folder) =>
+        path == folder || path.StartsWith(folder.TrimEnd('/') + "/", StringComparison.Ordinal);
 
     private static WebResponse Page(int status, string reason, string body, string server) => new(
         status, reason, "text/html", $"<html>\n<head><title>{reason}</title></head>\n<body>\n{body}\n</body>\n</html>\n", server);
@@ -228,7 +327,7 @@ public static partial class WebServer
 
     /// <summary>Every page the web server would hand out to anyone who asks.</summary>
     public static IEnumerable<VirtualFile> PublicFiles(VirtualFileSystem fileSystem, NetworkService service) =>
-        PagesIn(fileSystem, service).Where(page => service.Site is not { } site || !IsProtected(site, page.Path)).Select(page => page.File);
+        PagesIn(fileSystem, service).Where(page => service.Site is not { } site || !(IsProtected(site, page.Path) || site.CookiePages.Any(closed => IsBelow(page.Path, closed.Path)))).Select(page => page.File);
 
     /// <summary>Every page a logged-in visitor can open, one way or another: protected pages, and records with any number.</summary>
     public static IEnumerable<VirtualFile> MemberFiles(VirtualFileSystem fileSystem, NetworkService service) =>

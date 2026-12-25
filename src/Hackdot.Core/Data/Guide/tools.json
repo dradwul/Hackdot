@@ -40,8 +40,8 @@
         {
           "name": "Browser",
           "app": "Browser",
-          "summary": "Opens web pages and shows their source",
-          "realWorld": "A browser is the most used tool in web testing: read the source, change the address, try the forms. Professionals add `Burp Suite` or `OWASP ZAP`, which show and change every request."
+          "summary": "Opens web pages, and shows their source and cookies",
+          "realWorld": "A browser is the most used tool in web testing: read the source, change the address and the cookies, try the forms. Professionals add `Burp Suite` or `OWASP ZAP`, which show and change every request."
         },
         {
           "name": "curl",

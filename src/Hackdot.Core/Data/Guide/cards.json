@@ -324,6 +324,33 @@
       "realWorld": "Forgotten admin pages, test versions and backups are found this way every day. Old systems are the best finds: nobody updates what nobody remembers.",
       "defense": "Switch off old systems instead of just removing the link. Require a login on everything internal, and watch the log for floods of 404 errors.",
       "attack": "T1595.003"
+    },
+    {
+      "id": "cookie-tampering",
+      "title": "Changing a cookie",
+      "category": "Privilege escalation",
+      "summary": "The site stores who you are in a cookie and believes what comes back. Change `role=guest` to `role=admin`, and it lets you in.",
+      "realWorld": "Shops have stored the price in a cookie, and sites have stored `admin=false`. Base64 around the value fools nobody: testers decode every cookie they see.",
+      "defense": "Keep roles and prices on the server. The cookie should only hold a long random session, or be signed so that changes are noticed.",
+      "attack": "T1606.001"
+    },
+    {
+      "id": "xss",
+      "title": "Cross-site scripting",
+      "category": "Execution",
+      "summary": "A site shows visitors' text without making it harmless. Text that is a script then runs in the browser of everyone who opens the page.",
+      "realWorld": "One of the most reported holes in bug bounty programs, year after year. In 2005 the Samy worm used it to spread to over a million MySpace profiles in less than a day.",
+      "defense": "Escape all text where it is shown, so `<` becomes `&lt;`. Don't try to filter out \"bad words\": there is always another way to write them. Add a Content Security Policy.",
+      "attack": "T1059.007"
+    },
+    {
+      "id": "session-hijacking",
+      "title": "Stealing a session",
+      "category": "Credential access",
+      "summary": "After login, a session cookie proves who you are. Whoever copies it is logged in as you, with no password and no second factor.",
+      "realWorld": "Malware that steals browser cookies is a big business. Stolen sessions have opened doors at large companies, right past their two-factor login.",
+      "defense": "Mark session cookies HttpOnly, Secure and SameSite. Let sessions run out quickly, and ask for the password again before anything important.",
+      "attack": "T1539"
     }
   ]
 }

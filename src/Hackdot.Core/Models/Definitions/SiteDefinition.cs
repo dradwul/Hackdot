@@ -32,6 +32,58 @@ public sealed class SiteDefinition
 
     /// <summary>Pages that search the database.</summary>
     public List<SiteSearchDefinition> Searches { get; set; } = [];
+
+    /// <summary>Cookies every new visitor gets, e.g. <c>"role": "guest"</c>. The visitor can change them in the Browser.</summary>
+    public Dictionary<string, string> Cookies { get; set; } = [];
+
+    /// <summary>Pages that only look at a cookie to decide who may see them.</summary>
+    public List<SiteCookiePageDefinition> CookiePages { get; set; } = [];
+
+    /// <summary>A page where visitors can write (a guest book, a contact form).</summary>
+    public SiteMessagesDefinition? Messages { get; set; }
+}
+
+/// <summary>A page (and everything below it) that needs a cookie with a certain value.</summary>
+public sealed class SiteCookiePageDefinition
+{
+    public required string Path { get; set; }
+
+    public required string Cookie { get; set; }
+
+    public required string Value { get; set; }
+
+    /// <summary>The cookie is base64 for <see cref="Value"/>. A line break at the end (from <c>echo</c>) is forgiven.</summary>
+    public bool Base64 { get; set; }
+
+    /// <summary>What a visitor without the right cookie is told (HTML).</summary>
+    public string Denied { get; set; } = "";
+}
+
+/// <summary>
+/// Shows what visitors write without making it harmless – so HTML and scripts in a message become part of the page
+/// (cross-site scripting). Each message is <c>name</c> (optional) and <c>message</c>, sent with POST to <see cref="Path"/>.
+/// </summary>
+public sealed class SiteMessagesDefinition
+{
+    public required string Path { get; set; }
+
+    /// <summary>The HTML file around the messages, outside the web folder. <c>{messages}</c> is where they go.</summary>
+    public required string Page { get; set; }
+
+    /// <summary>The file on the server the messages are kept in, one per line.</summary>
+    public required string Store { get; set; }
+
+    /// <summary>Text a naive filter cuts out, once each and only exactly as written here.</summary>
+    public List<string> Removes { get; set; } = [];
+
+    /// <summary>Somebody who reads every new message, in a browser of their own.</summary>
+    public SiteVisitorDefinition? Visitor { get; set; }
+}
+
+/// <summary>The reader of the messages: their scripts run with these cookies.</summary>
+public sealed class SiteVisitorDefinition
+{
+    public Dictionary<string, string> Cookies { get; set; } = [];
 }
 
 /// <summary>A database table. All values are text; numbers in text compare as numbers.</summary>

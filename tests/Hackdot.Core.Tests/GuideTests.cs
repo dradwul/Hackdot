@@ -41,7 +41,7 @@ public class GuideTests
     }
 
     [Theory]
-    [InlineData("Browser", "behind-the-page,someone-elses-payslip,any-password-will-do,the-talkative-search-box,the-door-nobody-listed")]
+    [InlineData("Browser", "behind-the-page,someone-elses-payslip,any-password-will-do,the-talkative-search-box,the-door-nobody-listed,coffee-and-cookies,the-guest-book,borrowed-session")]
     [InlineData("gobuster", "the-door-nobody-listed")]
     [InlineData("nmap", "anyone-home,one-key-many-doors")]
     public void Tools_KnowWhichMissionsUseThem(string name, string missions)

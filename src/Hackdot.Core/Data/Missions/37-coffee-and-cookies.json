@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "id": "coffee-and-cookies",
+  "order": 37,
+  "chapter": 11,
+  "difficulty": "medium",
+  "points": 6000,
+  "title": "Coffee and Cookies",
+  "summary": "The coffee machine remembers you. It also believes you.",
+  "briefing": "DotTech's coffee machine has a web page, because everything has one now. You can see how much coffee is left. There is also a **service menu**, but the machine says that you are only a guest.\n\nThere's no login anywhere. So how does it know who you are? When you opened the page, it put a small note in your browser: a **cookie**. Your browser shows that note every time you ask for something.\n\nThe machine wrote the note, but *you* are keeping it. Have a look under **Cookies** in the Browser. The value looks like nonsense – but you've seen that kind of nonsense before.",
+  "objective": "Get into the coffee machine's service menu.",
+  "debrief": "The cookie said `role=guest`, dressed up in base64. You unpacked it, wrote `role=admin`, packed it again – and the machine believed you.\n\nA cookie is stored with the **visitor**, so the visitor can change it. Base64 isn't a lock, only another alphabet. Real shops have made this mistake with prices, and real sites with `admin=false`.\n\nThe lesson: never let the browser tell you who somebody is or what they may do. Put a long, random **session** in the cookie and keep the role on the server. If something has to be in the cookie, **sign** it, so that a change is noticed.",
+  "flag": "FLAG{th3_c00k13_l13d}",
+  "hints": [
+    "The site doesn't ask who you are, it reads it from a **cookie**. Open the coffee machine's page and tap **Cookies**. A value that ends with `=` is often base64.",
+    "Decode the value in the terminal: `echo <value> | base64 -d`. Change what it says from guest to admin, and pack it again with `echo -n … | base64`. Then save the new value under Cookies.",
+    "Run `echo -n role=admin | base64`. In the Browser, open `http://192.0.2.82/`, tap Cookies, replace the value of `visitor` with `cm9sZT1hZG1pbg==`, press Save, and open `http://192.0.2.82/service/`."
+  ],
+  "skills": [
+    "cookies",
+    "base64",
+    "web-apps"
+  ],
+  "techniques": [
+    "cookie-tampering"
+  ],
+  "bookmarks": [
+    {
+      "title": "The coffee machine",
+      "url": "http://192.0.2.82/"
+    }
+  ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "The coffee machine is online",
+      "body": "Hi {player},\n\nThe new coffee machine has a web page. I didn't ask for one. It came with one.\n\nThere's a service menu where you can set how strong the coffee is. It should be closed to everyone except me. After what you did to my phone directory, I'd like you to check that BEFORE Max finds it.\n\nMission: **Coffee and Cookies**.\n\nJonas"
+    },
+    {
+      "trigger": "solved",
+      "from": "Jonas Berg",
+      "role": "IT",
+      "subject": "Re: The coffee machine is online",
+      "body": "Hi {player},\n\nSo the machine asks \"are you the admin?\", and if you say yes, it says \"OK\". I've met door locks like that.\n\nThe supplier has sent an update. Until it's installed, the machine is off the network and has a handwritten sign: **ROLE: COFFEE MACHINE**.\n\nBy the way, somebody had already set the strength to 11. Max says it wasn't Max. Max said it very, very fast.\n\nJonas"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-sec",
+    "files": [
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "SECURITY TEST – COFFEE MACHINE",
+          "",
+          "Question:    can a guest open the service menu?",
+          "In scope:    the web page on 192.0.2.82",
+          "Not allowed: changing the coffee (people get upset)",
+          "",
+          "Approved by: Jonas Berg"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "address": "192.0.2.5",
+    "hosts": [
+      {
+        "hostname": "coffee",
+        "address": "192.0.2.82",
+        "services": [
+          {
+            "port": 80,
+            "name": "http",
+            "version": "nginx 1.24.0 (Ubuntu)",
+            "site": {
+              "cookies": {
+                "visitor": "cm9sZT1ndWVzdA=="
+              },
+              "cookiePages": [
+                {
+                  "path": "/service",
+                  "cookie": "visitor",
+                  "value": "role=admin",
+                  "base64": true,
+                  "denied": "<h1>Service menu</h1>\n<p>Sorry, guest! This menu is only for the <b>admin</b>.</p>\n<p><a href=\"/\">Back to the coffee</a></p>"
+                }
+              ]
+            }
+          }
+        ],
+        "fileSystem": {
+          "files": [
+            {
+              "path": "/var/www/html/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Coffee machine</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">BrewMaster 3000</div>",
+                "  <div class=\"card\">",
+                "    <h1>Good morning, guest!</h1>",
+                "    <table>",
+                "      <tr><th>Beans</th><td>71 %</td></tr>",
+                "      <tr><th>Milk</th><td>12 %</td></tr>",
+                "      <tr><th>Mood</th><td>Warm</td></tr>",
+                "    </table>",
+                "    <p><a href=\"/service/\">Service menu</a></p>",
+                "    <p class=\"muted\">This machine uses cookies. Not the kind you can eat.</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            },
+            {
+              "path": "/var/www/html/service/index.html",
+              "lines": [
+                "<!DOCTYPE html>",
+                "<html>",
+                "<head>",
+                "  <title>Service menu</title>",
+                "</head>",
+                "<body>",
+                "  <div class=\"brand\">BrewMaster 3000 <a href=\"/\">Start</a></div>",
+                "  <div class=\"card\">",
+                "    <h1>Service menu</h1>",
+                "    <table>",
+                "      <tr><th>Strength</th><td>11 (of 10)</td></tr>",
+                "      <tr><th>Last cleaned</th><td>Let's not talk about it</td></tr>",
+                "    </table>",
+                "    <p>Service code:</p>",
+                "    <p class=\"proof\">FLAG{th3_c00k13_l13d}</p>",
+                "  </div>",
+                "</body>",
+                "</html>"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

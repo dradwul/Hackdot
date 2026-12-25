@@ -213,6 +213,21 @@ public sealed partial class MissionCatalog
             }
         }
 
+        // A cookie can be changed, and a page that shows what visitors write can be made to send other visitors' cookies
+        // to the player (the solution test proves it).
+        foreach (var host in network.Hosts)
+        {
+            foreach (var service in host.Services.Where(service => service.Site is not null))
+            {
+                text.AddRange(service.Site!.Messages?.Visitor?.Cookies.Values.AsEnumerable() ?? []);
+
+                if (service.Site.CookiePages.Count > 0 && service.Site.CookiePages.All(page => page.Base64 || text.Concat(clues).Any(clue => ContainsSecret(clue, page.Value))))
+                {
+                    text.AddRange(WebServer.MemberFiles(host.FileSystem, service).Select(file => file.Content));
+                }
+            }
+        }
+
         return text;
     }
 

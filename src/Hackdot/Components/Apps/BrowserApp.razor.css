@@ -1,4 +1,5 @@
 .browser-app {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -336,4 +337,79 @@
     .web-page ::deep :is(td, th) {
         padding-inline: 0.6rem;
     }
+}
+
+/* ---------- What scripts on a page did ---------- */
+
+.console {
+    flex: none;
+    max-height: 30%;
+    overflow: auto;
+    padding: 0.5rem max(0.9rem, var(--safe-left)) 0.6rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+}
+
+.console h3 {
+    margin: 0 0 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.console p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.console .error {
+    color: var(--danger);
+}
+
+.page-alert-scrim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    padding: 4rem 1rem 1rem;
+    background: rgb(0 0 0 / 0.45);
+}
+
+.page-alert {
+    display: grid;
+    gap: 0.8rem;
+    width: min(100%, 340px);
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-window);
+}
+
+.page-alert h3,
+.page-alert p {
+    margin: 0;
+}
+
+.page-alert h3 {
+    font-size: 0.95rem;
+}
+
+.page-alert p {
+    overflow-wrap: anywhere;
+}
+
+.page-alert button {
+    justify-self: end;
+    min-width: 88px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--btn-primary);
+    color: var(--on-accent);
+    font-weight: 600;
+    cursor: pointer;
 }

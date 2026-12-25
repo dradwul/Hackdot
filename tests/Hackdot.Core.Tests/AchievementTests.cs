@@ -63,7 +63,7 @@ public class AchievementTests
     {
         var tracker = new GameState(Catalog).Achievements;
 
-        Assert.Equal(["chapter-1", "chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6", "chapter-7", "chapter-8", "chapter-9", "chapter-10"], tracker.All.Where(a => a.Chapter is not null).Select(a => a.Id));
+        Assert.Equal(["chapter-1", "chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6", "chapter-7", "chapter-8", "chapter-9", "chapter-10", "chapter-11"], tracker.All.Where(a => a.Chapter is not null).Select(a => a.Id));
         Assert.Equal(3, tracker.All.First(a => a.Id == "chapter-3").Chapter);
     }
 

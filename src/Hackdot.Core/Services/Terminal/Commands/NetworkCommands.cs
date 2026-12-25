@@ -550,6 +550,7 @@ public sealed class CurlCommand : ICommand
         }
 
         var response = WebServer.Get(host.FileSystem, service, path);
+        AccessLog.Record(host, context.Session.FileSystem.Network.HostOf(context.Session.FileSystem).Address, path, response.Status);
         var output = context.Output;
 
         if (includeHeaders)
@@ -561,6 +562,11 @@ public sealed class CurlCommand : ICommand
             if (response.Location is { } location)
             {
                 output.WriteLine($"Location: {location}", OutputStyle.Muted);
+            }
+
+            foreach (var (name, value) in response.SetCookies ?? new Dictionary<string, string>())
+            {
+                output.WriteLine($"Set-Cookie: {name}={value}; Path=/", OutputStyle.Muted);
             }
 
             output.WriteLine($"Content-Length: {Encoding.UTF8.GetByteCount(response.Body)}", OutputStyle.Muted);

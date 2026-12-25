@@ -123,6 +123,44 @@ public sealed record HtmlPage(string? Title, IReadOnlyList<HtmlNode> Body)
         return new HtmlPage(title, root.Children);
     }
 
+    /// <summary>
+    /// Every tag as it was written, harmful ones included, with all its attributes – and the text inside a script. For
+    /// <see cref="PageScripts"/>; nothing from here is ever drawn.
+    /// </summary>
+    internal static IEnumerable<(string Tag, IReadOnlyDictionary<string, string> Attributes, string Content)> Tags(string html)
+    {
+        var position = 0;
+
+        while (html.IndexOf('<', position) is var start and >= 0)
+        {
+            if (html.AsSpan(start).StartsWith("<!--"))
+            {
+                position = After(html, "-->", start + 4);
+                continue;
+            }
+
+            if (start + 1 >= html.Length || !char.IsAsciiLetter(html[start + 1]))
+            {
+                position = start + 1;
+                continue;
+            }
+
+            var end = TagEnd(html, start);
+            var (tag, attributes) = ReadTag(html[(start + 1)..end], all: true);
+            var content = "";
+            position = Math.Min(end + 1, html.Length);
+
+            if (tag == "script")
+            {
+                var close = html.IndexOf("</script", position, StringComparison.OrdinalIgnoreCase);
+                content = html[position..(close < 0 ? html.Length : close)];
+                position = close < 0 ? html.Length : After(html, ">", close);
+            }
+
+            yield return (tag, attributes, content);
+        }
+    }
+
     private static string Close(Stack<Open> open)
     {
         var element = open.Pop();
@@ -157,7 +195,7 @@ public sealed record HtmlPage(string? Title, IReadOnlyList<HtmlNode> Body)
         return html.Length;
     }
 
-    private static (string Tag, Dictionary<string, string> Attributes) ReadTag(string inside)
+    private static (string Tag, Dictionary<string, string> Attributes) ReadTag(string inside, bool all = false)
     {
         var i = 0;
         var attributes = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -191,7 +229,7 @@ public sealed record HtmlPage(string? Title, IReadOnlyList<HtmlNode> Body)
                 value = Value();
             }
 
-            if (Attributes.Contains(name))
+            if (all || Attributes.Contains(name))
             {
                 attributes.TryAdd(name, WebUtility.HtmlDecode(value));
             }

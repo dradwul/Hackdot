@@ -19,7 +19,7 @@
   <data name="Tour.Icon.Browser" xml:space="preserve"><value>Look at web sites</value></data>
   <data name="Tip.Browser" xml:space="preserve"><value>Type an address, or tap a link on the start page. Only the machines in your mission exist here – never the real internet.
 
-**Source** shows what the server really sent: the HTML, with comments the page doesn't show. Addresses in the source can be opened too.</value></data>
+**Source** shows what the server really sent: the HTML, with comments the page doesn't show. Addresses in the source can be opened too. **Cookies** shows what the site has saved in your browser.</value></data>
   <data name="Mission.OpenBrowser" xml:space="preserve"><value>Open Browser</value></data>
   <data name="Browser.Back" xml:space="preserve"><value>Back</value></data>
   <data name="Browser.Forward" xml:space="preserve"><value>Forward</value></data>
@@ -30,6 +30,19 @@
   <data name="Browser.View" xml:space="preserve"><value>Show</value></data>
   <data name="Browser.PageView" xml:space="preserve"><value>Page</value></data>
   <data name="Browser.SourceView" xml:space="preserve"><value>Source</value></data>
+  <data name="Browser.CookiesView" xml:space="preserve"><value>Cookies</value></data>
+  <data name="Browser.CookiesIntro" xml:space="preserve"><value>Small notes this site has saved in your browser. They are sent back with every page you open – and since they are stored with you, you can change them.</value></data>
+  <data name="Browser.NoCookies" xml:space="preserve"><value>This site hasn't saved any cookies.</value></data>
+  <data name="Browser.CookieSave" xml:space="preserve"><value>Save</value></data>
+  <data name="Browser.CookieDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Browser.CookieNew" xml:space="preserve"><value>New cookie</value></data>
+  <data name="Browser.CookieName" xml:space="preserve"><value>Name</value></data>
+  <data name="Browser.CookieValue" xml:space="preserve"><value>Value</value></data>
+  <data name="Browser.CookieAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Browser.CookieInvalid" xml:space="preserve"><value>A cookie needs a name without spaces, = or ;, and a value without ;.</value></data>
+  <data name="Browser.Console" xml:space="preserve"><value>Console</value></data>
+  <data name="Browser.AlertTitle" xml:space="preserve"><value>{0} says</value></data>
+  <data name="Browser.AlertOk" xml:space="preserve"><value>OK</value></data>
   <data name="Browser.StartTitle" xml:space="preserve"><value>Where to?</value></data>
   <data name="Browser.NoBookmarks" xml:space="preserve"><value>This mission has no saved links. If you found a web server, type its address above.</value></data>
   <data name="Browser.StartNote" xml:space="preserve"><value>This browser only reaches the machines in your mission – everything here is pretend.</value></data>

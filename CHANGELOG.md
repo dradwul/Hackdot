@@ -5,6 +5,15 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.31.0 – 2026-12-25
+
+- **Cookies and scripts – chapter 11**: three new missions. *Coffee and Cookies* (a coffee machine that believes whatever
+  you say), *The Guest Book* (a greeting that isn't just words) and *Borrowed Session* – a **Hard** one, past a filter
+  and into somebody else's login.
+- **The Browser** has a **Cookies** tab where you can see and change what a site has saved, and a console that shows what
+  the scripts on a page do. All scripts are only acted out – nothing ever runs for real.
+- Two new Guide topics, *Cookies and sessions* and *Cross-site scripting*, and three new technique cards.
+
 ## 1.30.0 – 2026-12-25
 
 - **A new font**: Hackdot now uses Ubuntu, with Ubuntu Mono in the terminal. The game looks the same on every device, more

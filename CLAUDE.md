@@ -98,6 +98,11 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   (`/search?q=`) klistrar in spelarens text rakt i frågan, som `MiniSql` tolkar och kör på riktigt (bara `SELECT`, fel som i
   SQLite, `sqlite_master` finns). Resultatsidan (`page`, utanför webbmappen) har `{results}`. Valideringen antar att en
   sådan sida kan utnyttjas – bevisa det i `SqlInjectionTests`. `gobuster` använder `/usr/share/wordlists/web.txt` i basen.
+- **Kakor och XSS:** `site.cookies` ges till nya besökare och `cookiePages` (`path`, `cookie`, `value`, ev. `base64`, `denied`)
+  öppnas av rätt kakvärde; spelaren ändrar kakor under **Cookies** i Browser. `site.messages` (`path`, `page` med `{messages}`,
+  `store`, ev. `removes` = naivt filter, `visitor.cookies`) visar besökares text ofiltrerad. Skript i meddelanden körs **aldrig**
+  på riktigt: `PageScripts` tolkar dem själv och ger bara en lista med händelser, för spelaren och för `visitor`. Besök på en
+  maskin skrivs i `/var/log/nginx/access.log` om uppdraget har lagt dit filen. Lösningarna bevisas i `CookieAndScriptTests`.
 - **Lösenordsknäckning:** `john` och `sha256sum` räknar riktig SHA-256 (`PasswordHash` i Core). Lägg hashen i en fil
   (`namn:hash`) – valideringen godtar ett konto om spelaren kan läsa både hashen och ordet bakom lösenordet, ev. med
   versal, `1`, `123`, `!`, år 2018–2026 eller år + `!` (`--rules`). Standardlistan ligger i `base.json`

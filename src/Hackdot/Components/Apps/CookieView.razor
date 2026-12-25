@@ -1,0 +1,66 @@
+@using Hackdot.Core.Services.Web
+
+@* The Browser's Cookies tab: what the site has stored here, and the player may change it. *@
+<div class="cookies">
+    <p>@L["Browser.CookiesIntro"]</p>
+
+    @if (Browser.Cookies.Count == 0)
+    {
+        <p class="none">@L["Browser.NoCookies"]</p>
+    }
+
+    @foreach (var cookie in Browser.Cookies)
+    {
+        <form class="cookie" @key="cookie.Key" @onsubmit="() => Save(cookie.Key, Value(cookie))">
+            <label for="cookie-@cookie.Key">@cookie.Key</label>
+            <input id="cookie-@cookie.Key" type="text" value="@Value(cookie)" @oninput="args => _values[cookie.Key] = args.Value?.ToString() ?? string.Empty"
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+            <button type="submit" class="save">@L["Browser.CookieSave"]</button>
+            <button type="button" @onclick="() => Remove(cookie.Key)">@L["Browser.CookieDelete"]</button>
+        </form>
+    }
+
+    <form class="cookie" @onsubmit="() => Save(_newName, _newValue)">
+        <label for="new-cookie-name">@L["Browser.CookieNew"]</label>
+        <input id="new-cookie-name" type="text" @bind="_newName" @bind:event="oninput" placeholder="@L["Browser.CookieName"]"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <input type="text" @bind="_newValue" @bind:event="oninput" placeholder="@L["Browser.CookieValue"]" aria-label="@L["Browser.CookieValue"]"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <button type="submit">@L["Browser.CookieAdd"]</button>
+    </form>
+
+    @if (_invalid)
+    {
+        <p class="invalid" role="alert">@L["Browser.CookieInvalid"]</p>
+    }
+</div>
+
+@code {
+    private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
+    private string _newName = "";
+    private string _newValue = "";
+    private bool _invalid;
+
+    [Parameter, EditorRequired] public WebBrowser Browser { get; set; } = default!;
+
+    /// <summary>A cookie was changed: the page should be loaded again.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string Value(KeyValuePair<string, string> cookie) => _values.GetValueOrDefault(cookie.Key, cookie.Value);
+
+    private async Task Save(string name, string value)
+    {
+        _invalid = !Browser.SetCookie(name, value);
+
+        if (!_invalid)
+        {
+            await OnChanged.InvokeAsync();
+        }
+    }
+
+    private async Task Remove(string name)
+    {
+        Browser.RemoveCookie(name);
+        await OnChanged.InvokeAsync();
+    }
+}

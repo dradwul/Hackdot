@@ -26,8 +26,10 @@
     @if (Page?.Html is not null)
     {
         <div class="view-tabs" role="group" aria-label="@L["Browser.View"]">
-            <button type="button" class="@(_source ? null : "on")" aria-pressed="@(_source ? "false" : "true")" @onclick="() => _source = false">@L["Browser.PageView"]</button>
-            <button type="button" class="@(_source ? "on" : null)" aria-pressed="@(_source ? "true" : "false")" @onclick="() => _source = true">@L["Browser.SourceView"]</button>
+            @foreach (var view in Enum.GetValues<View>())
+            {
+                <button type="button" class="@(_view == view ? "on" : null)" aria-pressed="@(_view == view ? "true" : "false")" @onclick="() => _view = view">@L[$"Browser.{view}View"]</button>
+            }
             <span class="page-title">@Page.Html.Title</span>
         </div>
     }
@@ -58,9 +60,13 @@
                 <p>@L[$"Browser.Problem.{page.Problem}", page.Address]</p>
             </div>
         }
-        else if (page.Html is null || _source)
+        else if (page.Html is null || _view == View.Source)
         {
             <pre class="source">@foreach (var part in WebBrowser.SourceParts(page.Source)){if (part.IsLink){<a href="#" @onclick="() => Follow(part.Text)" @onclick:preventDefault="true">@part.Text</a>}else if (part.IsComment){<span class="comment">@part.Text</span>}else{@part.Text}}</pre>
+        }
+        else if (_view == View.Cookies)
+        {
+            <CookieView Browser="_browser" OnChanged="() => Go(_browser.Reload)" />
         }
         else
         {
@@ -69,12 +75,45 @@
             </div>
         }
     </div>
+
+    @if (_view == View.Page && _browser.Events.Any(happened => happened.Kind != ScriptEventKind.Alert))
+    {
+        @* What a browser's developer tools would show. *@
+        <section class="console" aria-label="@L["Browser.Console"]">
+            <h3>@L["Browser.Console"]</h3>
+            @foreach (var happened in _browser.Events.Where(happened => happened.Kind != ScriptEventKind.Alert))
+            {
+                <p class="@happened.Kind.ToString().ToLowerInvariant()">@(happened.Kind == ScriptEventKind.Request ? "GET " : null)@happened.Text</p>
+            }
+        </section>
+    }
+
+    @if (_alerts.TryPeek(out var alert))
+    {
+        <div class="page-alert-scrim">
+            <div class="page-alert" role="alertdialog" aria-labelledby="page-alert-title" aria-describedby="page-alert-text">
+                <h3 id="page-alert-title">@L["Browser.AlertTitle", WebAddress.Parse(Page!.Address, out _)?.Host ?? ""]</h3>
+                <p id="page-alert-text">@alert</p>
+                <button type="button" @onclick="() => _alerts.Dequeue()">@L["Browser.AlertOk"]</button>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
     private WebBrowser _browser = default!;
     private string _address = "";
-    private bool _source;
+    private View _view;
+
+    /// <summary>Boxes the page's scripts want to show, one at a time.</summary>
+    private Queue<string> _alerts = new();
+
+    private enum View
+    {
+        Page,
+        Source,
+        Cookies,
+    }
 
     // A new number for every page, so the next one starts at the top.
     private int _visit;
@@ -103,7 +142,8 @@
     {
         navigate();
         _address = Page?.Address ?? "";
-        _source = false;
+        _view = View.Page;
+        _alerts = new(_browser.Events.Where(happened => happened.Kind == ScriptEventKind.Alert).Select(happened => happened.Text));
         _visit++;
     }
 
