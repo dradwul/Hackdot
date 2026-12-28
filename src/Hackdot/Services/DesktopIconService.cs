@@ -1,4 +1,5 @@
 using Hackdot.Core.Services.Desktop;
+using Hackdot.Core.Services.Saving;
 using Microsoft.JSInterop;
 
 namespace Hackdot.Services;
@@ -9,18 +10,18 @@ namespace Hackdot.Services;
 /// </summary>
 public sealed class DesktopIconService
 {
-    private const string StorageKey = "hackdot.icons.v1";
-
     private readonly IJSRuntime _js;
+    private readonly IPlayerStorage _storage;
     private readonly IReadOnlyList<string> _ids;
     private DotNetObjectReference<DesktopIconService>? _self;
 
-    public DesktopIconService(IJSRuntime js, ShellService shell)
+    public DesktopIconService(IJSRuntime js, IPlayerStorage storage, ShellService shell)
     {
         _js = js;
+        _storage = storage;
         Apps = [.. shell.Apps.Where(app => app.OnDesktop)];
         _ids = [.. Apps.Select(app => app.Id.ToString())];
-        Icons = DesktopIcons.Load(_ids, Read());
+        Icons = DesktopIcons.Load(_ids, storage.Read(SaveKeys.Icons));
     }
 
     /// <summary>The apps with an icon on the desktop, in default order.</summary>
@@ -87,26 +88,5 @@ public sealed class DesktopIconService
         Changed?.Invoke();
     }
 
-    private string? Read()
-    {
-        try
-        {
-            return (_js as IJSInProcessRuntime)?.Invoke<string?>("localStorage.getItem", StorageKey);
-        }
-        catch (JSException)
-        {
-            return null;
-        }
-    }
-
-    private void Write()
-    {
-        try
-        {
-            (_js as IJSInProcessRuntime)?.InvokeVoid("localStorage.setItem", StorageKey, Icons.Serialize());
-        }
-        catch (JSException)
-        {
-        }
-    }
+    private void Write() => _storage.Write(SaveKeys.Icons, Icons.Serialize());
 }

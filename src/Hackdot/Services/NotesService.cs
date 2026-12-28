@@ -1,5 +1,5 @@
 using Hackdot.Core.Services.Notes;
-using Microsoft.JSInterop;
+using Hackdot.Core.Services.Saving;
 
 namespace Hackdot.Services;
 
@@ -9,19 +9,14 @@ namespace Hackdot.Services;
 /// </summary>
 public sealed class NotesService
 {
-    private const string StorageKey = "hackdot.notebook.v1";
-
-    // The single note from before there were several; it becomes the scratch note.
-    private const string LegacyKey = "hackdot.notes.v1";
-
-    private readonly IJSInProcessRuntime? _js;
+    private readonly IPlayerStorage _storage;
     private readonly GameService _game;
 
-    public NotesService(IJSRuntime js, GameService game)
+    public NotesService(IPlayerStorage storage, GameService game)
     {
-        _js = js as IJSInProcessRuntime;
+        _storage = storage;
         _game = game;
-        Notebook = Notebook.Load(Read(StorageKey), Read(LegacyKey));
+        Notebook = Notebook.Load(storage.Read(SaveKeys.Notebook), storage.Read(SaveKeys.LegacyNotes));
         CurrentId = Notebook.Scratch.Id;
     }
 
@@ -108,27 +103,5 @@ public sealed class NotesService
         Changed?.Invoke();
     }
 
-    private string? Read(string key)
-    {
-        try
-        {
-            return _js?.Invoke<string?>("localStorage.getItem", key);
-        }
-        catch (JSException)
-        {
-            return null;
-        }
-    }
-
-    private void Write()
-    {
-        try
-        {
-            _js?.InvokeVoid("localStorage.setItem", StorageKey, Notebook.Serialize());
-        }
-        catch (JSException)
-        {
-            // Storage blocked: the notes still work for this session.
-        }
-    }
+    private void Write() => _storage.Write(SaveKeys.Notebook, Notebook.Serialize());
 }

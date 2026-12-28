@@ -5,6 +5,12 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.32.0 – 2026-12-28
+
+- **Backup**: save everything – missions, points, mails, notes and settings – to a file, and load it on another device or
+  after clearing the browser. You find it in Settings. Before anything is replaced you see what the file holds next to what
+  you have, and a damaged file never changes anything.
+
 ## 1.31.0 – 2026-12-25
 
 - **Cookies and scripts – chapter 11**: three new missions. *Coffee and Cookies* (a coffee machine that believes whatever

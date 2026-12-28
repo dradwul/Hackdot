@@ -7,7 +7,7 @@ What's planned for Hackdot, and ideas that might come later. Done work moves to 
 ### Player data in a database (MSSQL)
 
 Decided, but **not now**. Today everything a player does is saved in the browser (`localStorage`, and IndexedDB for the
-wallpaper), so it is lost when the browser's data is cleared and doesn't follow the player to another device.
+wallpaper), so it is lost when the browser's data is cleared and only follows the player to another device as a backup file.
 
 **The goal:** log in on any device and continue where you left off.
 
@@ -20,16 +20,14 @@ wallpaper), so it is lost when the browser's data is cleared and doesn't follow 
 
 **Steps, in order** – each one is useful on its own:
 
-1. **One place for storage.** Put all saving behind one interface (`GameService`, `SettingsService`, `NotesService`,
-   `DesktopIconService` and dotSnake each call `localStorage` themselves today). Window sizes and the split stay on the
-   device.
-2. **Export and import.** Save everything to a file and load it on another device, from Settings.
-3. **API and database.** ASP.NET Core with EF Core and SQL Server, sharing `Hackdot.Core`. Start with one row per player
+*Done:* one place for storage (`IPlayerStorage`), and export and import from Settings (1.32.0). Left to do:
+
+1. **API and database.** ASP.NET Core with EF Core and SQL Server, sharing `Hackdot.Core`. Start with one row per player
    and kind of data (progress, settings, notes, icons): the JSON as it is saved today, a version and a time.
-4. **Login** with GitHub, Google or Microsoft. The name on the login screen is only a text today, not an account.
-5. **Sync.** Upload what the player already has the first time they log in. When two devices differ, merge the progress
+2. **Login** with GitHub, Google or Microsoft. The name on the login screen is only a text today, not an account.
+3. **Sync.** Upload what the player already has the first time they log in. When two devices differ, merge the progress
    (a solved mission stays solved, with the best points) and let the latest change win for the rest. Never lose a note.
-6. **Before release:** a privacy policy, a way to download and delete everything about yourself, and backups.
+4. **Before release:** a privacy policy, a way to download and delete everything about yourself, and backups.
 
 **To decide first**
 

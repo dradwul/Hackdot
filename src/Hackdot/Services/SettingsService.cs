@@ -1,3 +1,4 @@
+using Hackdot.Core.Services.Saving;
 using Hackdot.Core.Services.Settings;
 using Microsoft.JSInterop;
 
@@ -9,17 +10,17 @@ namespace Hackdot.Services;
 /// </summary>
 public sealed class SettingsService
 {
-    private const string StorageKey = "hackdot.settings.v1";
-
     private readonly IJSInProcessRuntime? _js;
+    private readonly IPlayerStorage _storage;
     private readonly ShellService _shell;
     private readonly HashSet<AppId> _openTips = [];
 
-    public SettingsService(IJSRuntime js, ShellService shell, GameService game)
+    public SettingsService(IJSRuntime js, IPlayerStorage storage, ShellService shell, GameService game)
     {
         _js = js as IJSInProcessRuntime;
+        _storage = storage;
         _shell = shell;
-        Settings = PlayerSettings.Load(Read())
+        Settings = PlayerSettings.Load(storage.Read(SaveKeys.Settings))
             ?? PlayerSettings.New(returningPlayer: !game.IsFirstLaunch, shell.Apps.Where(app => !app.Secret).Select(app => app.Id.ToString()));
         ApplyLook();
 
@@ -145,27 +146,5 @@ public sealed class SettingsService
         }
     }
 
-    private string? Read()
-    {
-        try
-        {
-            return _js?.Invoke<string?>("localStorage.getItem", StorageKey);
-        }
-        catch (JSException)
-        {
-            return null;
-        }
-    }
-
-    private void Save()
-    {
-        try
-        {
-            _js?.InvokeVoid("localStorage.setItem", StorageKey, Settings.Serialize());
-        }
-        catch (JSException)
-        {
-            // Storage blocked: the settings still work until the page is closed.
-        }
-    }
+    private void Save() => _storage.Write(SaveKeys.Settings, Settings.Serialize());
 }

@@ -1,7 +1,8 @@
 @using Hackdot.Core.Services.Games
+@using Hackdot.Core.Services.Saving
 @implements IDisposable
 @inject ShellService Shell
-@inject IJSRuntime JS
+@inject IPlayerStorage Storage
 
 @* dotSnake: the secret game. The rules live in Hackdot.Core (SnakeGame); this only draws and steers. *@
 <div class="snake-app">
@@ -73,7 +74,6 @@
 </div>
 
 @code {
-    private const string BestKey = "hackdot.snake.v1";
     private const double SwipeDistance = 24;
 
     private readonly SnakeGame _game = new(16, 16);
@@ -91,13 +91,7 @@
 
     protected override void OnInitialized()
     {
-        try
-        {
-            _best = int.TryParse((JS as IJSInProcessRuntime)?.Invoke<string?>("localStorage.getItem", BestKey), out var best) ? best : 0;
-        }
-        catch (JSException)
-        {
-        }
+        _best = int.TryParse(Storage.Read(SaveKeys.Snake), out var best) ? best : 0;
 
         Shell.Changed += OnShellChanged;
         Restart(_game.TickMilliseconds);
@@ -141,13 +135,7 @@
         {
             _best = _game.Score;
             _newBest = true;
-            try
-            {
-                (JS as IJSInProcessRuntime)?.InvokeVoid("localStorage.setItem", BestKey, _best.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            }
-            catch (JSException)
-            {
-            }
+            Storage.Write(SaveKeys.Snake, _best.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         if (_game.TickMilliseconds != _interval)

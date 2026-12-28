@@ -1,4 +1,5 @@
 using Hackdot;
+using Hackdot.Core.Services.Saving;
 using Hackdot.Services;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -13,6 +14,9 @@ builder.Services.AddLocalization(options => options.ResourcesPath = "Resources")
 
 // Blazor WebAssembly runs one app per browser tab, so singletons are per player.
 builder.Services.AddSingleton<ShellService>();
+
+builder.Services.AddSingleton<IPlayerStorage, BrowserStorage>();
+builder.Services.AddSingleton<BackupService>();
 
 // The game owns the active mission's file system; the terminal and the file explorer both use it.
 builder.Services.AddSingleton<GameService>();

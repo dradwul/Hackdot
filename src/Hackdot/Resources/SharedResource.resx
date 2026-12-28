@@ -94,6 +94,25 @@ Space pauses. It gets a little faster as you grow.</value></data>
   <data name="Settings.ReduceMotion.Description" xml:space="preserve"><value>Turns off sliding and fading. Your device's own setting is always followed.</value></data>
   <data name="Settings.You" xml:space="preserve"><value>Your name</value></data>
   <data name="Settings.SaveName" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings.Backup" xml:space="preserve"><value>Backup</value></data>
+  <data name="Settings.Backup.Description" xml:space="preserve"><value>Everything is saved in this browser only. Save it to a file to keep it safe, or to move to another device. Your own wallpaper is not included.</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>Save to a file</value></data>
+  <data name="Settings.Export.Done" xml:space="preserve"><value>Saved as {0} – look among your downloads.</value></data>
+  <data name="Settings.Export.Failed" xml:space="preserve"><value>The browser didn't allow the file to be saved.</value></data>
+  <data name="Settings.Import" xml:space="preserve"><value>Load from a file</value></data>
+  <data name="Settings.Import.Confirm" xml:space="preserve"><value>Loading this file replaces everything on this device: missions, points, mails, notes and settings.</value></data>
+  <data name="Settings.Import.ThisDevice" xml:space="preserve"><value>This device</value></data>
+  <data name="Settings.Import.InFile" xml:space="preserve"><value>In the file</value></data>
+  <data name="Settings.Import.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Settings.Import.Missions" xml:space="preserve"><value>Missions solved</value></data>
+  <data name="Settings.Import.Points" xml:space="preserve"><value>Points</value></data>
+  <data name="Settings.Import.Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Settings.Import.Saved" xml:space="preserve"><value>The file was saved {0}.</value></data>
+  <data name="Settings.Import.Yes" xml:space="preserve"><value>Replace and load</value></data>
+  <data name="Settings.Import.NotABackup" xml:space="preserve"><value>That isn't a file saved from Hackdot. Nothing was changed.</value></data>
+  <data name="Settings.Import.TooNew" xml:space="preserve"><value>That file comes from a newer version of Hackdot. Reload the game to update it, then try again. Nothing was changed.</value></data>
+  <data name="Settings.Import.Damaged" xml:space="preserve"><value>That file is damaged and can't be loaded. Nothing was changed.</value></data>
+  <data name="Settings.Import.NoRoom" xml:space="preserve"><value>The browser couldn't save it all. Everything on this device was left as it was.</value></data>
   <data name="Settings.Danger" xml:space="preserve"><value>Start over</value></data>
   <data name="Settings.ResetProgress" xml:space="preserve"><value>Reset progress</value></data>
   <data name="Settings.ResetProgress.Description" xml:space="preserve"><value>Forgets your missions, flags, mails, points and achievements. Your notes, name and settings stay.</value></data>

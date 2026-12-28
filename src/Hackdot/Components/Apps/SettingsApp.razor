@@ -1,11 +1,12 @@
 @using Hackdot.Core.Services
+@using Hackdot.Core.Services.Saving
 @using Hackdot.Core.Services.Settings
 @implements IDisposable
 @inject SettingsService Settings
 @inject GameService Game
 @inject DesktopIconService Icons
 @inject WallpaperService Wallpaper
-@inject IJSRuntime JS
+@inject BackupService Backups
 
 @* Opened from the gear in the start menu. *@
 <div class="settings-app">
@@ -96,13 +97,53 @@
         </form>
     </section>
 
+    <section>
+        <h2>@L["Settings.Backup"]</h2>
+        @if (_file is { } file && _fileSummary is { } inFile)
+        {
+            <p class="warning">@L["Settings.Import.Confirm"]</p>
+            <table class="compare">
+                <thead>
+                    <tr><td></td><th scope="col">@L["Settings.Import.ThisDevice"]</th><th scope="col">@L["Settings.Import.InFile"]</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">@L["Settings.Import.Name"]</th><td>@(_current.PlayerName ?? "–")</td><td>@(inFile.PlayerName ?? "–")</td></tr>
+                    <tr><th scope="row">@L["Settings.Import.Missions"]</th><td>@_current.Missions</td><td>@inFile.Missions</td></tr>
+                    <tr><th scope="row">@L["Settings.Import.Points"]</th><td>@_current.Points</td><td>@inFile.Points</td></tr>
+                    <tr><th scope="row">@L["Settings.Import.Notes"]</th><td>@_current.Notes</td><td>@inFile.Notes</td></tr>
+                </tbody>
+            </table>
+            <p class="setting-description">@L["Settings.Import.Saved", file.Created.LocalDateTime.ToString("g")]</p>
+            <div class="buttons">
+                <button type="button" class="setting-button danger" @onclick="ImportAsync">@L["Settings.Import.Yes"]</button>
+                <button type="button" class="setting-button" @onclick="() => _file = null">@L["Settings.Cancel"]</button>
+            </div>
+        }
+        else
+        {
+            <div class="buttons">
+                <button type="button" class="setting-button" @onclick="ExportAsync">@L["Settings.Export"]</button>
+                @* A new picker each time, so the same file can be picked again. *@
+                <label class="setting-button file-button">
+                    @L["Settings.Import"]
+                    <InputFile @key="_picks" accept=".json,application/json" OnChange="ReadFileAsync" />
+                </label>
+            </div>
+        }
+        @if (_backupMessage is { } message)
+        {
+            <p class="@(_backupFailed ? "warning" : "done")" role="status">@message</p>
+        }
+        <p class="setting-description">@L["Settings.Backup.Description"]</p>
+    </section>
+
     <section class="danger-zone">
         <h2>@L["Settings.Danger"]</h2>
         @if (_confirmReset)
         {
             <p class="warning">@L["Settings.ResetProgress.Confirm"]</p>
             <div class="buttons">
-                <button type="button" class="setting-button danger" @onclick="ResetProgressAsync">@L["Settings.ResetProgress.Yes"]</button>
+                <button type="button" class="setting-button danger" @onclick="Backups.ResetProgressAsync">@L["Settings.ResetProgress.Yes"]</button>
                 <button type="button" class="setting-button" @onclick="() => _confirmReset = false">@L["Settings.Cancel"]</button>
             </div>
         }
@@ -118,6 +159,14 @@
     private string _name = "";
     private bool _confirmReset;
     private bool _iconsReset;
+
+    // A file that was picked and checked, waiting for a yes.
+    private Backup? _file;
+    private SaveSummary? _fileSummary;
+    private SaveSummary _current = new(null, 0, 0, 0);
+    private int _picks;
+    private string? _backupMessage;
+    private bool _backupFailed;
 
     protected override void OnInitialized()
     {
@@ -137,11 +186,39 @@
 
     private void SaveName() => Game.SetPlayerName(_name);
 
-    /// <summary>Forgets the missions, flags, mails and points – not the notes, the name or these settings.</summary>
-    private async Task ResetProgressAsync()
+    private async Task ExportAsync()
     {
-        await JS.InvokeVoidAsync("localStorage.removeItem", "hackdot.progress.v1");
-        await JS.InvokeVoidAsync("location.reload");
+        var name = await Backups.ExportAsync();
+        _backupFailed = name is null;
+        _backupMessage = name is null ? L["Settings.Export.Failed"] : L["Settings.Export.Done", name];
+    }
+
+    private async Task ReadFileAsync(InputFileChangeEventArgs e)
+    {
+        _backupMessage = null;
+        var (file, problem) = await Backups.ReadAsync(e.File);
+        _picks++;
+
+        if (file is null)
+        {
+            _backupFailed = true;
+            _backupMessage = L[$"Settings.Import.{problem}"];
+            return;
+        }
+
+        _file = file;
+        _fileSummary = Backups.Summarize(file);
+        _current = Backups.Current;
+    }
+
+    private async Task ImportAsync()
+    {
+        if (_file is { } file && !await Backups.ImportAsync(file))
+        {
+            _file = null;
+            _backupFailed = true;
+            _backupMessage = L["Settings.Import.NoRoom"];
+        }
     }
 
     private void OnChanged() => InvokeAsync(StateHasChanged);

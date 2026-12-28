@@ -141,6 +141,9 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 - **dotNote** (egen app, `NotesService` + `Notebook` i Core): flera anteckningar i `localStorage`
   (`hackdot.notebook.v1`; den gamla `hackdot.notes.v1` blir Scratch). "Save to dotNote" i terminalen och Mail
   hamnar i en anteckning för det aktiva uppdraget.
+- **Lagring:** allt som hör till spelaren sparas via `IPlayerStorage` (`Services/Saving` i Core, `BrowserStorage` i UI) – anropa
+  aldrig `localStorage` direkt. En ny sorts data behöver en nyckel i `SaveKeys` (släppta namn ändras aldrig) och en kontroll i
+  `Backup.IsUsable`, så att den följer med i "Backup" i Settings. Fönsterstorlekar och bakgrundsbild hör till enheten.
 - **Hemligheter:** `CommandInterpreter.HiddenCommands` fungerar när de skrivs men syns inte i `help`, Tab eller Guide.
   `dotsnake` (ledtråd i `/usr/games`) öppnar dotSnake (`SnakeGame` i Core, `SnakeApp`), som sedan syns i startmenyn
   (`AppInfo.Secret`). Changelogen avslöjar inte hur man hittar det.

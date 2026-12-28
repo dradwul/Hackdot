@@ -3,7 +3,7 @@ using Hackdot.Core.Models.Guide;
 using Hackdot.Core.Models.Missions;
 using Hackdot.Core.Services;
 using Hackdot.Core.Services.Missions;
-using Microsoft.JSInterop;
+using Hackdot.Core.Services.Saving;
 
 namespace Hackdot.Services;
 
@@ -14,17 +14,13 @@ namespace Hackdot.Services;
 /// </summary>
 public sealed class GameService
 {
-    private const string StorageKey = "hackdot.progress.v1";
-    private const string NameKey = "hackdot.player.v1";
+    private readonly IPlayerStorage _storage;
 
-    // Blazor WebAssembly can call JavaScript synchronously, which keeps loading and saving simple.
-    private readonly IJSInProcessRuntime? _js;
-
-    public GameService(IJSRuntime js)
+    public GameService(IPlayerStorage storage)
     {
-        _js = js as IJSInProcessRuntime;
+        _storage = storage;
 
-        var snapshot = GameState.DeserializeSnapshot(ReadStorage());
+        var snapshot = GameState.DeserializeSnapshot(storage.Read(SaveKeys.Progress));
         IsFirstLaunch = snapshot is null;
         State = new GameState(MissionCatalog.LoadEmbedded(), snapshot);
         Cards = TechniqueCatalog.LoadEmbedded();
@@ -32,7 +28,7 @@ public sealed class GameService
         CurrentUser = DefaultUser(FileSystem);
 
         // The login screen comes first until the player has told us their name.
-        PlayerName = Core.Services.PlayerName.Clean(ReadStorage(NameKey));
+        PlayerName = Core.Services.PlayerName.Clean(storage.Read(SaveKeys.PlayerName));
         IsLocked = PlayerName is null;
 
         // Players who started before achievements existed get the ones they have already earned – quietly.
@@ -107,14 +103,7 @@ public sealed class GameService
 
         PlayerName = name;
         IsLocked = false;
-        try
-        {
-            _js?.InvokeVoid("localStorage.setItem", NameKey, name);
-        }
-        catch (JSException)
-        {
-        }
-
+        _storage.Write(SaveKeys.PlayerName, name);
         Changed?.Invoke();
         return true;
     }
@@ -227,29 +216,7 @@ public sealed class GameService
 
     private static VirtualUser DefaultUser(VirtualFileSystem fileSystem) => new ShellSession(fileSystem).User;
 
-    private string? ReadStorage(string key = StorageKey)
-    {
-        try
-        {
-            return _js?.Invoke<string?>("localStorage.getItem", key);
-        }
-        catch (JSException)
-        {
-            // Storage can be blocked (private mode, strict settings). The game still works, it just won't remember.
-            return null;
-        }
-    }
-
-    private void Save()
-    {
-        try
-        {
-            _js?.InvokeVoid("localStorage.setItem", StorageKey, GameState.SerializeSnapshot(State.ToSnapshot()));
-        }
-        catch (JSException)
-        {
-        }
-    }
+    private void Save() => _storage.Write(SaveKeys.Progress, GameState.SerializeSnapshot(State.ToSnapshot()));
 }
 
 /// <summary>What the player just earned.</summary>
