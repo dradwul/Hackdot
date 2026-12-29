@@ -5,6 +5,7 @@
   "chapter": 2,
   "difficulty": "medium",
   "points": 1100,
+  "commandLimit": 6,
   "title": "Locked Out",
   "summary": "A security script has locked everyone out of their own files. Can you get back into yours?",
   "briefing": "Panic at DotTech's HR office. Last night the IT department ran a new \"security script\" on the computer dottech-hr. It removed **every** permission from the files in the home folders – nobody can read anything anymore. Not even their own files.\n\nYour account was hit too. Your file `recovery_codes.txt` now just says `Permission denied`, and you need those codes.\n\nPermissions decide what others may do with a file. But what can the **owner** of a file always do? Find out, and get back into your own file.",

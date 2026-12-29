@@ -5,6 +5,7 @@
   "chapter": 12,
   "difficulty": "medium",
   "points": 6400,
+  "commandLimit": 6,
   "title": "Just Reading",
   "summary": "One program, one file, no wildcards. The safest sudo rule at DotTech?",
   "briefing": "After the business with `find`, Sam went through every sudo rule at DotTech. No wildcards any more, no general tools, exact paths only.\n\nOne rule is left on dottech-orders: the support team may read **one log file** as root, with `less`. Not another file, not another program. Sam is proud of it, and it does look tidy.\n\n`less` shows a long text one page at a time, and waits for you to press a key in between. You are in a program that is running **as root**, and it is listening to you. Your contract: find out what else it will do for you, and read `/root/flag.txt` as proof.",

@@ -4,6 +4,7 @@
   "order": 9,
   "difficulty": "hard",
   "points": 900,
+  "commandLimit": 7,
   "title": "Inside Job",
   "summary": "DotTech's secret roadmap has leaked. Retrace the insider's path from a normal account all the way to root.",
   "briefing": "The final case. DotTech's secret product roadmap appeared online, and it was only ever stored in one place: `/root/roadmap.txt` on the server dottech-ops. Every copy has a hidden watermark.\n\nThe security team believes an insider started with a normal account – just like yours – and climbed step by step: first to the `ops` account, then all the way to root.\n\nThe board has given you **written permission** to retrace that path. Prove it can be done by reading the watermark in the roadmap. You will need everything you have learned so far.",

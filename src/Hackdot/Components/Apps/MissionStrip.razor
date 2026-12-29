@@ -8,7 +8,7 @@
 <div class="mission-strip @(_open ? "open" : null) @(Shell.PaneOf(AppId.Mission) != WindowPane.None ? "beside-mission" : null)">
     <button type="button" class="strip-header" aria-expanded="@Aria(_open)" @onclick="() => _open = !_open">
         <span class="strip-icon" aria-hidden="true">
-            @if (Progress.Completed)
+            @if (!Game.State.IsPlaying)
             {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
                      stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
@@ -28,11 +28,11 @@
             <h4>@L["Mission.Objective"]</h4>
             <RichText Text="@Mission.Objective.Get()" />
 
-            @if (Progress.HintsUnlocked > 0)
+            @if (Game.State.HintsShown > 0)
             {
                 <h4>@L["Strip.Hints"]</h4>
                 <ol>
-                    @foreach (var hint in Mission.Hints.Take(Progress.HintsUnlocked))
+                    @foreach (var hint in Mission.Hints.Take(Game.State.HintsShown))
                     {
                         <li><RichText Text="@hint.Get()" /></li>
                     }
@@ -48,8 +48,6 @@
     private bool _open;
 
     private Hackdot.Core.Models.Missions.MissionDefinition Mission => Game.ActiveMission;
-
-    private MissionProgress Progress => Game.State.ActiveProgress;
 
     protected override void OnInitialized()
     {

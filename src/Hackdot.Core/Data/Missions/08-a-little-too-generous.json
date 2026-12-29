@@ -4,6 +4,7 @@
   "order": 8,
   "difficulty": "hard",
   "points": 800,
+  "commandLimit": 5,
   "title": "A Little Too Generous",
   "summary": "You're allowed to read log files as root. Only log files. Surely that can't go wrong?",
   "briefing": "DotTech has hired you for a **penetration test**: an agreed, written-down attempt to break in, so weaknesses are found before criminals find them.\n\nYou get a normal account on dottech-srv – with one extra. The operations team often needs to read log files that only root may open, so Sam the admin added a **sudo rule**: you may run one specific command as root.\n\nSam is sure it's safe. Your goal from the contract: read `/root/flag.txt`, a file only root can open.",

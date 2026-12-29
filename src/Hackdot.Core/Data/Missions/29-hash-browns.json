@@ -5,6 +5,7 @@
   "chapter": 8,
   "difficulty": "medium",
   "points": 4200,
+  "commandLimit": 7,
   "title": "Hash Browns",
   "summary": "The lunch app leaked its user table. The passwords are hashed – is that enough?",
   "briefing": "DotTech's lunch app was built in a weekend, and a copy of its user table has turned up in a public folder. Luckily it doesn't store the passwords themselves, only **hashes**: a fingerprint of each password, 64 letters and digits long.\n\nA hash can't be calculated backwards. But the same password always gives the same hash – so you can **guess**: hash a word, compare, try the next. That's what `john` does, thousands of times a second.\n\nThe leaked table is `~/evidence/lunch-users.txt`. Vera wants to know if anyone used a weak password, and whether it also opens their account on this computer. Kim has given written permission to test theirs.",

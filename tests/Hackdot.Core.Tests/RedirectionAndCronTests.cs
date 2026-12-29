@@ -267,7 +267,7 @@ public class RedirectionAndCronTests
         const string template = """
             {
               "id": "cron", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{cron}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{cron}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": {
                 "files": [
                   { "path": "/etc/crontab", "content": "* * * * * root /opt/job.sh" },

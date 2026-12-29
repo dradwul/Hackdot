@@ -5,6 +5,7 @@
   "chapter": 5,
   "difficulty": "medium",
   "points": 2600,
+  "commandLimit": 6,
   "title": "Strings Attached",
   "summary": "An unknown program is hiding among the system files. Don't run it – look inside it.",
   "briefing": "While cleaning up after the intruder, Jonas found a program he has never seen: `/usr/local/bin/kworker-update`. The name sounds like part of Linux, but it isn't.\n\nRule number one with an unknown program: **never run it**. Look at it instead. `cat` only shows a mess of strange symbols, because a program is mostly bytes that aren't text.\n\nTwo tools help: `file` says what kind of file something really is, and `strings` pulls out the readable text hidden inside. Find out where the program keeps what it collects – and what it has collected so far.",

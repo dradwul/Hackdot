@@ -1,0 +1,48 @@
+@using Hackdot.Core.Services.Missions
+@implements IDisposable
+@inject GameService Game
+
+@* What each star takes, while the player is working on the mission. A star that is out of reach this time is crossed out. *@
+<section class="star-goals">
+    <div class="header">
+        <h3>@L["Stars.Title"]</h3>
+        @if (State.Run.IsReplay)
+        {
+            <span class="best">@L["Stars.Best"] <Stars Count="State.ActiveProgress.Stars" /></span>
+        }
+    </div>
+    <ul>
+        <li><StarIcon Size="16" /> <span>@L["Stars.Goal.Solve"]</span></li>
+        <li class="@Lost(2)"><StarIcon Size="16" /> <span>@L["Stars.Goal.NoHints"]</span>@LostNote(2)</li>
+        <li class="@Lost(3)">
+            <StarIcon Size="16" />
+            @if (State.ActiveMission.CommandLimit is { } limit)
+            {
+                <span>@L["Stars.Goal.Commands", limit]</span>
+                <span class="so-far">@L["Stars.SoFar", State.Run.Commands]</span>
+            }
+            else
+            {
+                <span>@L["Stars.Goal.FirstTry"]</span>
+            }
+            @LostNote(3)
+        </li>
+    </ul>
+    <p>@L["Stars.Note"]</p>
+</section>
+
+@code {
+    private GameState State => Game.State;
+
+    protected override void OnInitialized() => Game.Changed += OnChanged;
+
+    // No parameters change when a command runs, so the parent doesn't redraw this.
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Game.Changed -= OnChanged;
+
+    private string? Lost(int star) => star > State.StarsWithinReach ? "lost" : null;
+
+    private RenderFragment LostNote(int star) =>
+        @<text>@if (star > State.StarsWithinReach) { <span class="visually-hidden">@L["Stars.OutOfReach"]</span> }</text>;
+}

@@ -47,6 +47,7 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
       redirection (`>`, `>>`, `2>`, `2>&1`), runnable scripts and a clock that runs cron jobs
 - [x] File explorer with "show hidden files", permissions and the matching terminal command
 - [x] Mission app with flag submission, three-step hints, score and saved progress
+- [x] Up to three stars per mission, and "Play again" to go for more
 - [x] Ranks (Intern → Chief Security Officer) and 15 achievements, with a notice when you earn one
 - [x] Mail app: every mission arrives as a mail from DotTech, with a reply when it is solved – and simulated
       phishing mails to spot and report

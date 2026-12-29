@@ -230,7 +230,7 @@ public class NetworkTests
         const string template = """
             {
               "id": "net", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{far_away}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{far_away}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": { "files": [ CLUE ] },
               "network": {
                 "hosts": [
@@ -263,7 +263,7 @@ public class NetworkTests
         const string template = """
             {
               "id": "net", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{public}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{public}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "network": {
                 "hosts": [
                   { "hostname": "web", "address": "192.0.2.80", "services": [ SERVICE ], "fileSystem": { "files": [ FILE ] } }
@@ -292,7 +292,7 @@ public class NetworkTests
         var mission = MissionCatalog.Parse($$"""
             {
               "id": "net", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{x}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{x}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": { "files": [ { "path": "/tmp/f", "content": "FLAG{x}" } ] },
               "network": { "hosts": [ {{host}} ] }
             }

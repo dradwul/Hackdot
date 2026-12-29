@@ -5,6 +5,7 @@
   "chapter": 12,
   "difficulty": "hard",
   "points": 7800,
+  "commandLimit": 12,
   "title": "Wild Card",
   "summary": "Root packs everything in the folder. What if a file's name isn't just a name?",
   "briefing": "The shared folder `/srv/uploads` on dottech-files is backed up every five minutes, by a scheduled job that runs as root.\n\nSam has learned from every report you've written. The script can only be changed by root. Its commands have full paths. The backup ends up where only root can read it. What's left to attack?\n\nOnly the files themselves: anyone may put files in the folder. The script packs them with `*`. The shell replaces the star with **the names of all the files** before the command starts. The command never sees a star, only a list of words. And it can't tell which words were meant as names.\n\nYou have **written permission** for this last test of the chapter. Read `/root/flag.txt`.",

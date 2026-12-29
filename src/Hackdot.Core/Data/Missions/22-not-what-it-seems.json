@@ -5,6 +5,7 @@
   "chapter": 5,
   "difficulty": "medium",
   "points": 2800,
+  "commandLimit": 7,
   "title": "Not What It Seems",
   "summary": "Four holiday photos on the file share. One of them is no photo at all.",
   "briefing": "The data-loss alarm went off last night: something tried to upload a \"photo\" from the shared folder `/srv/share/photos` to an outside address. The upload was blocked – but which file was it?\n\nThe folder holds four `.jpg` files. A file's name is only a label: anyone can call anything `holiday.jpg`. What a file **really** is depends on its content, and that is what the `file` command looks at.\n\nFind the photo that isn't a photo, and find out what was about to leave the company.",

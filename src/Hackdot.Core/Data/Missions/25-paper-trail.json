@@ -5,6 +5,7 @@
   "chapter": 6,
   "difficulty": "medium",
   "points": 3400,
+  "commandLimit": 7,
   "title": "Paper Trail",
   "summary": "Someone used the find rule for real. sudo writes everything down – follow the trail.",
   "briefing": "Now you know **how** root was taken on dottech-build. Vera wants to know **who** did it, and **what they did** as root.\n\nThis time you're on the blue team. sudo writes every command to `/var/log/auth.log`: who ran it, where, as whom and the full command line. The log is long and full of everyday noise, so you'll need `grep`.\n\nSam had also turned on sudo **session recording**: everything typed in a root shell is saved under `/var/log/sudo-io/`, in a folder per user. You can't list that folder – but you can open a user's recordings once you know the name.",

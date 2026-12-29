@@ -5,6 +5,7 @@
   "chapter": 7,
   "difficulty": "medium",
   "points": 4000,
+  "commandLimit": 6,
   "title": "Dear Robots",
   "summary": "Robin's lab web server looks empty. robots.txt says otherwise.",
   "briefing": "Last machine in the lab: `lab-web` at `192.0.2.10`, Robin's test web server. Port 80 is open – a **web server**. You don't need a login to talk to it: anyone on the network can ask for its pages.\n\nWith `curl` you fetch a page and see its **source**: the raw HTML, the way a browser gets it – including the comments the browser hides.\n\nThe start page says there's nothing to see. But many sites have a `robots.txt` file that tells search engines which folders to stay out of. Robin is moving a new admin site to lab-web, and Vera's proof code is somewhere on it.",

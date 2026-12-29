@@ -5,6 +5,7 @@
   "chapter": 4,
   "difficulty": "medium",
   "points": 1800,
+  "commandLimit": 6,
   "title": "The Hook",
   "summary": "Someone at DotTech clicked a phishing link. Follow the mail back to the fake site – and see what it caught.",
   "briefing": "Chapter 4 begins. Robin, the developer, received a mail about a full mailbox, clicked the link and typed in a password. Robin reported it right away – good – but the password is out there.\n\nThe raw mail is saved in `~/evidence/reported.eml`. A mail's raw source shows more than the app does: **headers** like `Return-Path` and `Reply-To`, and where links **really** go.\n\nThe hosting company has handed over a copy of the fake site's server, with a court order: it's in `/srv/seized`. You have **written permission** to investigate. Find out exactly what the fake site caught.",

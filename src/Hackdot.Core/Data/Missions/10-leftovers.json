@@ -5,6 +5,7 @@
   "chapter": 2,
   "difficulty": "medium",
   "points": 1000,
+  "commandLimit": 5,
   "title": "Leftovers",
   "summary": "The shop's config file is locked down tight. But developers have a habit of leaving copies behind…",
   "briefing": "Chapter 2 begins. DotTech has opened a web shop on the server dottech-shop, and you have **written permission** to test it.\n\nThe shop's database password is in `/var/www/shop/config.php`, and that file is properly locked: only root may read it. Good!\n\nBut Sam, the developer, edits files directly on the live server. Text editors and nervous developers love to leave copies behind – files ending in `.bak`, `.old`, `.orig` or `~`. A copy doesn't get the original's permissions.\n\nFind a leftover copy of the config and read the database password.",

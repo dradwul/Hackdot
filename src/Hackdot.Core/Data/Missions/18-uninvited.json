@@ -5,6 +5,7 @@
   "chapter": 4,
   "difficulty": "hard",
   "points": 2200,
+  "commandLimit": 5,
   "title": "Uninvited",
   "summary": "The attacker got root on the app server and set up a way back in. Find it before they use it.",
   "briefing": "Last case of chapter 4 – and this time you're on the **blue team**. With Priya's account, the attacker reached the app server, dottech-app, and became root. DotTech has closed the hole they came in through.\n\nBut attackers who get root rarely leave without a way back in. That's called **persistence**: a scheduled job, a new user, a key that lets them log in again. On Linux, a favourite is adding their own key to `/root/.ssh/authorized_keys` – and making sure it stays there.\n\nYou have **written permission** to examine the server. Find the backdoor, and read the attacker's key: it's signed with the flag.",

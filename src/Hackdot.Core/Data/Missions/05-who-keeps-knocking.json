@@ -4,6 +4,7 @@
   "order": 5,
   "difficulty": "hard",
   "points": 500,
+  "commandLimit": 6,
   "title": "Who Keeps Knocking?",
   "summary": "Someone is hammering DotTech's login page. Count the attempts and unmask the attacker.",
   "briefing": "DotTech's customer website, dottech-web, was slow all night. The security team suspects a **brute-force attack**: someone trying password after password on the login page.\n\nEvery visit to the website is written to `/var/log/nginx/access.log` – one line per request, starting with the visitor's IP address. A failed login gets the status code `401`. The log has 2,400 lines, so counting by hand is not an option.\n\nDotTech also runs a **honeypot**, a trap that records what attackers do. It keeps one file per attacker in `/srv/honeypot/sessions/`, named after their IP address. That folder can't be listed – you need the exact IP of the worst offender to open their file.",

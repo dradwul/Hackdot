@@ -44,6 +44,7 @@ public sealed class FilesService
 
         var result = Explorer.OpenFile(entry.Path, out var file);
         OpenedFile = file;
+        _game.RecordShown(file?.Content ?? "");
         LastError = result == ExplorerResult.Ok ? null : (result, entry.Node, entry.Path);
         Changed?.Invoke();
     }

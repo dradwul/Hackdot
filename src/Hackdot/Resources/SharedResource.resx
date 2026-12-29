@@ -123,7 +123,7 @@ Space pauses. It gets a little faster as you grow.</value></data>
   <data name="Tip.Title" xml:space="preserve"><value>How to use {0}</value></data>
   <data name="Tip.GotIt" xml:space="preserve"><value>Got it</value></data>
   <data name="Tip.DontShow" xml:space="preserve"><value>Don't show tips</value></data>
-  <data name="Tip.Mission" xml:space="preserve"><value>Your jobs from DotTech. Each mission has a **briefing**, a goal and up to 3 hints – the fewer hints you use, the more points you get.
+  <data name="Tip.Mission" xml:space="preserve"><value>Your jobs from DotTech. Each mission has a **briefing**, a goal and up to 3 hints – the fewer hints you use, the more points you get. Solve it well for up to three stars, and play it again whenever you like.
 
 Found a `FLAG{…}`? Paste it in the box at the bottom to solve the mission.</value></data>
   <data name="Tip.Terminal" xml:space="preserve"><value>Type a command and press Enter. Start with `ls` (list files), `cd` (change folder) and `cat` (show a file).
@@ -343,6 +343,27 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Mission.Flag.Empty" xml:space="preserve"><value>Type or paste the flag first.</value></data>
   <data name="Mission.Flag.WrongFormat" xml:space="preserve"><value>Flags look like FLAG{...} – include the FLAG{ } part too.</value></data>
   <data name="Mission.Flag.Incorrect" xml:space="preserve"><value>Not quite! Check for typos and try again.</value></data>
+  <data name="Mission.Flag.NotFoundAgain" xml:space="preserve"><value>That is the right flag – but you remember it from last time. Find it on this machine first.</value></data>
+  <data name="Mission.Replay" xml:space="preserve"><value>Play again</value></data>
+  <data name="Mission.Hints.ReplayIntro" xml:space="preserve"><value>The hints are closed again. They cost no points this time, but with one open you can only get one star.</value></data>
+  <data name="Stars.Label" xml:space="preserve"><value>{0} of {1} stars</value></data>
+  <data name="Stars.Total" xml:space="preserve"><value>{0} of {1} stars</value></data>
+  <data name="Stars.Title" xml:space="preserve"><value>Stars</value></data>
+  <data name="Stars.Best" xml:space="preserve"><value>Your best</value></data>
+  <data name="Stars.Goal.Solve" xml:space="preserve"><value>Solve the mission</value></data>
+  <data name="Stars.Goal.NoHints" xml:space="preserve"><value>…without hints</value></data>
+  <data name="Stars.Goal.Commands" xml:space="preserve"><value>…and with {0} commands or fewer</value></data>
+  <data name="Stars.Goal.FirstTry" xml:space="preserve"><value>…and with no wrong flags</value></data>
+  <data name="Stars.SoFar" xml:space="preserve"><value>{0} so far</value></data>
+  <data name="Stars.OutOfReach" xml:space="preserve"><value>(not possible this time)</value></data>
+  <data name="Stars.Note" xml:space="preserve"><value>Take your time and look around the first time. You can play it again for more stars, and never lose any.</value></data>
+  <data name="Stars.Result.Hint" xml:space="preserve"><value>You had a hint open this time.</value></data>
+  <data name="Stars.Result.Commands" xml:space="preserve"><value>Commands this time: {0}.</value></data>
+  <data name="Stars.Result.NotCounted" xml:space="preserve"><value>The machine was started again after you found the flag, so your commands could not be counted.</value></data>
+  <data name="Stars.Next.NoHints" xml:space="preserve"><value>Solve it without hints for a second star.</value></data>
+  <data name="Stars.Next.Commands" xml:space="preserve"><value>Find the flag with {0} commands or fewer, and no hints, for the third star.</value></data>
+  <data name="Stars.Next.FirstTry" xml:space="preserve"><value>Solve it with no hints and no wrong flags for the third star.</value></data>
+  <data name="Stars.Next.None" xml:space="preserve"><value>All three stars. Neatly done!</value></data>
   <data name="Mission.Solved.Title" xml:space="preserve"><value>Mission complete!</value></data>
   <data name="Mission.Solved.Points" xml:space="preserve"><value>+{0} points</value></data>
   <data name="Mission.Solved.Flag" xml:space="preserve"><value>Flag</value></data>
@@ -350,7 +371,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Mission.Solved.Next" xml:space="preserve"><value>Next mission</value></data>
   <data name="Mission.Solved.AllDone" xml:space="preserve"><value>You have completed every mission. More are on the way!</value></data>
   <data name="Mission.Hints.Title" xml:space="preserve"><value>Need help?</value></data>
-  <data name="Mission.Hints.Intro" xml:space="preserve"><value>Hints get more specific each time. Each one lowers the points you can earn – but asking for help is part of learning.</value></data>
+  <data name="Mission.Hints.Intro" xml:space="preserve"><value>Hints get more specific each time. Each one lowers the points you can earn, and the second and third star are for solving it without any – but asking for help is part of learning, and you can always play again.</value></data>
   <data name="Mission.Hints.Get" xml:space="preserve"><value>Get a hint (−{0} pts)</value></data>
   <data name="Mission.Hints.GetFree" xml:space="preserve"><value>Show the next hint</value></data>
   <data name="Mission.Hints.Level1" xml:space="preserve"><value>Hint 1 · The idea</value></data>

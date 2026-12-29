@@ -5,6 +5,7 @@
   "chapter": 3,
   "difficulty": "hard",
   "points": 1700,
+  "commandLimit": 9,
   "title": "Night Shift",
   "summary": "Every ten minutes the backup account wakes up and runs a script you can edit. What is backup allowed to do?",
   "briefing": "DotTech's product plans are in `/root/plans.txt` on the server dottech-vault. This time root runs nothing you can touch.\n\nBut root isn't the only user with scheduled jobs. Every ten minutes, the account **backup** runs a script – and the team made that script editable for everyone. That means you can make backup do anything backup is allowed to do.\n\nSo: what is backup allowed to do? You can't read backup's sudo rules yourself… but backup can. And remember, a job that runs every ten minutes needs a little patience – `date` and `sleep` are your friends.\n\nYou have **written permission** for this final test. Chain everything together and read the plans.",

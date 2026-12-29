@@ -145,6 +145,7 @@
         _view = View.Page;
         _alerts = new(_browser.Events.Where(happened => happened.Kind == ScriptEventKind.Alert).Select(happened => happened.Text));
         _visit++;
+        Game.RecordShown(Page?.Source ?? "");
     }
 
     /// <summary>A new mission has other machines: start over.</summary>

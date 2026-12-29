@@ -5,6 +5,7 @@
   "chapter": 8,
   "difficulty": "hard",
   "points": 5000,
+  "commandLimit": 15,
   "title": "Chain Reaction",
   "summary": "One web page. Two machines. No password to start with. Get root on the database server.",
   "briefing": "This is the real thing: a full penetration test, the way DotTech's customers order them. You start with nothing but an address – the new project site on `dev-web`, `192.0.2.60` – and the goal is **root** on the database server, `dev-db`.\n\nNo single mistake gets you there. You'll need small ones that fit together: something on the web site, a password somebody could have guessed, a note that shouldn't be there, a rule that's a little too kind. Everything you need you have done before.\n\nTake notes as you go (dotNote is your friend), and save what you download: `curl <address> > file.txt` puts a page in a file. Vera's proof is in root's home folder on dev-db.",

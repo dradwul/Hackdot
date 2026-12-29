@@ -87,7 +87,7 @@ public class PasswordCrackingTests
         var mission = MissionCatalog.Parse($$"""
             {
               "id": "crack", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{cracked}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{cracked}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": {
                 "users": [ { "name": "boss", "password": "{{password}}" } ],
                 "directories": [ { "path": "/home/boss", "owner": "boss", "mode": "700" } ],

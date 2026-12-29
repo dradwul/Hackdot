@@ -351,6 +351,29 @@ code {
     color: var(--text);
 }
 
+.solved-stars {
+    margin-left: auto;
+}
+
+/* How the stars went, and the way to more of them. */
+.star-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.star-result p {
+    flex: 1 1 14rem;
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
 .solved-icon {
     display: grid;
     place-items: center;
@@ -427,6 +450,18 @@ code {
     margin: 0 auto;
     padding: 1rem max(1rem, var(--safe-left));
     list-style: none;
+}
+
+.star-total {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 0.9rem max(1rem, var(--safe-left)) 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--warning);
 }
 
 .mission-card {

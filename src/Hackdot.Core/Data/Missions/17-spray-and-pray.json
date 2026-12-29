@@ -5,6 +5,7 @@
   "chapter": 4,
   "difficulty": "hard",
   "points": 2000,
+  "commandLimit": 7,
   "title": "Spray and Pray",
   "summary": "Not many passwords against one account – one password against many accounts. Find the account it opened.",
   "briefing": "The people behind the phishing site didn't stop there. Last night, someone tried to log in to DotTech's sign-in server, dottech-sso – but not the way you saw in chapter 1.\n\nInstead of guessing many passwords for one account, they tried **one** common password on **many** accounts. It's called **password spraying**, and it stays under the radar: each account only sees one failed login.\n\nThe log is `/var/log/auth.log`. You have **written permission** to investigate. Find out which account fell, which password opened it – and prove it by getting into that account.",

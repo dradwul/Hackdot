@@ -135,6 +135,15 @@ public sealed partial class MissionCatalog
             errors.Add("Points must be greater than zero.");
         }
 
+        if (mission.CommandLimit is null && mission.Bookmarks.Count == 0)
+        {
+            errors.Add("A mission without bookmarks needs a commandLimit for its third star.");
+        }
+        else if (mission.CommandLimit is <= 0)
+        {
+            errors.Add("commandLimit must be greater than zero.");
+        }
+
         foreach (var mails in mission.Mails.GroupBy(mail => mail.Trigger))
         {
             if (mails.Key is not (MissionMail.Assigned or MissionMail.Solved))

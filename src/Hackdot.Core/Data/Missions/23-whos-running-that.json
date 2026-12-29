@@ -5,6 +5,7 @@
   "chapter": 6,
   "difficulty": "easy",
   "points": 3000,
+  "commandLimit": 5,
   "title": "Who's Running That?",
   "summary": "The web server is crawling and the fans are screaming. Something is running that shouldn't be.",
   "briefing": "dottech-web has been painfully slow since last night, and the fans in the server room sound like a jet engine. Nobody has changed anything – or so they say.\n\nEvery program that runs is a **process**, with a number (PID), a user it runs as and the command that started it. `ps` lists your own processes; `ps aux` lists **everyone's**, with the full command line and how much CPU each one uses.\n\nFind the process that is eating the server, and follow its trail.",

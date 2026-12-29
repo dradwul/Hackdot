@@ -35,6 +35,12 @@ public sealed class MissionDefinition
     /// <summary>Points for solving the mission without hints.</summary>
     public int Points { get; set; } = 100;
 
+    /// <summary>
+    /// How many commands the third star allows. Left out for missions that are played in the Browser: there the third
+    /// star is for getting the flag right the first time.
+    /// </summary>
+    public int? CommandLimit { get; set; }
+
     public required LocalizedText Title { get; set; }
 
     /// <summary>One or two sentences for the mission list.</summary>

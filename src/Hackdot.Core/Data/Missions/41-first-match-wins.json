@@ -5,6 +5,7 @@
   "chapter": 12,
   "difficulty": "medium",
   "points": 6600,
+  "commandLimit": 9,
   "title": "First Match Wins",
   "summary": "A small program runs as root and asks for the time. Who gets to answer?",
   "briefing": "Robin has written a little program for the screen in the lobby: `status-report` prints the date and how the servers are doing. It has to read a protected file, so it is **set-user-ID root** and runs as root whoever starts it.\n\nThis time you can't simply read files with it: the program takes no arguments and always does the same thing. But it doesn't do everything itself. It gets help from another command.\n\nWhen somebody types `date`, how does the computer know *which* program that is? It looks through a list of folders, called **PATH**, and takes the first match. That list belongs to the person who starts the program. In this case, you.\n\nYou have **written permission** to test dottech-lobby. The proof is in `/root/flag.txt`.",

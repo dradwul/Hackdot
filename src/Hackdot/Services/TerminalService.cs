@@ -93,6 +93,11 @@ public sealed class TerminalService
 
     private void AddLines(CommandResult result)
     {
+        foreach (var line in result.Lines)
+        {
+            _game.RecordShown(line.Text);
+        }
+
         if (result.ClearScreen)
         {
             _lines.Clear();

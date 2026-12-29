@@ -4,6 +4,7 @@
   "order": 2,
   "difficulty": "medium",
   "points": 200,
+  "commandLimit": 5,
   "title": "Hidden in the Shadows",
   "summary": "The web admin swears the web server has no secrets. But not every file shows up at first glance.",
   "briefing": "Thanks to your report, DotTech changed the admin password. Now they want you to check their web server, dottech-web.\n\nThe website's files live in `/var/www`. The web admin promises that nothing secret is stored there: \"I checked it myself – it's clean!\"\n\nOn Linux, though, some files are hidden. Prove the admin wrong.",

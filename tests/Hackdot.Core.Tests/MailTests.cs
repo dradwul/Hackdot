@@ -100,7 +100,7 @@ public class MailTests
         var mission = MissionCatalog.Parse($$"""
             {
               "id": "mail", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{x}", "hints": [ "1", "2", "3" ], "mails": {{mails}},
+              "flag": "FLAG{x}", "commandLimit": 5, "hints": [ "1", "2", "3" ], "mails": {{mails}},
               "fileSystem": { "files": [ { "path": "/home/user/flag.txt", "content": "FLAG{x}" } ] }
             }
             """);

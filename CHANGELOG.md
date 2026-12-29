@@ -5,6 +5,16 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.34.0 – 2026-12-29
+
+- **Stars**: every mission now gives up to three. One for solving it, a second for doing it without hints, and a third for
+  doing it with few commands – or, in the missions you play in the Browser, without sending in a wrong flag. The Mission
+  app shows what each star takes and counts your commands as you go. `help`, `clear` and `history` are free.
+- **Play again**: start any solved mission over on a fresh machine to go for more stars. You never lose stars or points, but
+  you do have to find the flag again.
+- Missions you had already solved get one or two stars right away, depending on whether you used hints.
+- The score at the top of the Mission app now has a trophy, so it isn't mixed up with the stars.
+
 ## 1.33.0 – 2026-12-29
 
 - **From user to root – chapter 12**: three new missions. *Just Reading* (the tidiest sudo rule at DotTech), *First Match

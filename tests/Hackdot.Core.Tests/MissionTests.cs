@@ -269,6 +269,13 @@ public class MissionCatalogTests
         var output = solution.Split('\n').Select(terminal.Run).ToList().Last();
 
         Assert.Contains(mission.Flag, output);
+
+        // The same solution gives three stars – with room for looking around, so the limit is fair.
+        Assert.Equal(GameState.MaxStars, StarTests.Play(mission, solution).ActiveProgress.Stars);
+        if (mission.CommandLimit is { } limit)
+        {
+            Assert.InRange(StarTests.Play(mission, solution).Run.Commands, 1, limit - 3);
+        }
     }
 
     [Fact]
@@ -362,7 +369,7 @@ public class MissionCatalogTests
         const string template = """
             {
               "id": "chain", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{chain}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{chain}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": {
                 "users": [ { "name": "ops", "password": "pw123456" } ],
                 "files": [
@@ -397,7 +404,7 @@ public class MissionCatalogTests
         var mission = MissionCatalog.Parse($$"""
             {
               "id": "perm", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{x}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{x}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": {
                 "files": [
                   { "path": "/root/flag.txt", "content": "FLAG{x}", "owner": "root", "mode": "600" },
@@ -416,7 +423,7 @@ public class MissionCatalogTests
         const string template = """
             {
               "id": "encoded", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{x}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{x}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": { "files": [ { "path": "/tmp/token.txt", "content": "VALUE" } ] }
             }
             """;
@@ -432,7 +439,7 @@ public class MissionCatalogTests
         const string template = """
             {
               "id": "locked", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{locked}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{locked}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "fileSystem": {
                 "users": [ { "name": "boss", "password": "s3cret" } ],
                 "directories": [ { "path": "/home/boss", "owner": "boss", "mode": "700" } ],
@@ -491,6 +498,7 @@ public class MissionCatalogTests
         Assert.Contains(errors, e => e.Contains("lowercase letters"));
         Assert.Contains(errors, e => e.Contains("exactly 3 hints"));
         Assert.Contains(errors, e => e.Contains("cannot read"));
+        Assert.Contains(errors, e => e.Contains("commandLimit"));
     }
 
     [Fact]
@@ -530,7 +538,7 @@ public class LocalizedTextTests
     private static string MinimalMission(string title) => $$"""
         {
           "id": "x", "title": {{title}}, "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-          "flag": "FLAG{x}", "hints": [ "1", "2", "3" ]
+          "flag": "FLAG{x}", "commandLimit": 5, "hints": [ "1", "2", "3" ]
         }
         """;
 }

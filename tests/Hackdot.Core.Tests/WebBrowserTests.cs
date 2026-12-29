@@ -158,7 +158,7 @@ public class WebBrowserTests
         var mission = MissionCatalog.Parse($$"""
             {
               "id": "site", "title": "t", "summary": "s", "briefing": "b", "objective": "o", "debrief": "d",
-              "flag": "FLAG{inside}", "hints": [ "1", "2", "3" ],
+              "flag": "FLAG{inside}", "commandLimit": 5, "hints": [ "1", "2", "3" ],
               "network": { "hosts": [ { "hostname": "web", "address": "192.0.2.10",
                 "services": [ { "port": 80, "name": "http", "site": { "protected": [ "/home" ], "accounts": [ { "name": "a", "password": "s3cret-door" } ] } } ],
                 "fileSystem": { "files": [

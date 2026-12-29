@@ -4,6 +4,7 @@
   "order": 1,
   "difficulty": "easy",
   "points": 100,
+  "commandLimit": 5,
   "title": "The Sloppy Intern",
   "summary": "An intern at DotTech has been careless with passwords. Find out what they left behind.",
   "briefing": "DotTech has hired you as an ethical hacker. Your job is to find security holes before the bad guys do – and you have written permission to look around.\n\nYou have been handed the old laptop of Max, a summer intern who set up DotTech's new web server. Max was in a hurry and is known for writing things down… everywhere.\n\nHave a look through Max's files. If a password was written down somewhere, DotTech needs to know.",

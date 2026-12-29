@@ -80,6 +80,10 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
 
 - `id` är stabilt (sparade framsteg använder det) – ändra aldrig ett släppt id. `order` styr ordning och upplåsning.
 - Exakt **3 ledtrådar**: 1) begreppet/idén, 2) vilket kommando/verktyg, 3) exakt var flaggan finns.
+- **Stjärnor:** 1 = löst, 2 = utan ledtrådar, 3 = dessutom högst `commandLimit` kommandon. Uppdrag med `bookmarks` (Browser) saknar
+  `commandLimit`; där gäller inga felaktiga flaggor. Gränsen ska ge minst tre kommandon till godo mot lösningen i
+  `EmbeddedMissions_CanBeSolvedInTheTerminal` (testas). En omgång = `MissionRun`, som lever lika länge som maskinen. Vid omspel
+  ("Play again") måste flaggan ha visats igen: en ny app som visar filer eller text anropar `GameService.RecordShown`.
 - `fileSystem` läggs ovanpå basen (`Data/FileSystems/base.json`). Långa filer genereras med
   `"generate": { "kind": "authLog", "lines": 1500, "seed": 1, "inserts": [...] }`.
 - `fileSystem.processes` (`pid`, `user`, `command`, ev. `cpu`/`memory`) är det som `ps` visar; basen har några vanliga.

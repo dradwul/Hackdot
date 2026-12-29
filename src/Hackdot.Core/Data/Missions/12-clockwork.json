@@ -5,6 +5,7 @@
   "chapter": 2,
   "difficulty": "hard",
   "points": 1200,
+  "commandLimit": 6,
   "title": "Clockwork",
   "summary": "Something on the backup server runs as root every five minutes. Follow it and see where root's secrets end up.",
   "briefing": "DotTech's admin keeps private notes in `/root/notes` on the server dottech-backup. Only root can open that folder – you can't, and you won't get root's password.\n\nBut computers do a lot of work on their own. Every Linux system has a **scheduler** called cron that runs commands at set times – and those jobs often run as root. The schedule is in `/etc/crontab`, and anyone may read it.\n\nYou have **written permission** to audit the server. Find out what root does automatically, and whether one of those jobs puts the admin's notes somewhere less private.",

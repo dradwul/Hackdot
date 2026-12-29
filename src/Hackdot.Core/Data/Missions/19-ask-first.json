@@ -5,6 +5,7 @@
   "chapter": 5,
   "difficulty": "easy",
   "points": 2300,
+  "commandLimit": 5,
   "title": "Ask First",
   "summary": "After the break-in, Sam rewrote every sudo rule. You get exactly one. Find out what it is – and use it.",
   "briefing": "After last chapter's intruder, Sam the admin threw away all the old sudo rules and wrote new ones – **exact** ones this time, no stars.\n\n`sudo` (\"superuser do\") runs **one** command as root – but only commands that the file `/etc/sudoers` allows for you. `sudo -l` lists them. Asking first is always step one: on a real system, every sudo command is written to a log.\n\nVera needs the latest access review. It sits in root's folder, and your account has a sudo rule for exactly that file.",

@@ -16,6 +16,9 @@ public enum FlagCheckResult
 
     Correct,
 
+    /// <summary>Right, but remembered from last time: in a replay the flag has to be found again.</summary>
+    NotFoundAgain,
+
     AlreadySolved,
 }
 
@@ -28,6 +31,9 @@ public sealed class MissionProgress
     public int PointsEarned { get; set; }
 
     public int FailedAttempts { get; set; }
+
+    /// <summary>The best result so far, 0–3. Never goes down.</summary>
+    public int Stars { get; set; }
 }
 
 /// <summary>
@@ -41,6 +47,9 @@ public sealed class GameState
     /// Using all three still leaves half the points: we want players to ask for help rather than give up.
     /// </summary>
     public static readonly IReadOnlyList<int> HintCostPercent = [10, 15, 25];
+
+    /// <summary>The most stars a mission can give: solved, without hints, and in few commands (or with no wrong flags).</summary>
+    public const int MaxStars = 3;
 
     private readonly Dictionary<string, MissionProgress> _progress = new(StringComparer.Ordinal);
     private readonly HashSet<string> _readMail;
@@ -66,6 +75,7 @@ public sealed class GameState
                     PointsEarned = Math.Clamp(saved.PointsEarned, 0, mission.Points),
                     FailedAttempts = Math.Max(0, saved.FailedAttempts),
                 };
+                _progress[id].Stars = RestoreStars(mission, _progress[id], saved.Stars);
             }
         }
 
@@ -90,6 +100,7 @@ public sealed class GameState
         ActiveMission = snapshot?.ActiveMissionId is { } activeId && catalog.Find(activeId) is { } active && IsUnlocked(active)
             ? active
             : catalog.Missions.FirstOrDefault(mission => !Progress(mission).Completed && IsUnlocked(mission)) ?? catalog.Missions[0];
+        Run = new MissionRun();
     }
 
     public MissionCatalog Catalog { get; }
@@ -113,6 +124,37 @@ public sealed class GameState
     public MissionDefinition ActiveMission { get; private set; }
 
     public MissionProgress ActiveProgress => Progress(ActiveMission);
+
+    /// <summary>The current go at the active mission.</summary>
+    public MissionRun Run { get; private set; }
+
+    /// <summary>The active mission is waiting for its flag: not solved yet, or being played again.</summary>
+    public bool IsPlaying => !ActiveProgress.Completed || (Run.IsReplay && Run.StarsEarned is null);
+
+    /// <summary>How many hints the player has open right now. A replay starts without any.</summary>
+    public int HintsShown => Run.IsReplay ? Run.HintsUnlocked : ActiveProgress.HintsUnlocked;
+
+    /// <summary>
+    /// The most stars this run can still give: one for solving it, a second without hints, and a third for doing it
+    /// neatly as well – in few commands, or with no wrong flags.
+    /// </summary>
+    public int StarsWithinReach
+    {
+        get
+        {
+            if (HintsShown > 0)
+            {
+                return 1;
+            }
+
+            // The first time through, wrong flags are remembered even if the page was reloaded in between.
+            var wrongFlags = Run.IsReplay ? Run.FailedAttempts : ActiveProgress.FailedAttempts;
+            var neat = ActiveMission.CommandLimit is { } limit ? Run.Commands <= limit : wrongFlags == 0;
+            return neat ? MaxStars : MaxStars - 1;
+        }
+    }
+
+    public int TotalStars => _progress.Values.Sum(progress => progress.Stars);
 
     /// <summary>Points from missions, plus the bonus for every phishing mail the player reported.</summary>
     public int TotalScore =>
@@ -176,6 +218,31 @@ public sealed class GameState
         }
 
         ActiveMission = mission;
+        Run = new MissionRun();
+    }
+
+    /// <summary>Plays the active mission again, for more stars. Points, stars and unlocked missions are never lost.</summary>
+    public void Replay()
+    {
+        if (!ActiveProgress.Completed)
+        {
+            throw new InvalidOperationException($"Mission '{ActiveMission.Id}' has not been solved yet.");
+        }
+
+        Run = new MissionRun { IsReplay = true };
+    }
+
+    /// <summary>The terminal ran a command line.</summary>
+    /// <returns><c>true</c> if it counted towards the third star.</returns>
+    public bool RecordCommand(CommandRun command) => IsPlaying && Run.Record(command);
+
+    /// <summary>Text was shown to the player: did it have the flag in it?</summary>
+    public void RecordShown(string text)
+    {
+        if (!Run.FlagSeen && text.Contains(ActiveMission.Flag, StringComparison.OrdinalIgnoreCase))
+        {
+            Run.FlagSeen = true;
+        }
     }
 
     /// <summary>A fresh file system for the active mission.</summary>
@@ -184,28 +251,32 @@ public sealed class GameState
     /// <summary>What the next hint costs, or <c>null</c> if there are no more hints.</summary>
     public int? NextHintCost()
     {
-        var progress = ActiveProgress;
-
-        if (progress.HintsUnlocked >= ActiveMission.Hints.Count)
+        if (HintsShown >= ActiveMission.Hints.Count)
         {
             return null;
         }
 
-        // Hints are free once the mission is solved – then they are just for learning.
-        return progress.Completed ? 0 : HintCost(ActiveMission, progress.HintsUnlocked);
+        // Hints cost no points once the mission is solved – then they are just for learning (or cost a star in a replay).
+        return ActiveProgress.Completed ? 0 : HintCost(ActiveMission, HintsShown);
     }
 
     /// <summary>Unlocks the next hint for the active mission. Returns <c>false</c> if all hints are already shown.</summary>
     public bool UnlockNextHint()
     {
-        var progress = ActiveProgress;
-
-        if (progress.HintsUnlocked >= ActiveMission.Hints.Count)
+        if (HintsShown >= ActiveMission.Hints.Count)
         {
             return false;
         }
 
-        progress.HintsUnlocked++;
+        if (Run.IsReplay)
+        {
+            Run.HintsUnlocked++;
+        }
+        else
+        {
+            ActiveProgress.HintsUnlocked++;
+        }
+
         return true;
     }
 
@@ -228,7 +299,7 @@ public sealed class GameState
         var progress = ActiveProgress;
         var attempt = answer?.Trim() ?? "";
 
-        if (progress.Completed)
+        if (!IsPlaying)
         {
             return FlagCheckResult.AlreadySolved;
         }
@@ -241,12 +312,25 @@ public sealed class GameState
         // Friendly on purpose: case and surrounding whitespace don't matter.
         if (string.Equals(attempt, ActiveMission.Flag, StringComparison.OrdinalIgnoreCase))
         {
+            if (Run.IsReplay && !Run.FlagSeen)
+            {
+                return FlagCheckResult.NotFoundAgain;
+            }
+
+            // A solved mission keeps its points; only the stars can grow.
             progress.PointsEarned = AvailablePoints(ActiveMission);
+            Run.StarsEarned = StarsForRun();
+            progress.Stars = Math.Max(progress.Stars, Run.StarsEarned.Value);
             progress.Completed = true;
             return FlagCheckResult.Correct;
         }
 
-        progress.FailedAttempts++;
+        Run.FailedAttempts++;
+
+        if (!Run.IsReplay)
+        {
+            progress.FailedAttempts++;
+        }
 
         return attempt.StartsWith("FLAG{", StringComparison.OrdinalIgnoreCase) && attempt.EndsWith('}')
             ? FlagCheckResult.Incorrect
@@ -264,6 +348,7 @@ public sealed class GameState
                 HintsUnlocked = entry.Value.HintsUnlocked,
                 PointsEarned = entry.Value.PointsEarned,
                 FailedAttempts = entry.Value.FailedAttempts,
+                Stars = entry.Value.Stars,
             }),
         Achievements = [.. Achievements.Unlocked.Order(StringComparer.Ordinal)],
         Stats = new Dictionary<string, int>(Achievements.Stats),
@@ -291,6 +376,21 @@ public sealed class GameState
         {
             return null;
         }
+    }
+
+    /// <summary>Commands only say something if the flag was found on this machine, not before it was started again.</summary>
+    private int StarsForRun() =>
+        ActiveMission.CommandLimit is not null && !Run.FlagSeen ? Math.Min(StarsWithinReach, MaxStars - 1) : StarsWithinReach;
+
+    /// <summary>Saves from before the stars have none: then the points tell whether hints were used.</summary>
+    private static int RestoreStars(MissionDefinition mission, MissionProgress progress, int saved)
+    {
+        if (!progress.Completed)
+        {
+            return 0;
+        }
+
+        return Math.Clamp(saved, progress.PointsEarned == mission.Points ? 2 : 1, MaxStars);
     }
 
     private static int HintCost(MissionDefinition mission, int level) =>
@@ -328,4 +428,7 @@ public sealed class MissionProgressSnapshot
     public int PointsEarned { get; set; }
 
     public int FailedAttempts { get; set; }
+
+    /// <summary>0 in saves from before the stars.</summary>
+    public int Stars { get; set; }
 }

@@ -5,6 +5,7 @@
   "chapter": 7,
   "difficulty": "medium",
   "points": 3800,
+  "commandLimit": 8,
   "title": "Door Number 22",
   "summary": "lab-old has ssh open. Find a way in – old machines have old passwords.",
   "briefing": "Your scan found `lab-old` at `192.0.2.42`: a forgotten test server with **port 22** open. That's **ssh** – the door you use to log in to a Linux machine over the network.\n\nTo log in you need a user name and a password on *that* machine. Nobody remembers them … but people write things down. Jonas exported the old lab wiki before it was shut down, and the export is in `~/lab/`.\n\nWhen you're in, the terminal is on lab-old: the prompt changes, and every command runs there. `exit` brings you back. Vera's proof code is somewhere in the account you get into.",

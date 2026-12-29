@@ -5,6 +5,7 @@
   "chapter": 7,
   "difficulty": "easy",
   "points": 3600,
+  "commandLimit": 6,
   "title": "Anyone Home?",
   "summary": "Your first network. Find every machine in the DotTech lab – and the one nobody remembers.",
   "briefing": "Until now you've worked on one computer at a time. Real companies have **networks**: many machines that talk to each other. Each one has an **address**, like `192.0.2.10`, and often a name.\n\nVera has given you written permission to test the DotTech **lab network**, `192.0.2.0/24` – that means every address from `192.0.2.0` to `192.0.2.255`. The rules are in `~/lab/scope.txt`, and Jonas's list of the lab machines is in `~/lab/inventory.txt`.\n\nThe question is simple: is the list right? Find out which machines are really there, and what runs on them. For this exercise Vera has hidden a proof code somewhere on the network.",

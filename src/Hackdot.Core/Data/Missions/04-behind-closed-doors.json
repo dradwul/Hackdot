@@ -4,6 +4,7 @@
   "order": 4,
   "difficulty": "hard",
   "points": 400,
+  "commandLimit": 6,
   "title": "Behind Closed Doors",
   "summary": "The quarterly report is locked in the admin's private folder – and the admin is on vacation.",
   "briefing": "Panic at DotTech: the quarterly report is due today, and it is stuck in the private home folder of Sam, the system administrator. Sam is on a beach somewhere with no phone signal.\n\nThe CEO has given you **written permission** to get into Sam's account. But `/home/admin` is locked: only the user `admin` may open it.\n\nTo get in, you need to become `admin` – and for that you need admin's password. Sam is known for writing lots of little scripts to automate things… and for taking shortcuts.",

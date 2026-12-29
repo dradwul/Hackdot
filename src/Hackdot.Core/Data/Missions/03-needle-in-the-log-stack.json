@@ -4,6 +4,7 @@
   "order": 3,
   "difficulty": "hard",
   "points": 300,
+  "commandLimit": 5,
   "title": "Needle in the Log Stack",
   "summary": "Someone is trying to break into DotTech's server. The answer is hidden in a log file with 1,500 lines.",
   "briefing": "Alarm bells at DotTech! Someone has been trying to log in to the main server, dottech-srv, all night long.\n\nEvery login attempt is written to the server's log file, `/var/log/auth.log`. The problem: it has 1,500 lines. Reading it line by line would take forever.\n\nIT believes the attacker slipped up and left a clue in the log. Your job is to find that one line – without reading them all.",

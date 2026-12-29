@@ -5,6 +5,7 @@
   "chapter": 3,
   "difficulty": "hard",
   "points": 1500,
+  "commandLimit": 8,
   "title": "Tick Tock",
   "summary": "Root runs a cleanup script every minute – and anyone can edit it. Make root do something for you.",
   "briefing": "Chapter 3 begins. On the file server dottech-files, root keeps a secret in `/root/flag.txt`. You can't read it – yet.\n\nIn chapter 2 you learned that cron runs jobs on a schedule, often as root. This time one of those jobs runs a script that **everyone** may change. Whatever is in that script, root will run it – every single minute.\n\nYou now have a new tool: `>` and `>>` write a command's output into a file. `echo hello > note.txt` replaces what is in the file; `echo hello >> note.txt` adds a line at the end.\n\nIn DotOS, the clock moves on a minute every time you run a command – `date` shows the time, and `sleep 60` lets a minute pass. You have **written permission** to prove the hole is real.",

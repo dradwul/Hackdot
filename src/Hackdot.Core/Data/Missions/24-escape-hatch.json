@@ -5,6 +5,7 @@
   "chapter": 6,
   "difficulty": "medium",
   "points": 3200,
+  "commandLimit": 6,
   "title": "Escape Hatch",
   "summary": "\"You may only run find as root. It just searches for files – what could go wrong?\"",
   "briefing": "Vera suspects the miner got root through a sudo rule on dottech-build, and she wants proof. You have a test account with the same rule.\n\nThe rule lets you run `find` as root. Robin wrote it so the build team could search folders they can't open. `find` only searches for files… but it also has `-exec`, which runs a command for every file it finds.\n\nSo what happens if that command is a **shell**? Your contract: show that this rule is as good as root by reading `/root/flag.txt`.",

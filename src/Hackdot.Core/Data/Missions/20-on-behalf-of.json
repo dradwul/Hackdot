@@ -5,6 +5,7 @@
   "chapter": 5,
   "difficulty": "easy",
   "points": 2400,
+  "commandLimit": 6,
   "title": "On Behalf Of",
   "summary": "Kim is on holiday and her handover notes are locked in her folder. Your sudo rule doesn't say root this time.",
   "briefing": "Kim, one of the interns, left for two weeks – and her handover notes are in her home folder, which only she can open. Vera needs them today, and Kim has said yes.\n\nSam didn't want to hand out root for this, so he wrote a sudo rule that lets you run a few commands **as Kim** instead.\n\nThe rule is in brackets at the start of each line in `sudo -l`: `(root)` means as root, `(kim)` means as Kim. To choose who to run as, sudo has an option – look it up with `help sudo`.",

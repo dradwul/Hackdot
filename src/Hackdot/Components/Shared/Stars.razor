@@ -1,0 +1,17 @@
+@using Hackdot.Core.Services.Missions
+
+@* A mission's stars, e.g. ★★☆. *@
+<span class="stars" role="img" aria-label="@L["Stars.Label", Count, GameState.MaxStars]">
+    @for (var i = 1; i <= GameState.MaxStars; i++)
+    {
+        <StarIcon Filled="@(i <= Count)" Size="Size" />
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public int Count { get; set; }
+
+    [Parameter]
+    public int Size { get; set; } = 14;
+}

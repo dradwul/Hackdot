@@ -5,6 +5,7 @@
   "chapter": 2,
   "difficulty": "hard",
   "points": 1400,
+  "commandLimit": 5,
   "title": "Set User ID",
   "summary": "No sudo, no passwords – but one program on the build server runs as root for everyone. Find it.",
   "briefing": "The last case of chapter 2. DotTech signs every release with a secret key, stored in `/root/signing_key.txt` on the build server dottech-build. If someone steals it, they can publish fake DotTech updates.\n\nThis server is locked down: `sudo -l` gives you nothing, and there are no passwords lying around. But some programs carry a special permission called **set-user-ID** (the `s` in `-rwsr-xr-x`): whoever runs them, they run as their **owner**. That's how `passwd` can change your password in a file only root may write.\n\nA few programs are supposed to have it. You have **written permission** to check whether one has it that shouldn't – and to prove it by reading the signing key.",

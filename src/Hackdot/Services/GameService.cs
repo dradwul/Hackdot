@@ -85,6 +85,18 @@ public sealed class GameService
     public void StartMission(MissionDefinition mission)
     {
         State.Activate(mission);
+        StartMachine();
+    }
+
+    /// <summary>Plays the active, already solved mission again on a fresh machine, for more stars.</summary>
+    public void ReplayMission()
+    {
+        State.Replay();
+        StartMachine();
+    }
+
+    private void StartMachine()
+    {
         FileSystem = State.CreateFileSystem();
         CurrentUser = DefaultUser(FileSystem);
         IsLocked = false;
@@ -185,8 +197,19 @@ public sealed class GameService
         }
     }
 
-    /// <summary>The terminal ran a command line: it may have earned an achievement.</summary>
-    public void RecordCommand(CommandRun run) => Reward(State.Achievements.RecordCommand(run), State.Rank);
+    /// <summary>The terminal ran a command line: it counts towards the third star, and may have earned an achievement.</summary>
+    public void RecordCommand(CommandRun run)
+    {
+        if (State.RecordCommand(run))
+        {
+            Changed?.Invoke();
+        }
+
+        Reward(State.Achievements.RecordCommand(run), State.Rank);
+    }
+
+    /// <summary>The player was shown this text in the terminal, a file or a web page (see <see cref="MissionRun.FlagSeen"/>).</summary>
+    public void RecordShown(string text) => State.RecordShown(text);
 
     /// <summary>Tab completed something in the terminal.</summary>
     public void RecordTabCompletion() => Reward(State.Achievements.RecordTabCompletion(), State.Rank);

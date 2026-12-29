@@ -4,6 +4,7 @@
   "order": 7,
   "difficulty": "medium",
   "points": 700,
+  "commandLimit": 6,
   "title": "Footprints",
   "summary": "Someone broke into DotTech's database server last night. Follow their footprints to what they stole.",
   "briefing": "Bad news from dottech-db: an attacker logged in last night with the account of Kim, a summer intern, whose password was far too easy to guess. The account is locked now – but what did the attacker do while they were in?\n\nAttackers are in a hurry, and they often forget something: most Linux shells **save every command you type** in a hidden file in your home folder.\n\nThe security team has planted a fake \"canary\" customer in the customer database. If you find the stolen copy, the canary record inside it proves exactly what was taken.",

@@ -4,6 +4,7 @@
   "order": 6,
   "difficulty": "hard",
   "points": 600,
+  "commandLimit": 5,
   "title": "Encoded, Not Encrypted",
   "summary": "A developer swears the admin token on DotTech's website is safely encrypted. Is it?",
   "briefing": "DotTech just launched a customer portal. Robin, the developer, put the admin token right in the website's JavaScript – \"don't worry, it's **double encrypted**\", Robin says.\n\nThe CTO isn't so sure and has given you **written permission** to check. If you can turn the token back into plain text, so can every visitor: the website's files are sent to everyone's browser.\n\nThe portal lives in `/var/www/html/portal`. Find the token and find out what it really says.",
