@@ -9,7 +9,7 @@ public static class Ranks
 {
     /// <summary>
     /// From the first day at DotTech to the top of the security team. Lowest first. The ladder is meant to be longer
-    /// than the game: today's missions take a good player to Security Architect, and the ranks above wait for new
+    /// than the game: today's missions take a good player to Principal Architect, and the ranks above wait for new
     /// chapters. Every step is a promotion with a mail from Vera, so it should come about once or twice a chapter.
     /// </summary>
     public static readonly IReadOnlyList<Rank> All =
@@ -21,8 +21,9 @@ public static class Ranks
         new("senior", 32000),
         new("lead", 60000),
         new("architect", 90000),
-        new("head", 125000),
-        new("ciso", 170000),
+        new("principal", 125000),
+        new("head", 160000),
+        new("ciso", 205000),
     ];
 
     /// <summary>The ranks between two scores – the promotions earned by going from <paramref name="before"/> to <paramref name="after"/>.</summary>

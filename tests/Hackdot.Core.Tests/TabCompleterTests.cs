@@ -21,7 +21,7 @@ public class TabCompleterTests
 
     [Theory]
     [InlineData("pw", "pwd ")]
-    [InlineData("b", "base64 ")]
+    [InlineData("base", "base64 ")]
     [InlineData("ls | gr", "ls | grep ")]
     [InlineData("sudo ca", "sudo cat ")]
     [InlineData("  wh", "  whoami ")]

@@ -351,6 +351,33 @@
       "realWorld": "Malware that steals browser cookies is a big business. Stolen sessions have opened doors at large companies, right past their two-factor login.",
       "defense": "Mark session cookies HttpOnly, Secure and SameSite. Let sessions run out quickly, and ask for the password again before anything important.",
       "attack": "T1539"
+    },
+    {
+      "id": "pager-escape",
+      "title": "Escaping from a pager",
+      "category": "Privilege escalation",
+      "summary": "`less` waits for keys, and `!sh` asks it to start a shell. With sudo that shell is root, even if the rule only allows one exact file.",
+      "realWorld": "`man`, `git log`, `journalctl` and `systemctl status` often open `less` by themselves. Sudo rules for them have given many testers root without anybody seeing a pager in the rule.",
+      "defense": "Give read access to the file instead of sudo. If sudo is needed, allow only programs that print and end, and use `NOEXEC` so they can't start others.",
+      "attack": "T1548.003"
+    },
+    {
+      "id": "path-hijacking",
+      "title": "PATH hijacking",
+      "category": "Privilege escalation",
+      "summary": "A program with more rights calls a command by its short name. Put a folder of your own first in `PATH`, and your program is the one it finds.",
+      "realWorld": "Common in home-made set-user-ID programs and admin scripts. Windows has a sibling, DLL hijacking, where a program loads the first library with the right name.",
+      "defense": "Write full paths, and set `PATH` at the start of every script that runs with more rights. Avoid set-user-ID for programs you write yourself.",
+      "attack": "T1574.007"
+    },
+    {
+      "id": "wildcard-injection",
+      "title": "Wildcard injection",
+      "category": "Privilege escalation",
+      "summary": "The shell turns `*` into file names before the command runs. A file called `--checkpoint-action=exec=…` then becomes an option for `tar`.",
+      "realWorld": "Described in 2014 in the paper *Back to the Future: Unix Wildcards Gone Wild*, and still found in backup scripts. `chown`, `chmod` and `rsync` can be tricked the same way.",
+      "defense": "Write `./*` or put `--` before the star. Best of all, name the folder instead of using a star, and don't run the job as root.",
+      "attack": "T1053.003"
     }
   ]
 }

@@ -110,6 +110,15 @@
       ]
     },
     {
+      "id": "search-path",
+      "title": "PATH: where commands come from",
+      "body": "A command is a program, and a program is a file. `cat` is really `/usr/bin/cat`. So when you type just `cat`, how does the shell find it?\n\nIt looks in a list of folders called **PATH**, from first to last, and runs the first match. `echo $PATH` shows the list, with a colon between the folders. `$PATH` means \"the value of the **variable** PATH\".\n\nYou can change your own list: `export PATH=/tmp:$PATH` puts `/tmp` first and keeps the rest. If there is a runnable file called `date` in `/tmp`, it now runs instead of the real `date`. In your own terminal you only fool yourself.\n\n**It gets dangerous** when a program with more rights than you uses short names. A set-user-ID program that calls `date` looks in *your* PATH, but runs what it finds as its *owner*. `strings` on the program shows which commands it calls, and whether they are written with their full path.\n\n**The fix:** full paths, and a PATH that the program sets itself. `sudo` does this: it ignores your PATH.",
+      "examples": [
+        { "command": "echo $PATH", "description": "Show where the shell looks, and in which order" },
+        { "command": "export PATH=/tmp:$PATH", "description": "Look in /tmp first (until you change mission)" }
+      ]
+    },
+    {
       "id": "forensics",
       "title": "Investigating an attack",
       "body": "After a break-in, investigators look for the **traces** an attacker left behind. This is called digital forensics.\n\nGood places to look: log files in `/var/log` (who logged in, and when), and each user's **command history**. Most Linux shells save every typed command in a hidden file called `.bash_history` in the user's home folder – `history` shows your own.\n\nAttackers try to hide things: hidden files and folders (even one called `...`), files in `/tmp` or `/var/tmp` where nobody looks, and encodings like base64 so a quick `grep` finds nothing. Follow the trail one step at a time and write down what you find.",
@@ -137,6 +146,16 @@
         { "command": "cat /etc/passwd | grep root", "description": "Find the root user in the list of users" },
         { "command": "cat /var/log/syslog | grep -i web", "description": "Filter a log through grep" },
         { "command": "ls -a ~ | grep bash", "description": "Pipe a folder listing into grep" }
+      ]
+    },
+    {
+      "id": "wildcards",
+      "title": "Wildcards: * and ?",
+      "body": "`*` stands for any text and `?` for exactly one character. `cat *.txt` shows every file that ends in `.txt`.\n\nThe important part is **who** reads the star. It isn't `cat`. The shell replaces it with the matching file names *before* the command starts. In a folder with `a.txt` and `b.txt`, `cat *.txt` becomes `cat a.txt b.txt`. Use `echo *` to see what a star turns into. In quotes it stays a star.\n\n**The trap:** a command gets a list of words, and can't tell names from options. If a file is called `-n`, then `cat *` turns into `cat -n …`, and the file name is read as an option. For most commands that's only confusing. But `tar` has an option that runs a program, and then a file name is enough to run something as whoever started the command.\n\nThat's **wildcard injection**. Look for scripts that use a bare `*` in a folder where others may create files. The fix is `./*`, because a name that begins with `./` is never an option, or `--` before the star: \"no more options after this\".",
+      "examples": [
+        { "command": "echo /etc/*", "description": "See what the shell turns the star into" },
+        { "command": "echo ~/Doc*", "description": "Only the names that begin with Doc" },
+        { "command": "touch -- /tmp/-n", "description": "Create a file whose name looks like an option" }
       ]
     },
     {

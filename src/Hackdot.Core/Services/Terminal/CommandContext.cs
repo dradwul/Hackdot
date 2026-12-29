@@ -42,6 +42,9 @@ public sealed class CommandContext
     /// <summary>The command ran something as root on the player's behalf (e.g. <c>sudo</c>), for achievements.</summary>
     public bool RanAsRoot { get; set; }
 
+    /// <summary>The command runs as its program file's owner (set-user-ID), not as the user who typed it.</summary>
+    public bool IsSetUserId { get; init; }
+
     /// <summary>
     /// <c>true</c> when the output goes into another command through a pipe instead of to the screen.
     /// Like real Linux, <c>ls</c> then prints one name per line.

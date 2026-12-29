@@ -82,6 +82,12 @@ public sealed class FileDefinition
     /// <summary>The file content as lines – easier to read and write in JSON for longer files.</summary>
     public List<string>? Lines { get; set; }
 
+    /// <summary>
+    /// Makes the file a compiled program that runs these command lines when it is started – as its owner if the mode has
+    /// set-user-ID. Put the same lines in <see cref="Content"/>, where <c>strings</c> finds them.
+    /// </summary>
+    public List<string>? Runs { get; set; }
+
     /// <summary>Generated content, e.g. a server log with thousands of lines.</summary>
     public GeneratorDefinition? Generate { get; set; }
 

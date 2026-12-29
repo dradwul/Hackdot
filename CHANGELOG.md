@@ -5,6 +5,16 @@ What's new in each version of Hackdot. The version number is shown at the bottom
 Versions follow [semantic versioning](https://semver.org/): a new **minor** version (1.**4**.0) adds missions or
 features, a **patch** version (1.4.**1**) only fixes things.
 
+## 1.33.0 – 2026-12-29
+
+- **From user to root – chapter 12**: three new missions. *Just Reading* (the tidiest sudo rule at DotTech), *First Match
+  Wins* (a program that trusts a name) and *Wild Card* – a **Hard** one, where a file's name isn't just a name.
+- **New in the terminal**: `less`, `tar`, `bash` and `export`. Variables like `$PATH` and `$HOME` work, and your own scripts
+  can be found through `PATH`.
+- A new rank, **Principal Architect**, between Security Architect and Head of Security. The two ranks above it now need more
+  points.
+- Two new Guide topics, *PATH: where commands come from* and *Wildcards*, and three new technique cards.
+
 ## 1.32.0 – 2026-12-28
 
 - **Backup**: save everything – missions, points, mails, notes and settings – to a file, and load it on another device or

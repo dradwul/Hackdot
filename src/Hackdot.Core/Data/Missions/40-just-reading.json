@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "just-reading",
+  "order": 40,
+  "chapter": 12,
+  "difficulty": "medium",
+  "points": 6400,
+  "title": "Just Reading",
+  "summary": "One program, one file, no wildcards. The safest sudo rule at DotTech?",
+  "briefing": "After the business with `find`, Sam went through every sudo rule at DotTech. No wildcards any more, no general tools, exact paths only.\n\nOne rule is left on dottech-orders: the support team may read **one log file** as root, with `less`. Not another file, not another program. Sam is proud of it, and it does look tidy.\n\n`less` shows a long text one page at a time, and waits for you to press a key in between. You are in a program that is running **as root**, and it is listening to you. Your contract: find out what else it will do for you, and read `/root/flag.txt` as proof.",
+  "objective": "Use your sudo rule on less to get a root shell, and read /root/flag.txt.",
+  "debrief": "The rule did exactly what it said: you could only start `less`, and only on that file. But once it was running, `!sh` asked it to start a shell, and a shell started by root is root.\n\nThe exact path didn't help, because the problem was never *which file*. It was that less is **interactive**. Many programs that wait for keys can start others: `less`, `more`, `man`, `vim`, `nano`, `ftp`. Even `git log` and `systemctl status` open a pager, so sudo rules for those have the same hole.\n\nHow to do it right: give the support team read access to the log itself, so no root is needed. If it must be sudo, choose a program that prints and ends, like `cat` with an exact path. sudo also has a `NOEXEC` setting that stops a program from starting others.",
+  "flag": "FLAG{n0t_ju5t_r34d1ng}",
+  "hints": [
+    "Look at your rule with `sudo -l`, and run exactly that. While `less` waits for a key, it is still running as root. What can you ask it to do besides turning the page? Its help knows.",
+    "Press `h` in less to see its keys: `!command` runs a command in a shell. The command runs as the user less runs as. A shell is a command too.",
+    "Run `sudo less /var/log/orders.log`. When it waits at `:`, type `!sh`. You are root now: run `cat /root/flag.txt`."
+  ],
+  "skills": [ "sudo", "less", "privilege-escalation" ],
+  "techniques": [ "pager-escape" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Sam Nilsson",
+      "role": "System administrator",
+      "subject": "Go on, try this one",
+      "body": "Hi {player},\n\nI've cleaned up every sudo rule we have. Exact paths, no stars, nothing that searches or runs other things. The last one lets support read a single log file on dottech-orders.\n\nVera says I should let you test it before I call it done. You have a test account with the same rule as support. If you get root out of a program that only *shows text*, lunch is on me.\n\nMission: **Just Reading**.\n\nSam"
+    },
+    {
+      "trigger": "solved",
+      "from": "Sam Nilsson",
+      "role": "System administrator",
+      "subject": "Re: Go on, try this one",
+      "body": "Hi {player},\n\nAn exclamation mark. All that work, and it falls to an exclamation mark.\n\nSupport can now read the log because the *file* lets them, and the sudo rule is gone. While I was at it I found the same hole in a rule for `systemctl status`. I would never have looked there.\n\nLunch on Thursday? You've earned it.\n\nSam"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-orders",
+    "files": [
+      {
+        "path": "/etc/sudoers",
+        "owner": "root",
+        "mode": "440",
+        "lines": [
+          "# /etc/sudoers",
+          "Defaults        env_reset",
+          "root    ALL=(ALL) ALL",
+          "# Support reads the order log. Exact path, no wildcards. – Sam",
+          "user    ALL=(root) NOPASSWD: /usr/bin/less /var/log/orders.log"
+        ]
+      },
+      {
+        "path": "/var/log/orders.log",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "2026-04-20 07:58:12 INFO  order service started",
+          "2026-04-20 08:02:44 INFO  order 20417 received  2 x DotPhone",
+          "2026-04-20 08:03:01 INFO  order 20417 paid",
+          "2026-04-20 08:11:37 INFO  order 20418 received  1 x DotWatch",
+          "2026-04-20 08:11:52 WARN  order 20418 payment declined, asking again",
+          "2026-04-20 08:12:20 INFO  order 20418 paid",
+          "2026-04-20 08:29:05 INFO  order 20419 received  40 x DotMug",
+          "2026-04-20 08:29:06 WARN  order 20419 unusually large, sent to support",
+          "2026-04-20 08:47:18 INFO  order 20420 received  1 x DotPhone",
+          "2026-04-20 08:47:33 INFO  order 20420 paid",
+          "2026-04-20 09:01:00 INFO  daily report sent",
+          "2026-04-20 09:14:26 INFO  support: 20419 is for the summer party, approved",
+          "2026-04-20 09:14:40 INFO  order 20419 paid",
+          "2026-04-20 09:20:09 INFO  order 20421 received  1 x DotLamp",
+          "2026-04-20 09:20:31 INFO  order 20421 paid",
+          "2026-04-20 09:33:58 ERROR printer on floor 2 is out of paper",
+          "2026-04-20 09:34:10 INFO  order 20417 shipped",
+          "2026-04-20 09:35:45 INFO  order 20418 shipped",
+          "2026-04-20 09:52:13 INFO  order 20422 received  3 x DotCable",
+          "2026-04-20 09:52:29 INFO  order 20422 paid",
+          "2026-04-20 10:05:51 ERROR printer on floor 2 is still out of paper",
+          "2026-04-20 10:06:02 INFO  order 20420 shipped"
+        ]
+      },
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "PENETRATION TEST – SUDO RULE FOR SUPPORT",
+          "",
+          "Target:  dottech-orders",
+          "Goal:    can the rule for less be used to become root?",
+          "Proof:   the contents of /root/flag.txt",
+          "",
+          "Approved by: Vera Lind (Head of Security), Sam Nilsson (admin)"
+        ]
+      },
+      {
+        "path": "/root/flag.txt",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "Root shell reached from inside less.",
+          "",
+          "FLAG{n0t_ju5t_r34d1ng}"
+        ]
+      }
+    ]
+  }
+}

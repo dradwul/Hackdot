@@ -38,6 +38,7 @@ public static class FileWriter
 
                 file.Content = append ? file.Content + text : text;
                 file.Modified = fileSystem.Now;
+                file.Runs = null;
                 return null;
 
             default:

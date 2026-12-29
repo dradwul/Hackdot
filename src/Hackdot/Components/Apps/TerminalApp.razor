@@ -40,7 +40,7 @@
                 <input id="terminal-input" @ref="_input" @bind="_command" @bind:event="oninput" @bind:after="ClearOptions" @onkeydown="OnKeyDown"
                        type="@(Terminal.IsSecretInput ? "password" : "text")" autocomplete="off" autocapitalize="off" autocorrect="off"
                        spellcheck="false" enterkeyhint="send" data-lpignore="true"
-                       placeholder="@(Terminal.IsSecretInput ? L["Terminal.PasswordPlaceholder"] : L["Terminal.InputPlaceholder"])"
+                       placeholder="@(Terminal.IsSecretInput ? L["Terminal.PasswordPlaceholder"] : Terminal.PendingInputLabel is not null ? L["Terminal.AnswerPlaceholder"] : L["Terminal.InputPlaceholder"])"
                        aria-label="@(Terminal.PendingInputLabel ?? L["Terminal.Input"])" />
                 @* Enter runs the command; on a touch screen there is a button too. *@
                 <button type="submit" class="run" title="@L["Terminal.Run"]" aria-label="@L["Terminal.Run"]">

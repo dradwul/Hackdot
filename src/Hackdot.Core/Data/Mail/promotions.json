@@ -46,6 +46,13 @@
       "body": "Hi {player},\n\nAfter all the holes you've found, you know better than anyone how systems should be built. So now you'll help build them: you're DotTech's **Security Architect**.\n\nVera"
     },
     {
+      "rank": "principal",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "Promotion: Principal Architect",
+      "body": "Hi {player},\n\nSam has a framed script on the wall, Robin writes full paths in their sleep, and support reads logs without being root. That's your doing. People here build things differently since you came.\n\nSo from today you're our **Principal Architect**. When there's no right answer, they come to you.\n\nVera"
+    },
+    {
       "rank": "head",
       "from": "Vera Lind",
       "role": "Chief Security Officer",

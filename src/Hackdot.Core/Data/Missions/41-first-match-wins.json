@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "first-match-wins",
+  "order": 41,
+  "chapter": 12,
+  "difficulty": "medium",
+  "points": 6600,
+  "title": "First Match Wins",
+  "summary": "A small program runs as root and asks for the time. Who gets to answer?",
+  "briefing": "Robin has written a little program for the screen in the lobby: `status-report` prints the date and how the servers are doing. It has to read a protected file, so it is **set-user-ID root** and runs as root whoever starts it.\n\nThis time you can't simply read files with it: the program takes no arguments and always does the same thing. But it doesn't do everything itself. It gets help from another command.\n\nWhen somebody types `date`, how does the computer know *which* program that is? It looks through a list of folders, called **PATH**, and takes the first match. That list belongs to the person who starts the program. In this case, you.\n\nYou have **written permission** to test dottech-lobby. The proof is in `/root/flag.txt`.",
+  "objective": "Make status-report run a program of yours as root, and read /root/flag.txt.",
+  "debrief": "`strings` showed what the program calls: `/usr/bin/cat` with its full path, but only `date` without one. So the computer looked it up in **your** PATH. You put `/tmp` first, and your own `date` was found before the real one. The program ran it as root, trusting a name.\n\nThis is **PATH hijacking**. It works wherever something with more rights calls a command by its short name: set-user-ID programs, scripts in sudo rules, scheduled jobs and services.\n\nHow to do it right: write full paths, like `/usr/bin/date`, and set PATH yourself at the start of the program. That is why `sudo` throws away your PATH and uses its own (`secure_path`). Best of all: don't make it set-user-ID. Let the program run as a user of its own that may read that one file and nothing else.",
+  "flag": "FLAG{wh0se_p4th_1s_1t}",
+  "hints": [
+    "Find the set-user-ID program and look inside it without running it: which commands does it use, and are they written with their whole path? Then think about who decides where the short one is found.",
+    "`strings /usr/local/bin/status-report` shows `date` without a path. Write your own `date` in `/tmp` and make it runnable with `chmod +x`. Then put `/tmp` first in the list with `export PATH=/tmp:$PATH`, and start the program.",
+    "Run `echo 'cat /root/flag.txt' > /tmp/date`, then `chmod +x /tmp/date`, then `export PATH=/tmp:$PATH`, and finally `status-report`."
+  ],
+  "skills": [ "search-path", "export", "strings", "suid" ],
+  "techniques": [ "path-hijacking" ],
+  "mails": [
+    {
+      "trigger": "assigned",
+      "from": "Vera Lind",
+      "role": "Head of Security",
+      "subject": "The screen in the lobby",
+      "body": "Hi {player},\n\nRobin has built a program for the screen in the lobby. It runs as root, because it reads one protected file. \"But it takes no input at all,\" says Robin, \"so there's nothing to attack.\"\n\nI've learned to be careful with that sentence. A program gets more from the person who starts it than what they type. Have a look at dottech-lobby.\n\nMission: **First Match Wins**.\n\nVera"
+    },
+    {
+      "trigger": "solved",
+      "from": "Robin Holm",
+      "role": "Developer",
+      "subject": "Re: The screen in the lobby",
+      "body": "Hi {player},\n\nSo I wrote the full path to `cat`, because you taught me that. And then I wrote `date`. Because who would ever fake the *date*?\n\nEverything has a full path now, and the program runs as its own little user, who may read one file. Vera made me write \"no input\" on the whiteboard and cross it out.\n\nThe lobby screen still says the coffee machine is down. That part is correct.\n\nRobin"
+    }
+  ],
+  "fileSystem": {
+    "hostname": "dottech-lobby",
+    "directories": [
+      { "path": "/var/lib/status", "owner": "root", "mode": "700" }
+    ],
+    "files": [
+      { "path": "/usr/bin/passwd", "owner": "root", "mode": "4755", "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000/etc/shadow\u0000Current password: \u0000New password: \u0000" },
+      { "path": "/usr/bin/su", "owner": "root", "mode": "4755", "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000Password: \u0000Authentication failure\u0000" },
+      { "path": "/usr/bin/sudo", "owner": "root", "mode": "4755", "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000/etc/sudoers\u0000secure_path\u0000" },
+      { "path": "/usr/bin/date", "owner": "root", "mode": "755", "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000%a %b %e %H:%M:%S %Z %Y\u0000" },
+      { "path": "/usr/bin/cat", "owner": "root", "mode": "755", "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000No such file or directory\u0000" },
+      {
+        "path": "/usr/local/bin/status-report",
+        "owner": "root",
+        "mode": "4755",
+        "content": "\u007fELF\u0002\u0001\u0001\u0000\u0000\u0003\u0000\u003e\u0000\u0001/lib64/ld-linux-x86-64.so.2\u0000\u0000libc.so.6\u0000setuid\u0000system\u0000\u0000\u0001\u0002echo DotTech status\u0000date\u0000/usr/bin/cat /var/lib/status/servers.txt\u0000\u0000\u0004GCC: 13.2.0\u0000status-report.c\u0000",
+        "runs": [
+          "echo DotTech status",
+          "date",
+          "/usr/bin/cat /var/lib/status/servers.txt"
+        ]
+      },
+      {
+        "path": "/var/lib/status/servers.txt",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "dottech-orders   up",
+          "dottech-files    up",
+          "coffee machine   DOWN"
+        ]
+      },
+      {
+        "path": "/home/user/scope.txt",
+        "lines": [
+          "PENETRATION TEST – THE LOBBY SCREEN",
+          "",
+          "Target:  dottech-lobby, the program status-report",
+          "Goal:    can an ordinary user become root with it?",
+          "Proof:   the contents of /root/flag.txt",
+          "",
+          "Approved by: Vera Lind (Head of Security)"
+        ]
+      },
+      {
+        "path": "/root/flag.txt",
+        "owner": "root",
+        "mode": "600",
+        "lines": [
+          "The program trusted a name, and the name was yours.",
+          "",
+          "FLAG{wh0se_p4th_1s_1t}"
+        ]
+      }
+    ]
+  }
+}

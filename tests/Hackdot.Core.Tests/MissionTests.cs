@@ -25,6 +25,7 @@ public class MissionCatalogTests
                 "ask-first", "on-behalf-of", "strings-attached", "not-what-it-seems",
                 "whos-running-that", "escape-hatch", "paper-trail", "anyone-home", "door-number-22", "dear-robots", "hash-browns", "one-key-many-doors", "chain-reaction",
                 "behind-the-page", "someone-elses-payslip", "any-password-will-do", "the-talkative-search-box", "the-door-nobody-listed", "coffee-and-cookies", "the-guest-book", "borrowed-session",
+                "just-reading", "first-match-wins", "wild-card",
             ],
             Catalog.Missions.Select(mission => mission.Id));
     }
@@ -255,6 +256,9 @@ public class MissionCatalogTests
     [InlineData("anyone-home", "nmap -sn 192.0.2.0/24\nnmap -sV 192.0.2.42")]
     [InlineData("door-number-22", "grep -ri lab-old ~/lab\nssh deploy@192.0.2.42\nD3ploy!2019\nls -a ~/app\ncat ~/app/.env")]
     [InlineData("dear-robots", "curl http://192.0.2.10/robots.txt\ncurl http://192.0.2.10/staging-admin/\ncurl http://192.0.2.10/staging-admin/backup-2026-02.txt")]
+    [InlineData("just-reading", "sudo less /var/log/orders.log\n!sh\ncat /root/flag.txt")]
+    [InlineData("first-match-wins", "echo 'cat /root/flag.txt' > /tmp/date\nchmod +x /tmp/date\nexport PATH=/tmp:$PATH\nstatus-report")]
+    [InlineData("wild-card", "cd /srv/uploads\necho 'cat /root/flag.txt > /tmp/flag.txt' > run.sh\ntouch -- '--checkpoint=1'\ntouch -- '--checkpoint-action=exec=sh run.sh'\nsleep 5m\ncat /tmp/flag.txt")]
     public void EmbeddedMissions_CanBeSolvedInTheTerminal(string id, string solution)
     {
         // Each line is one submitted input (a command, or the answer to a prompt like "Password:").

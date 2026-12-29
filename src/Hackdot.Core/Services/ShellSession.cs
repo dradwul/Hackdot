@@ -24,6 +24,28 @@ public sealed class ShellSession
 
     public VirtualUser User { get; private set; }
 
+    /// <summary>The folders searched for commands, in order: the variable <c>PATH</c>.</summary>
+    public const string PathVariable = "PATH";
+
+    public const string DefaultPath = "/usr/local/bin:/usr/bin:/bin";
+
+    /// <summary>
+    /// What <c>export</c> set. Programs and scripts started from here get a copy – but not sudo and cron, which start with
+    /// a clean <see cref="DefaultPath"/>.
+    /// </summary>
+    public Dictionary<string, string> Variables { get; } = new(StringComparer.Ordinal) { [PathVariable] = DefaultPath };
+
+    /// <summary>The value of <c>$NAME</c>, or <c>null</c> if it isn't set.</summary>
+    public string? GetVariable(string name) => Variables.TryGetValue(name, out var value) ? value : name switch
+    {
+        "HOME" => User.Home,
+        "USER" => User.Name,
+        "PWD" => CurrentDirectory,
+        "HOSTNAME" => FileSystem.Hostname,
+        "SHELL" => "/bin/bash",
+        _ => null,
+    };
+
     /// <summary>Normalized absolute path of the working directory.</summary>
     public string CurrentDirectory { get; private set; }
 
@@ -55,6 +77,11 @@ public sealed class ShellSession
     public ShellSession RunningAs(VirtualUser user)
     {
         var session = new ShellSession(FileSystem, user.Name);
+
+        foreach (var (name, value) in Variables)
+        {
+            session.Variables[name] = value;
+        }
 
         if (FileSystem.GetDirectory(CurrentDirectory) is { } directory)
         {

@@ -244,6 +244,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <!-- Terminal -->
   <data name="Terminal.Output" xml:space="preserve"><value>Terminal output</value></data>
   <data name="Terminal.Input" xml:space="preserve"><value>Command</value></data>
+  <data name="Terminal.AnswerPlaceholder" xml:space="preserve"><value>type here, then Enter</value></data>
   <data name="Terminal.InputPlaceholder" xml:space="preserve"><value>try ls or help</value></data>
   <data name="Terminal.Shortcuts" xml:space="preserve"><value>Command shortcuts</value></data>
   <data name="Terminal.Run" xml:space="preserve"><value>Run</value></data>
@@ -267,6 +268,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Rank.senior" xml:space="preserve"><value>Senior Pentester</value></data>
   <data name="Rank.lead" xml:space="preserve"><value>Red Team Lead</value></data>
   <data name="Rank.architect" xml:space="preserve"><value>Security Architect</value></data>
+  <data name="Rank.principal" xml:space="preserve"><value>Principal Architect</value></data>
   <data name="Rank.head" xml:space="preserve"><value>Head of Security</value></data>
   <data name="Rank.ciso" xml:space="preserve"><value>Chief Security Officer</value></data>
   <data name="Rank.intern.Description" xml:space="preserve"><value>Your first day at DotTech. Everything is new – start exploring.</value></data>
@@ -276,6 +278,7 @@ Check the sender's address and where a link really goes. Something fishy? Tap **
   <data name="Rank.senior.Description" xml:space="preserve"><value>Privilege escalation, incident response and whole networks. The others come to you with their questions now.</value></data>
   <data name="Rank.lead.Description" xml:space="preserve"><value>You plan the attacks, lead the team and decide how far a test goes – within the rules.</value></data>
   <data name="Rank.architect.Description" xml:space="preserve"><value>You know how systems break, so now you design them not to.</value></data>
+  <data name="Rank.principal.Description" xml:space="preserve"><value>The whole company builds its systems your way. When there is no right answer, they ask you.</value></data>
   <data name="Rank.head.Description" xml:space="preserve"><value>Vera's old desk is yours. The whole security team answers to you.</value></data>
   <data name="Rank.ciso.Description" xml:space="preserve"><value>The top of the ladder: DotTech's security is your responsibility. From intern to the board room.</value></data>
   <data name="Promotion.Label" xml:space="preserve"><value>Promoted!</value></data>

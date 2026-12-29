@@ -106,13 +106,14 @@
           "realWorld": "The first commands on any new machine. `ls -la` also shows hidden files and who owns what."
         },
         {
-          "name": "cat, head, tail",
+          "name": "cat, head, tail, less",
           "commands": [
             "cat",
             "head",
-            "tail"
+            "tail",
+            "less"
           ],
-          "summary": "Show a file, or just its beginning or end",
+          "summary": "Show a file, its beginning or end, or page by page",
           "realWorld": "`tail` is a favourite for logs, where the newest lines are last."
         },
         {
@@ -159,6 +160,22 @@
           ],
           "summary": "Runs a command as another user, often root",
           "realWorld": "`sudo -l` is one of the first things a tester runs: it lists what you are allowed to do, and mistakes there are common."
+        },
+        {
+          "name": "bash",
+          "commands": [
+            "bash"
+          ],
+          "summary": "Starts a shell, or runs a script",
+          "realWorld": "\"Getting a shell\" is what testers call it when they can run commands on a machine. `GTFOBins` lists the programs that can start one."
+        },
+        {
+          "name": "export",
+          "commands": [
+            "export"
+          ],
+          "summary": "Sets variables, like PATH",
+          "realWorld": "Developers use it every day for settings. Testers use it to decide which program a short name leads to."
         },
         {
           "name": "chmod",
@@ -217,6 +234,14 @@
           ],
           "summary": "Write text, and create files",
           "realWorld": "`echo` with `>>` adds a line to a file, for example a script that another user runs."
+        },
+        {
+          "name": "tar",
+          "commands": [
+            "tar"
+          ],
+          "summary": "Packs files into an archive, and unpacks them",
+          "realWorld": "Nearly every Linux backup is a `.tar.gz`. Old backups are popular finds: they hold copies of files that are well protected elsewhere."
         },
         {
           "name": "date, sleep",

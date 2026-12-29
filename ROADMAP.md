@@ -54,11 +54,11 @@ localizable texts (`{ "en": "…", "sv": "…" }`) in missions and guide topics.
 
 ### More missions, at every level
 
-Today's 40 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
+Today's 43 missions are roughly HackTheBox "Starting Point"/"Very Easy", with a few steps up. More of the same
 level, then further up:
 
 - **Easy**: hex decoding, hidden metadata (steganography light), world-readable backups.
-- **Medium**: PATH hijacking of a SUID program, a cron wildcard trick, more shell escapes (`less`, `vim`, `awk`).
+- **Medium**: more shell escapes (`vim`, `awk`).
 - **Hard / bonus**: the same ideas with no hints, across several machines of a network.
 
 ### Pentest tools to simulate

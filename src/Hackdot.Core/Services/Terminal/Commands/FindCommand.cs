@@ -185,8 +185,6 @@ public sealed class FindCommand : ICommand
         return false;
     }
 
-    private static readonly HashSet<string> Shells = new(StringComparer.Ordinal) { "sh", "bash", "dash", "zsh" };
-
     /// <summary>
     /// Runs the <c>-exec</c> command for one match, as the user find runs as. Starting a shell (<c>-exec /bin/sh \;</c>)
     /// gives the terminal that user – which is why sudo rights on find are as good as root (a classic GTFOBins trick).
@@ -198,19 +196,9 @@ public sealed class FindCommand : ICommand
         var commandName = program[(program.LastIndexOf('/') + 1)..];
         IReadOnlyList<string> arguments = [.. exec.Skip(1).Select(argument => argument.Replace("{}", displayPath, StringComparison.Ordinal))];
 
-        if (Shells.Contains(commandName))
+        if (BashCommand.IsShell(program) && arguments.All(argument => argument is "-p" or "-i"))
         {
-            var terminal = context.Interpreter.Session;
-            if (terminal.User == context.Session.User)
-            {
-                context.Output.WriteLine(context.Localize("Find.ShellSame", context.Session.User.Name), OutputStyle.Muted);
-            }
-            else
-            {
-                terminal.PushUser(context.Session.User, goHome: false);
-                context.Output.WriteLine(context.Localize("Find.ShellEscape", context.Session.User.Name), OutputStyle.Muted);
-            }
-
+            context.Interpreter.OpenShell(context.Session.User, Name, context.Output);
             return true;
         }
 

@@ -27,6 +27,7 @@ public sealed class CommandInterpreter
         _text = text;
         Commands = [.. commands ?? DefaultCommands()];
         _history = history ?? [];
+        _terminal = this;
 
         // Hidden commands run like any other, but help, Tab and the Guide only know Commands.
         // Case-insensitive on purpose: phone keyboards love to capitalize the first letter.
@@ -97,6 +98,7 @@ public sealed class CommandInterpreter
         new CatCommand(),
         new HeadCommand(),
         new TailCommand(),
+        new LessCommand(),
         new GrepCommand(),
         new FindCommand(),
         new ChmodCommand(),
@@ -113,11 +115,14 @@ public sealed class CommandInterpreter
         new FileCommand(),
         new StringsCommand(),
         new DateCommand(),
+        new TarCommand(),
         new SleepCommand(),
         new PsCommand(),
         new WhoamiCommand(),
         new SuCommand(),
         new SudoCommand(),
+        new BashCommand(),
+        new ExportCommand(),
         new PingCommand(),
         new NmapCommand(),
         new SshCommand(),
@@ -135,11 +140,17 @@ public sealed class CommandInterpreter
 
     public void RequestApp(string app) => AppRequested?.Invoke(app);
 
-    public ICommand? FindCommand(string name) => _commandsByName.GetValueOrDefault(name);
+    public ICommand? FindCommand(string name) =>
+        _commandsByName.GetValueOrDefault(name) ?? (BashCommand.Names.Contains(name) ? _commandsByName.GetValueOrDefault("bash") : null);
+
+    /// <summary>Part of the shell itself: always found, whatever <c>PATH</c> says.</summary>
+    private static readonly HashSet<string> BuiltIns = new(StringComparer.Ordinal) { "cd", "pwd", "echo", "exit", "export", "help", "history", "clear" };
 
     /// <summary>
     /// Finds the command for the first word of a stage: a name (<c>cat</c>) or a path to its program
     /// (<c>/usr/bin/cat</c>). <paramref name="program"/> is the program file, which may be set-user-ID.
+    /// A name is looked up folder by folder in <c>PATH</c>, and the first match wins – so a script called <c>date</c> in a
+    /// folder that comes first is run instead of the real one. Then there is no command, only <paramref name="program"/>.
     /// </summary>
     private ICommand? ResolveCommand(string word, out VirtualFile? program)
     {
@@ -148,6 +159,30 @@ public sealed class CommandInterpreter
         if (!word.Contains('/'))
         {
             var command = FindCommand(word);
+
+            if (command is not null && BuiltIns.Contains(command.Name))
+            {
+                return command;
+            }
+
+            foreach (var folder in (Session.GetVariable(ShellSession.PathVariable) ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var directory = Session.Resolve(folder);
+
+                if (command is not null && SetUidPrograms.SearchPath.Contains(directory))
+                {
+                    break;
+                }
+
+                if (Session.FileSystem.GetFile(directory + "/" + word) is { } file && Session.CanExecute(file)
+                    && (file.Runs is not null || !SetUidPrograms.SearchPath.Contains(directory) || file.Content.StartsWith("#!", StringComparison.Ordinal)))
+                {
+                    program = file;
+                    return null;
+                }
+            }
+
+            // Kinder than a real shell: a PATH without the system's folders still finds the commands.
             program = command is null ? null : SetUidPrograms.FindProgram(Session.FileSystem, command.Name);
             return command;
         }
@@ -263,7 +298,7 @@ public sealed class CommandInterpreter
 
         try
         {
-            pipeline = CommandLineParser.ParseLine(input);
+            pipeline = CommandLineParser.ParseLine(input, Session.GetVariable);
         }
         catch (CommandSyntaxException ex)
         {
@@ -326,11 +361,37 @@ public sealed class CommandInterpreter
             return new StageResult([], false, false);
         }
 
+        // 'NAME=value' sets a variable; in front of a command it only counts for that command.
+        if (ExportCommand.TryParse(words[0], out var name, out var value))
+        {
+            var variables = Session.Variables;
+            var before = variables.GetValueOrDefault(name);
+            variables[name] = value;
+
+            if (words.Count == 1)
+            {
+                return new StageResult([], false, false);
+            }
+
+            var result = RunStage(new ParsedCommand([.. words.Skip(1)], []), standardInput, outputIsPiped);
+
+            if (before is null)
+            {
+                variables.Remove(name);
+            }
+            else
+            {
+                variables[name] = before;
+            }
+
+            return result;
+        }
+
         if (ResolveCommand(words[0], out var program) is not { } command)
         {
-            if (words[0].Contains('/') && Session.GetNode(words[0]) is VirtualFile script)
+            if ((program ?? (words[0].Contains('/') ? Session.GetNode(words[0]) : null)) is VirtualFile script)
             {
-                RunScript(words[0], script, output);
+                return new StageResult(output.Lines, false, false, RunScript(words[0], script, output));
             }
             else
             {
@@ -348,6 +409,7 @@ public sealed class CommandInterpreter
         var context = new CommandContext(command.Name, [.. words.Skip(1)], standardInput, session, Text, this)
         {
             OutputIsPiped = outputIsPiped,
+            IsSetUserId = session != Session,
         };
 
         try
@@ -421,26 +483,44 @@ public sealed class CommandInterpreter
     private const int MaxScriptDepth = 4;
 
     /// <summary>
-    /// Runs a shell script: every line that isn't empty or a <c># comment</c> is run as a command, as the current
-    /// user, in a fresh session (like a sub-shell, so a <c>cd</c> in the script doesn't move the caller).
+    /// Runs a script or a compiled program (<see cref="VirtualFile.Runs"/>). Like Linux, only a compiled program respects
+    /// set-user-ID: then its commands run as the owner – but with the <c>PATH</c> of whoever started it.
     /// </summary>
-    private void RunScript(string displayPath, VirtualFile script, CommandOutput output)
+    /// <returns>True if it ran as root.</returns>
+    private bool RunScript(string displayPath, VirtualFile script, CommandOutput output)
     {
         if (!Session.CanExecute(script))
         {
             output.Error(Text["Error.ScriptPermissionDenied", displayPath]);
-            return;
+            return false;
         }
 
+        var user = script.Runs is not null && FilePermissions.HasSetUid(script.Mode) && Session.FileSystem.FindUser(script.Owner) is { } owner
+            ? owner
+            : Session.User;
+
+        RunLines(Session.RunningAs(user), script.Runs ?? TextHelpers.SplitLines(script.Content), displayPath, output);
+        return user.IsRoot;
+    }
+
+    /// <summary>
+    /// Runs lines as <paramref name="session"/>, in a sub-shell (so a <c>cd</c> doesn't move the caller). Empty lines and
+    /// <c># comments</c> are skipped.
+    /// </summary>
+    /// <param name="name">What is running, for error messages.</param>
+    /// <returns>True if one of the lines gave the player a new shell.</returns>
+    internal bool RunLines(ShellSession session, IEnumerable<string> lines, string name, CommandOutput output)
+    {
         if (ScriptDepth >= MaxScriptDepth)
         {
-            output.Error(Text["Error.ScriptTooDeep", displayPath]);
-            return;
+            output.Error(Text["Error.ScriptTooDeep", name]);
+            return false;
         }
 
-        var shell = Subshell(Session.RunningAs(Session.User));
+        var shell = Subshell(session.RunningAs(session.User), _terminal);
+        var shellsBefore = _terminal?._shellsOpened;
 
-        foreach (var line in TextHelpers.SplitLines(script.Content).Select(line => line.Trim()))
+        foreach (var line in lines.Select(line => line.Trim()))
         {
             if (line.Length == 0 || line.StartsWith('#'))
             {
@@ -459,14 +539,48 @@ public sealed class CommandInterpreter
                 }
             }
         }
+
+        return _terminal?._shellsOpened != shellsBefore;
     }
 
-    private CommandInterpreter Subshell(ShellSession session)
+    /// <summary>The terminal the player types in, also seen from the scripts it runs. <c>null</c> in a cron job: nobody is there.</summary>
+    private CommandInterpreter? _terminal;
+
+    private int _shellsOpened;
+
+    /// <summary>The player is typing here directly, so a command can ask for more input.</summary>
+    internal bool IsInteractive => _terminal == this;
+
+    /// <summary>
+    /// A program started a shell as <paramref name="user"/>: the player's terminal becomes that user until <c>exit</c>.
+    /// In a cron job the shell has nobody to talk to and ends at once.
+    /// </summary>
+    /// <param name="program">The program the shell came from.</param>
+    internal void OpenShell(VirtualUser user, string program, CommandOutput output)
+    {
+        if (_terminal is not { } terminal)
+        {
+            return;
+        }
+
+        if (terminal.Session.User == user)
+        {
+            output.WriteLine(Text["Shell.Same", program, user.Name], OutputStyle.Muted);
+            return;
+        }
+
+        terminal._shellsOpened++;
+        terminal.Session.PushUser(user, goHome: false);
+        output.WriteLine(Text["Shell.Opened", program, user.Name], OutputStyle.Muted);
+    }
+
+    private CommandInterpreter Subshell(ShellSession session, CommandInterpreter? terminal)
     {
         var shell = new CommandInterpreter(session, _text, Commands)
         {
             RunsScheduledJobs = false,
             ScriptDepth = ScriptDepth + 1,
+            _terminal = terminal,
         };
 
         // A script can use the same secrets – and open apps – as the terminal it runs from.
@@ -508,7 +622,7 @@ public sealed class CommandInterpreter
             return;
         }
 
-        Subshell(new ShellSession(fileSystem, user.Name)).Execute(job.Command);
+        Subshell(new ShellSession(fileSystem, user.Name), terminal: null).Execute(job.Command);
         Cron.Log(fileSystem, job, time);
     }
 }

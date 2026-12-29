@@ -105,7 +105,7 @@ public static class FileSystemLoader
                 content,
                 OptionalUser(fileSystem, file.Owner, file.Path),
                 ParseMode(file.Mode, file.Path),
-                file.Modified);
+                file.Modified).Runs = file.Runs;
         }
     }
 

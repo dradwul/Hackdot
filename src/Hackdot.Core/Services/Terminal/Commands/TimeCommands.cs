@@ -101,7 +101,13 @@ public sealed class TouchCommand : ICommand
 
     public void Execute(CommandContext context)
     {
-        if (context.Arguments.Count == 0)
+        // 'touch -- -name' creates a file whose name starts with a dash.
+        if (!context.TryParseOptions("", out var arguments))
+        {
+            return;
+        }
+
+        if (arguments.Operands.Count == 0)
         {
             context.Error("Error.MissingOperand", Name);
             return;
@@ -109,7 +115,7 @@ public sealed class TouchCommand : ICommand
 
         var session = context.Session;
 
-        foreach (var path in context.Arguments)
+        foreach (var path in arguments.Operands)
         {
             if (session.GetNode(path) is { } existing)
             {

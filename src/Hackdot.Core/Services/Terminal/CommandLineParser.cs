@@ -37,7 +37,7 @@ public static class CommandLineParser
     public static IReadOnlyList<IReadOnlyList<string>> Parse(string input) =>
         [.. ParseLine(input).Select(command => command.Words)];
 
-    public static IReadOnlyList<ParsedCommand> ParseLine(string input)
+    public static IReadOnlyList<ParsedCommand> ParseLine(string input, Func<string, string?>? variables = null)
     {
         var stages = new List<ParsedCommand>();
         var tokens = new List<string>();
@@ -55,7 +55,7 @@ public static class CommandLineParser
             {
                 case '\'' or '"':
                     inToken = quoted = true;
-                    i = ReadQuoted(input, i, current);
+                    i = ReadQuoted(input, i, current, variables);
                     break;
 
                 case '\\':
@@ -64,6 +64,11 @@ public static class CommandLineParser
                     {
                         current.Append(input[++i]);
                     }
+                    break;
+
+                case '$' when TryExpand(input, ref i, variables, out var value):
+                    inToken |= value.Length > 0;
+                    current.Append(value);
                     break;
 
                 case '>':
@@ -93,7 +98,7 @@ public static class CommandLineParser
                         break;
                     }
 
-                    var target = ReadTarget(input, ref i);
+                    var target = ReadTarget(input, ref i, variables);
                     redirections.Add(new Redirection(stream, target, append));
                     break;
 
@@ -154,7 +159,7 @@ public static class CommandLineParser
     }
 
     /// <summary>Reads the file name after <c>&gt;</c>: one word, which may be quoted.</summary>
-    private static string ReadTarget(string input, ref int index)
+    private static string ReadTarget(string input, ref int index, Func<string, string?>? variables)
     {
         var target = new StringBuilder();
         var i = index + 1;
@@ -175,7 +180,11 @@ public static class CommandLineParser
 
             if (c is '\'' or '"')
             {
-                i = ReadQuoted(input, i, target);
+                i = ReadQuoted(input, i, target, variables);
+            }
+            else if (c == '$' && TryExpand(input, ref i, variables, out var value))
+            {
+                target.Append(value);
             }
             else if (c == '\\' && i + 1 < input.Length)
             {
@@ -196,8 +205,34 @@ public static class CommandLineParser
         return target.ToString();
     }
 
+    /// <summary>
+    /// <c>$NAME</c> or <c>${NAME}</c> becomes the variable's value – nothing at all if it isn't set, like in bash.
+    /// Anything else after a <c>$</c> is plain text.
+    /// </summary>
+    private static bool TryExpand(string input, ref int index, Func<string, string?>? variables, out string value)
+    {
+        value = "";
+        var braces = index + 1 < input.Length && input[index + 1] == '{';
+        var start = index + (braces ? 2 : 1);
+        var end = start;
+
+        while (end < input.Length && (char.IsAsciiLetter(input[end]) || input[end] == '_' || end > start && char.IsAsciiDigit(input[end])))
+        {
+            end++;
+        }
+
+        if (variables is null || end == start || (braces && (end >= input.Length || input[end] != '}')))
+        {
+            return false;
+        }
+
+        value = variables(input[start..end]) ?? "";
+        index = braces ? end : end - 1;
+        return true;
+    }
+
     /// <returns>The index of the closing quote.</returns>
-    private static int ReadQuoted(string input, int openIndex, StringBuilder current)
+    private static int ReadQuoted(string input, int openIndex, StringBuilder current, Func<string, string?>? variables)
     {
         var quote = input[openIndex];
 
@@ -210,10 +245,16 @@ public static class CommandLineParser
                 return i;
             }
 
-            // Inside double quotes, \" and \\ are escapes. Single quotes are fully literal.
-            if (quote == '"' && c == '\\' && i + 1 < input.Length && input[i + 1] is '"' or '\\')
+            // Inside double quotes, \", \\ and \$ are escapes and variables work. Single quotes are fully literal.
+            if (quote == '"' && c == '\\' && i + 1 < input.Length && input[i + 1] is '"' or '\\' or '$')
             {
                 current.Append(input[++i]);
+                continue;
+            }
+
+            if (quote == '"' && c == '$' && TryExpand(input, ref i, variables, out var value))
+            {
+                current.Append(value);
                 continue;
             }
 

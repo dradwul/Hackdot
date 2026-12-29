@@ -41,8 +41,21 @@
   <data name="Error.FindInvalidType" xml:space="preserve"><value>find: -type must be followed by f (file) or d (directory)</value></data>
   <data name="Error.FindUnknownPredicate" xml:space="preserve"><value>find: unknown option '{0}'. Try 'help find'.</value></data>
   <data name="Find.ExecNotFound" xml:space="preserve"><value>find: '{0}': No such file or directory</value></data>
-  <data name="Find.ShellEscape" xml:space="preserve"><value>(find started a new shell – you are now {0}. Type 'exit' to leave it.)</value></data>
-  <data name="Find.ShellSame" xml:space="preserve"><value>(find started a new shell – but it runs as {0}, who you already are.)</value></data>
+  <data name="Shell.Opened" xml:space="preserve"><value>({0} started a new shell – you are now {1}. Type 'exit' to leave it.)</value></data>
+  <data name="Shell.Same" xml:space="preserve"><value>({0} started a new shell – but it runs as {1}, who you already are.)</value></data>
+  <data name="Export.Invalid" xml:space="preserve"><value>export: '{0}': not a valid identifier. Write it like this: export PATH=/tmp:$PATH</value></data>
+  <data name="Less.Keys" xml:space="preserve"><value>(Enter = next page, /word = search, h = help, q = quit)</value></data>
+  <data name="Less.UnknownKey" xml:space="preserve"><value>(You are reading a file in less. Type q to quit, or h for help.)</value></data>
+  <data name="Less.Help" xml:space="preserve"><value>Enter       next page
+g / G       first / last page
+/word       search for a word
+!command    run a command in a shell
+q           quit</value></data>
+  <data name="Tar.NeedsMode" xml:space="preserve"><value>tar: say what to do with one of -c (create), -t (list) or -x (extract). Try 'help tar'.</value></data>
+  <data name="Tar.EmptyArchive" xml:space="preserve"><value>tar: Cowardly refusing to create an empty archive</value></data>
+  <data name="Tar.CannotStat" xml:space="preserve"><value>tar: {0}: Cannot stat: No such file or directory</value></data>
+  <data name="Tar.NotAnArchive" xml:space="preserve"><value>tar: This does not look like a tar archive</value></data>
+  <data name="Tar.UnknownOption" xml:space="preserve"><value>tar: unrecognized option '{0}' (ignored)</value></data>
   <data name="DotSnake.Starting" xml:space="preserve"><value>Starting dotSnake… Eat the dots, avoid the walls – and yourself.</value></data>
   <data name="Cmd.dotsnake.Summary" xml:space="preserve"><value>A little game. Shh.</value></data>
   <data name="Cmd.dotsnake.Details" xml:space="preserve"><value>You found it! Steer "hack" with the arrow keys (or swipe), eat the dots and grow. Don't hit the walls – or yourself.</value></data>
@@ -297,6 +310,8 @@ Use 'ls -l' to see the permissions before and after.</value></data>
   <data name="Cmd.touch.Summary" xml:space="preserve"><value>Create an empty file</value></data>
   <data name="Cmd.touch.Details" xml:space="preserve"><value>Creates an empty file – or, if the file already exists, updates its time. You need write permission on the folder (or the file).
 
+A name that starts with a dash looks like an option. Put -- before it: 'touch -- -name'.
+
 To put text in a file, use &gt;: 'echo hello &gt; note.txt' replaces what is in it, 'echo again &gt;&gt; note.txt' adds a line at the end.</value></data>
   <data name="Cmd.touch.Example1" xml:space="preserve"><value>Create an empty file in /tmp, where everyone may write</value></data>
 
@@ -312,6 +327,46 @@ To put text in a file, use &gt;: 'echo hello &gt; note.txt' replaces what is in 
 In DotOS you never have to wait for real: the clock jumps ahead, and every cron job that was due in the meantime runs.</value></data>
   <data name="Cmd.sleep.Example1" xml:space="preserve"><value>Let a minute pass</value></data>
   <data name="Cmd.sleep.Example2" xml:space="preserve"><value>Let five minutes pass</value></data>
+
+  <!-- less -->
+  <data name="Cmd.less.Summary" xml:space="preserve"><value>Read a long file page by page</value></data>
+  <data name="Cmd.less.Details" xml:space="preserve"><value>Shows a file one page at a time. Press Enter for the next page, type /word to search, h to see all keys and q to quit.
+
+Like the real less, it can also run a command without leaving the file: type ! and the command. It runs as the user less runs as.</value></data>
+  <data name="Cmd.less.Example1" xml:space="preserve"><value>Read the system log in pages</value></data>
+  <data name="Cmd.less.Example2" xml:space="preserve"><value>Read another command's output in pages</value></data>
+
+  <!-- tar -->
+  <data name="Cmd.tar.Summary" xml:space="preserve"><value>Pack files into an archive, or unpack one</value></data>
+  <data name="Cmd.tar.Details" xml:space="preserve"><value>Puts many files into one archive – the usual way to make backups on Linux.
+
+  -c  create an archive
+  -t  list what is in it
+  -x  extract (unpack) it
+  -z  compress it (.tgz or .tar.gz)
+  -f  the archive's file name
+  -C  work in another folder
+
+While it works, tar can report at checkpoints – or run a command there: --checkpoint=1 --checkpoint-action=exec='command'. Options are found anywhere on the line, also after the file names.</value></data>
+  <data name="Cmd.tar.Example1" xml:space="preserve"><value>Pack the folder Documents</value></data>
+  <data name="Cmd.tar.Example2" xml:space="preserve"><value>List what is in the archive</value></data>
+  <data name="Cmd.tar.Example3" xml:space="preserve"><value>Unpack it in /tmp</value></data>
+
+  <!-- bash -->
+  <data name="Cmd.bash.Summary" xml:space="preserve"><value>Start a shell or run a script</value></data>
+  <data name="Cmd.bash.Details" xml:space="preserve"><value>The shell is the program that reads what you type. With a file name it runs the commands in that file – no x permission needed, only r. With -c it runs one line. 'sh' works too.
+
+A shell runs as whoever started it. If a program that runs as root starts one, that shell is root. As a protection, a set-user-ID bash gives those rights up again – unless it is started with -p.</value></data>
+  <data name="Cmd.bash.Example1" xml:space="preserve"><value>Run the commands in a script</value></data>
+  <data name="Cmd.bash.Example2" xml:space="preserve"><value>Run two commands in a new shell</value></data>
+
+  <!-- export -->
+  <data name="Cmd.export.Summary" xml:space="preserve"><value>Set a variable, like PATH</value></data>
+  <data name="Cmd.export.Details" xml:space="preserve"><value>Sets a variable that the programs you start can see. Write $NAME to use it: 'echo $PATH'.
+
+PATH is the most important one: the folders where the shell looks for commands, separated by a colon. It looks in the first folder first. Without a name, export lists your variables. They are forgotten when you change mission.</value></data>
+  <data name="Cmd.export.Example1" xml:space="preserve"><value>Look for commands in /tmp first, then in the usual folders</value></data>
+  <data name="Cmd.export.Example2" xml:space="preserve"><value>Show where the shell looks for commands</value></data>
 
   <!-- whoami -->
   <data name="Cmd.whoami.Summary" xml:space="preserve"><value>Show which user you are logged in as</value></data>

@@ -107,6 +107,11 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   (`namn:hash`) – valideringen godtar ett konto om spelaren kan läsa både hashen och ordet bakom lösenordet, ev. med
   versal, `1`, `123`, `!`, år 2018–2026 eller år + `!` (`--rules`). Standardlistan ligger i `base.json`
   (`/usr/share/wordlists/common.txt`).
+- **Från användare till root:** en fil med `runs` (rader) är ett kompilerat program: det kör raderna och följer set-user-ID, med
+  startarens `PATH` (vanliga skript ignorerar set-user-ID). Skriv samma rader i `content` med `\u0000` emellan, så att `strings`
+  hittar dem. Ett kommando som startar ett skal använder `CommandInterpreter.OpenShell`; `less` och `tar --checkpoint-action` kör
+  kommandon med `RunLines`. `sudo` och cron börjar med ren `PATH`. Valideringen antar att korta namn i `runs` och `tar … *` i en
+  skrivbar mapp kan utnyttjas – bevisa det i `ShellEscapeTests`.
 - Texter får innehålla `` `backticks` `` för kommandon/sökvägar, `**fetstil**`, `*kursiv*` och tomrad för nytt stycke.
 - Uppdragets `skills` länkar till Guide-appen: ett kommandonamn (`ls -a` → `ls`) eller ett ämnes-`id` i
   `Data/Guide/topics.json` (t.ex. `pipes`). `GuideTests` kontrollerar att varje skill har en guide-post.
@@ -120,7 +125,7 @@ En bana = en JSON-fil i `src/Hackdot.Core/Data/Missions/` (`NN-namn.json`), mode
   en länk (`linkText`, ev. `linkUrl`). `subject`/`body` får innehålla `{player}` = spelarens förnamn (från
   inloggningen; `MailTests` stoppar andra `{…}`).
 - **Ranker och befordringar:** `Ranks.All` i Core. Stegen ska vara längre än spelet: dagens uppdrag räcker nätt
-  och jämnt till Security Architect, och det ska komma en befordran ungefär varje eller vartannat kapitel (`AchievementTests`). Varje
+  och jämnt till Principal Architect, och det ska komma en befordran ungefär varje eller vartannat kapitel (`AchievementTests`). Varje
   rank över Intern har ett mejl i `Data/Mail/promotions.json` och `Rank.{id}`/`Rank.{id}.Description` i
   `SharedResource.resx`. En ny rank visas med `PromotionCard` (inte som notis).
 - **Phishing-mejl** ligger i `Data/Mail/phishing.json`: varje mejl kommer efter att uppdraget i `arrivesAfter` klarats,

@@ -42,8 +42,8 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
 - [x] Foundation: project structure, PWA, DotOS shell (desktop, windows, dock, start menu)
 - [x] Localization infrastructure
 - [x] Virtual file system defined in JSON (users, owners, permissions)
-- [x] Terminal with command interpreter, pipes, Tab completion and shortcut buttons (ls, cd, cat, head, tail, grep, find,
-      wc, sort, uniq, cut, echo, base64, chmod, touch, date, sleep, su, sudo, history, …), set-user-ID programs,
+- [x] Terminal with command interpreter, pipes, Tab completion and shortcut buttons (ls, cd, cat, head, tail, less, grep, find,
+      wc, sort, uniq, cut, echo, base64, tar, chmod, touch, date, sleep, su, sudo, bash, export, history, …), set-user-ID programs,
       redirection (`>`, `>>`, `2>`, `2>&1`), runnable scripts and a clock that runs cron jobs
 - [x] File explorer with "show hidden files", permissions and the matching terminal command
 - [x] Mission app with flag submission, three-step hints, score and saved progress
@@ -63,6 +63,8 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md). What's planned: [ROADM
   disguised file
 - [x] Chapter 6, three more missions: a cryptominer found with ps, a sudo shell escape through find -exec, and
   following sudo's logs as the blue team; wildcards (*, ?) in the terminal
+- [x] Chapters 7–12: networks, password cracking, web sites, SQL injection, cookies and cross-site scripting, and three more
+  ways from user to root (a pager in a sudo rule, PATH hijacking, wildcard injection)
 - [x] Version number and a link to the changelog at the bottom of the desktop
 - [x] Guide app: concepts, command reference built from the terminal, and technique cards
 - [x] dotNote: a notebook app – the Terminal and Mail can save things to it

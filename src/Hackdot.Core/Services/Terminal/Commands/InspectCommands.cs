@@ -81,6 +81,11 @@ public sealed class FileCommand : ICommand
             return "Zip archive data";
         }
 
+        if (TarCommand.Describe(content) is { } archive)
+        {
+            return archive;
+        }
+
         if (content.StartsWith("#!", StringComparison.Ordinal))
         {
             var interpreter = content[2..].Split('\n')[0].Trim().Split(' ')[^1];

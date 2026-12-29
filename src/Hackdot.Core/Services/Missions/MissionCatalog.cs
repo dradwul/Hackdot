@@ -244,7 +244,8 @@ public sealed partial class MissionCatalog
     /// The users a player can become, step by step like a real attack: the starting user, accounts without a
     /// password, accounts whose password appears in a file a reachable user can read, the users a reachable user
     /// may run commands as with sudo (root, or e.g. <c>(kim)</c>), the owner of a set-user-ID program a reachable
-    /// user may run, and the user of a cron job whose script a reachable user can change. Those are assumed to be exploitable – the mission's solution test proves it.
+    /// user may run (or one that calls other commands by their short name), and the user of a cron job whose script a reachable user
+    /// can change – or that packs a folder they may write in with <c>tar … *</c>. Those are assumed to be exploitable – the mission's solution test proves it.
     /// On another machine of the network, any account with ssh and a password that can be found (in a file or on a
     /// web page) – and from there the same steps as above.
     /// </summary>
@@ -278,9 +279,12 @@ public sealed partial class MissionCatalog
                     .Where(program => here.Any(session => session.CanExecute(program)))
                     .Select(program => program.Owner)
                     .ToHashSet(StringComparer.Ordinal);
+                setUidOwners.UnionWith(VirtualFileSystem.Descendants(fileSystem.Root).OfType<VirtualFile>()
+                    .Where(program => CallsByShortName(program) && FilePermissions.HasSetUid(program.Mode) && here.Any(session => session.CanExecute(program)))
+                    .Select(program => program.Owner));
                 var cronUsers = Cron.Jobs(fileSystem)
                     .Where(job => job.ScriptPath is { } path && fileSystem.GetFile(path) is { } script
-                        && here.Any(session => session.CanWrite(script)))
+                        && here.Any(session => session.CanWrite(script) || PacksWildcardIn(session, script)))
                     .Select(job => job.User)
                     .ToHashSet(StringComparer.Ordinal);
 
@@ -302,6 +306,31 @@ public sealed partial class MissionCatalog
         while (foundMore);
 
         return reachable;
+    }
+
+    /// <summary>A compiled program that starts another one without its full path: whoever sets <c>PATH</c> decides which one it is.</summary>
+    private static bool CallsByShortName(VirtualFile program) =>
+        program.Runs?.Any(line => line.Split(' ')[0] is var name && name != "echo" && !name.Contains('/')) == true;
+
+    /// <summary>The script goes to a folder the user may write in and runs <c>tar</c> on a bare <c>*</c>, so a file name can be an option.</summary>
+    private static bool PacksWildcardIn(ShellSession session, VirtualFile script)
+    {
+        VirtualDirectory? folder = null;
+
+        foreach (var words in TextHelpers.SplitLines(script.Content).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)))
+        {
+            if (words is ["cd", var path])
+            {
+                folder = session.FileSystem.GetDirectory(session.Resolve(path));
+            }
+            else if (words is [var command, ..] && VirtualPath.GetName(command) == "tar" && words.Contains("*") && !words.Contains("--")
+                && folder is not null && session.CanWrite(folder))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The password's hash can be read, and it is a word the player can read too – maybe with a year or a <c>!</c> (<c>john --rules</c>).</summary>
